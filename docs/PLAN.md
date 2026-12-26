@@ -8,15 +8,15 @@ Where the project stands and what is next. History is in git.
 - **`spel.dat`:** the build and the comparison work, and the first functions match. `data/matched.txt` lists them.
 - **`Menu.exe`:** the compiler and its settings are known, the functions are listed by unit, and the first units match.
 - **CI:** our own server builds and compares every pull request ([CI.md](CI.md)).
+- **The site:** progress, scoreboard and claims at [vakantieracer.retrodecomps.nl](https://vakantieracer.retrodecomps.nl), updated by every build of `main`.
 - **Port:** not started.
 - **Research:** the driving, the race, the AI racers, the police, the traffic, the trailers and the file formats are described in `docs/reference/`, so much of `spel.dat` can be named while it is being matched.
 
 ## What is left
 
 1. **`spel.dat`:** about 4,000 functions. `data/spel_names.txt` has the purpose of 363 of them, and `tools/starters.py` lists good ones to start with. A2 Racer II's source helps for the files that both games have; it was built with Visual C++ 5.0, so expect differences.
-2. **The site:** progress, scoreboard and claims at vakantieracer.retrodecomps.nl.
-3. **`Menu.exe`**, below.
-4. **The port.**
+2. **`Menu.exe`**, below.
+3. **The port.**
 
 ## Menu.exe
 

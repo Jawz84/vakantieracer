@@ -204,6 +204,7 @@ spel 0x0043c3d0 SubtractUnk0x0054d010
 spel 0x0043c400 FUN_0043c400
 spel 0x0043c410 GetUnk0x0054cff8
 spel 0x0043c420 SetUnk0x0054cff8
+spel 0x004773a0 WrapChunk
 spel 0x004773c0 ChunkDistance
 spel 0x004777f0 Timing::GetUnk0x0c
 spel 0x0047b9f0 Road::GetRecord
