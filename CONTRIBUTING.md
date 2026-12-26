@@ -4,7 +4,7 @@ Thanks for helping. The [general guide](https://github.com/NL-Retro-Decomps/.git
 
 ## Match a function
 
-This needs the game, Wine and Visual C++ 6.0 with Service Pack 3 ([README, Setup](README.md#setup)).
+This needs the game, Wine and Visual C++ 6.0 with Service Pack 3 ([README, Setup](README.md#setup)). New to this? The [worked example](docs/EXAMPLE.md) goes through one function step by step.
 
 1. Pick a function. `python3 -I tools/starters.py` lists small ones whose purpose or source file is known. Add a word to filter: `python3 -I tools/starters.py timer`. `--all` lists everything that is left.
 2. Read its disassembly: `.venv/bin/python -I tools/analysis/disasm.py orig/spel.dat 0x4773c0`.

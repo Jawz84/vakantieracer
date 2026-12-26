@@ -1,6 +1,6 @@
 # Matching a function
 
-[How matching works](https://github.com/NL-Retro-Decomps/.github/blob/main/docs/HOW-MATCHING-WORKS.md) explains the idea. Most of this page is about the C++ programs; [Menu.exe](#menuexe) is at the end.
+[How matching works](https://github.com/NL-Retro-Decomps/.github/blob/main/docs/HOW-MATCHING-WORKS.md) explains the idea, and the [worked example](EXAMPLE.md) follows one function from the first attempt to a match. Most of this page is about the C++ programs; [Menu.exe](#menuexe) is at the end.
 
 ## The function lists
 

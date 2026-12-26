@@ -60,7 +60,7 @@ tools/setup.sh      # says what is still missing, and checks that your version o
 | `src/menu/` | The decompiled Delphi of `Menu.exe` |
 | `tools/` | Setup and checks; `build/` compiles, `analysis/` reads the programs, `delphi/` is for `Menu.exe`, `research/` holds the older research scripts |
 | `data/` | The function lists, the functions that match, checksums; `captures/` has recordings of the running original |
-| `docs/` | [The plan](docs/PLAN.md), [matching](docs/MATCHING.md), [the compilers](docs/COMPILER.md) |
+| `docs/` | [The plan](docs/PLAN.md), [a worked example](docs/EXAMPLE.md), [matching](docs/MATCHING.md), [the compilers](docs/COMPILER.md) |
 | `docs/research/` | [What has been established](docs/research/README.md) about the game, and what is open |
 | `docs/reference/` | File formats, physics, AI, police, traffic, the menu, running the original |
 | `port/` | Nothing yet |
