@@ -41,6 +41,7 @@ on:
 permissions:
   contents: read
   actions: read
+  pull-requests: read  # the pull request behind a commit, for the website; GitHub asks for it while the repository is private
 
 # A new push to a pull request cancels its older run. Builds of main are never
 # cancelled: each one is the baseline for the pull requests after it.
