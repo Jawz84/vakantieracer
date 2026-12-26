@@ -20,7 +20,7 @@ begin
   A[I] := I + 1;
   Assert(I in [0..9]);
   Assert(I > 0, 'text');
-  T := S + IntToStr(A[I]) + '.';
+  T := S + IntToStr(A[I]) + IntToHex(I, 8) + '.';
   SetLength(T, I);
   T[I] := 'x';
   if T = S then

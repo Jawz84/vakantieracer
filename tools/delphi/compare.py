@@ -8,6 +8,7 @@ A function has its address in the line above its implementation: // FUNCTION: ME
 With STUB: instead of FUNCTION: it is declared but not written yet, and is not compared.
 Another line there, // KEEP: statement, gives a statement that uses it, for a routine that is overloaded
 or not visible outside its unit. Lines that start with // are not compiled and do not count as lines.
+A unit that Davilex did not have in D:\\aVak\\source starts with its folder: // FOLDER: d:\\entertainmentlib
 Instructions have to be equal. What an address in them stands for is compared too:
   a call or a jump to a routine    the routine: one of ours by its annotation, one of Borland's by its name
   a string constant                its text
@@ -31,6 +32,8 @@ from routine import walk  # noqa: E402
 SOURCE = ROOT / 'src' / 'menu'
 BUILD = ROOT / 'build' / 'menu'
 COPY = BUILD / 'source'  # tools/delphi/dcc.sh shows it to the compiler as D:\aVak\source
+LIBRARY = BUILD / 'entertainmentlib'  # and this one as D:\entertainmentlib
+FOLDERS = {r'D:\aVak\source': COPY, r'd:\entertainmentlib': LIBRARY}
 # Davilex's settings: no optimizer, stack frames, and checks of ranges, overflow and assertions.
 OPTIONS = ['-$O-', '-$W+', '-$R+', '-$Q+', '-$C+']
 HEADER = re.compile(r'\s*(?:class\s+)?(?:function|procedure|constructor|destructor)\s+([\w.]+)|\s*(?:initialization|finalization)\s*$', re.I)
@@ -41,13 +44,18 @@ def read_sources():
 
     The copy leaves out every line that starts with //. Those are ours, and an assertion stores its line."""
     out = {}
-    COPY.mkdir(parents=True, exist_ok=True)
-    for old in COPY.glob('*'):
-        old.unlink()
+    for folder in FOLDERS.values():
+        folder.mkdir(parents=True, exist_ok=True)
+        for old in folder.glob('*'):
+            old.unlink()
     for path in sorted(SOURCE.glob('*.pas')):
         lines = path.read_text(encoding='latin-1').splitlines()
         code = [line for line in lines if not line.lstrip().startswith('//')]
-        (COPY / path.name).write_bytes('\r\n'.join(code).encode('latin-1') + b'\r\n')
+        folder = re.match(r'// FOLDER: (\S+)\s*$', lines[0]) if lines else None
+        folder = folder[1] if folder else r'D:\aVak\source'
+        if folder not in FOLDERS:
+            sys.exit(f'{path.name}:1: the folder has to be one of {", ".join(FOLDERS)}')
+        (FOLDERS[folder] / path.name).write_bytes('\r\n'.join(code).encode('latin-1') + b'\r\n')
         address = keep = None
         for i, line in enumerate(lines):
             if m := re.match(r'\s*// (FUNCTION|STUB): MENU (0x[0-9a-f]{8})\s*$', line):
@@ -86,7 +94,7 @@ def compile_units(wanted):
     for old in ('menu.exe', 'menu.map'):
         (BUILD / old).unlink(missing_ok=True)
     r = subprocess.run([ROOT / 'tools' / 'delphi' / 'dcc.sh', BUILD / 'menu.dpr', BUILD, *OPTIONS,
-                        '-UD:\\aVak\\source'], capture_output=True, text=True)
+                        '-U' + ';'.join(FOLDERS)], capture_output=True, text=True)
     if r.returncode or not (BUILD / 'menu.exe').exists():
         sys.exit(f'src/menu does not compile:\n{r.stdout[-3000:]}{r.stderr[-1000:]}')
 

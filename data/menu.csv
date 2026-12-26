@@ -679,7 +679,7 @@ address|size|region|hint|symbol
 00408e04|116|library|SysUtils|Trim
 00408e78|121|library|SysUtils|IsValidIdent
 00408ef4|56|library|SysUtils|IntToStr
-00408f2c|57|library|SysUtils|
+00408f2c|76|library|SysUtils|IntToHex
 00408f78|61|library|SysUtils|StrToInt
 00408fb8|45|library|SysUtils|StrToIntDef
 00408fe8|80|library|SysUtils|FileOpen
