@@ -29,9 +29,10 @@ Where the project stands and what is next. History is in git.
 
 What is next and what is open:
 
-1. A unit needs the units it uses, at least their interface. So start at the bottom: `MenuData` is next, which so far only has declarations. After that come the screens.
-2. The game's `DIB` differs from the DelphiX we have. Davilex may have added to it ([COMPILER.md](COMPILER.md#delphix)). An older DelphiX would tell.
-3. `unit_0045b77c` has one function, 214 bytes, that draws a `TDIB`. Only `DIB` calls it. By the order of the units it is `DXUtils` or a neighbour (LIKELY), so it belongs to the same question.
+1. A unit needs the units it uses, at least their interface. So start at the bottom: Davilex's own components are next. `DaviLinkedDIB`, `DaviGraphicDefinition`, `DaviImage` and `DaviEmbeddedFont` only have declarations so far. After that come `BaseForm` and the screens.
+2. `TData.DataCreate` (0x467ec4) is at 95.71%: one line uses another register. About 70 ways to write that line did not help.
+3. The game's `DIB` differs from the DelphiX we have. Davilex may have added to it ([COMPILER.md](COMPILER.md#delphix)). An older DelphiX would tell.
+4. `unit_0045b77c` has one function, 214 bytes, that draws a `TDIB`. Only `DIB` calls it. By the order of the units it is `DXUtils` or a neighbour (LIKELY), so it belongs to the same question.
 
 ## Decisions
 
