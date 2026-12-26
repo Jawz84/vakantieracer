@@ -69,6 +69,9 @@ begin
   List.Add(Ini);
   ShowMessage(FloatToStr(Power(2, 3) + Log10(100)));
   MessageDlg('', mtError, [mbOK], 0);
+  List.Sort(nil);
+  TPicture.Create.LoadFromFile('');
+  TDataModule.Create(nil).Free;
   Clipboard.Clear;
   Printer.BeginDoc;
   Checks(ParamCount, ParamStr(0), Ini);
