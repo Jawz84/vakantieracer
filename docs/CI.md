@@ -42,5 +42,8 @@ The build needs two self-hosted runners, labelled `vakantieracer` (pull requests
 | `VAKANTIE_ORIG` | the folder with `spel.dat`, `VRacer.exe` and `Menu.exe` |
 | `MAINTAINERS` | who may change every file |
 | `AUTO_APPROVE_USERS` | whose pull requests are approved automatically once `guard` passes |
+| `PROGRESS_URL` | where the website takes reports, `https://vakantieracer.retrodecomps.nl/api/ingest`. Without it nothing is sent |
 
 Automatic approval also needs the secrets `APPROVER_APP_CLIENT_ID` and `APPROVER_APP_KEY` of the project's GitHub App.
+
+The website also needs the secret `PROGRESS_TOKEN`, the same value as the site's ingest token. `tools/publish_progress.py` sends the progress after every build of `main`; `--print` shows what it sends.

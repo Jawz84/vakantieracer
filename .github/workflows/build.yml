@@ -211,3 +211,12 @@ jobs:
           path: |
             build/progress.json
           retention-days: 90
+
+      # For the website. Without the variable nothing is sent.
+      - name: Publish progress to the website
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.PROGRESS_URL != ''
+        env:
+          PROGRESS_URL: ${{ vars.PROGRESS_URL }}
+          PROGRESS_TOKEN: ${{ secrets.PROGRESS_TOKEN }}
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python3 -I tools/publish_progress.py build/progress.json
