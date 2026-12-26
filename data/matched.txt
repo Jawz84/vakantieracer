@@ -59,6 +59,13 @@ menu 0x004677fc MenuUtils.DrawPoints
 menu 0x004679a0 MenuUtils.FormatRaceTime
 menu 0x00467a18 MenuUtils.ClearReadOnly
 menu 0x00467a98 MenuUtils.GuidToText
+menu 0x004696fc DataGameIni.TGameIni.Create
+menu 0x00469764 DataGameIni.TGameIni.Destroy
+menu 0x004697e8 DataGameIni.TGameIni.DoLoadFromFile
+menu 0x00469be8 DataGameIni.TGameIni.DumpToString
+menu 0x00469c1c DataGameIni.TGameIni.GetRacer
+menu 0x00469c40 DataGameIni.TGameIni.GetLapTime
+menu 0x00469c64 DataGameIni.TGameIni.LoadFromFile
 menu 0x00469dd8 MenuStrings.Finalization
 menu 0x00469e48 MenuStrings.MenuStrings
 menu 0x0046a1f0 DataPlayer.ConvertVolume
