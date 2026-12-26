@@ -6,7 +6,7 @@ unit MenuData;
 interface
 
 uses
-  Classes, Forms, DataPlayer, DataMenu, DataStatic;
+  Classes, Forms, DataPlayer, DataMenu, DataStatic, DataGameIni;
 
 type
   TPreviousState = (psNone, psQuickRace, psVakantieRace);
@@ -43,7 +43,7 @@ type
     FHelpFile: string;
     FPlayer: TSaveGame;
     FMenuIni: TMenuIni;
-    FGameIni: TObject;
+    FGameIni: TGameIni;
     FComputerIni: TObject;
     FStatic: TStatic;
     FUnkD4: Byte;
@@ -54,6 +54,7 @@ type
     property Path: string read FPath;
     property Player: TSaveGame read FPlayer;
     property MenuIni: TMenuIni read FMenuIni;
+    property GameIni: TGameIni read FGameIni;
     property Static: TStatic read FStatic;
   end;
 

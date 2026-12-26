@@ -3,7 +3,7 @@
 <!-- status -->
 | Matching | Port | Progress |
 |---|---|---|
-| 223 of 4,773 functions, 3.8% of the bytes | Not started | [Progress and scoreboard](https://vakantieracer.retrodecomps.nl) |
+| 230 of 4,773 functions, 4.0% of the bytes | Not started | [Progress and scoreboard](https://vakantieracer.retrodecomps.nl) |
 <!-- /status -->
 
 **The game is not included.** You need your own copy of the Vakantie Racer CD. Nothing here changes or redistributes the original files.
