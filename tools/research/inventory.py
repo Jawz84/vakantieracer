@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright (C) 2026 The vakantieracer contributors
+# Additional attribution term under GPL section 7(b): see NOTICE.md
 """Inventories of the extracted CD and of the source paths in the binaries.
 
   inventory.py files <cd dir>          TSV: path, size, mtime, md5 (sorted)

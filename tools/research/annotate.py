@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright (C) 2026 The vakantieracer contributors
+# Additional attribution term under GPL section 7(b): see NOTICE.md
 """Function map of an MSVC PE (spel.dat): starts, sizes, referenced strings,
 source files and candidate names, plus the source file's address ranges.
 

@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright (C) 2026 The vakantieracer contributors
+# Additional attribution term under GPL section 7(b): see NOTICE.md
 """A Delphi program's code section with its relocations, and the functions a .map file lists."""
 import re
 

@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright (C) 2026 The vakantieracer contributors
+# Additional attribution term under GPL section 7(b): see NOTICE.md
 """Parse the per-stage track files with A2 Racer II's layouts and report
 whether each one is consumed byte-exactly, plus A2's cross-checks (.pmp's
 rail and waypoint indices partition .cmp and .dmp).

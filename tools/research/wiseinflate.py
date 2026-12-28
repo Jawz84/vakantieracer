@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright (C) 2026 The vakantieracer contributors
+# Additional attribution term under GPL section 7(b): see NOTICE.md
 """Inflate the raw-deflate streams in a Wise installer (the CD's setup.exe).
 
   wiseinflate.py <setup.exe> <out_dir>

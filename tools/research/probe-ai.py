@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright (C) 2026 The vakantieracer contributors
+# Additional attribution term under GPL section 7(b): see NOTICE.md
 """Run spel.dat under Wine as this script's child and sample the AI racers
 from /proc/<pid>/mem (docs/reference/ai.md "Runtime check").
 
