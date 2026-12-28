@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright (C) 2026 The vakantieracer contributors
+# Additional attribution term under GPL section 7(b): see NOTICE.md
 """Compile the units in src/menu and compare their functions with Menu.exe.
 
 Usage: .venv/bin/python -I tools/delphi/compare.py [ADDRESS]

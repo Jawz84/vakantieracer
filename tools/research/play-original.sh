@@ -1,4 +1,7 @@
 #!/bin/sh
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright (C) 2026 The vakantieracer contributors
+# Additional attribution term under GPL section 7(b): see NOTICE.md
 # Run the original under Wine on a private Xvfb, the way it starts once
 # installed: VRacer.exe (the shell) runs menu.exe, a race start makes the menu
 # write EXITCODE=40 into Menu.ini, the shell runs spel.dat, and the menu comes

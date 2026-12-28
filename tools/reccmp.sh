@@ -1,4 +1,7 @@
 #!/usr/bin/env bash
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright (C) 2026 The vakantieracer contributors
+# Additional attribution term under GPL section 7(b): see NOTICE.md
 # Run a reccmp tool on a C++ program that tools/build/build.py built.
 # Usage: tools/reccmp.sh spel|vracer [vtable|datacmp|decomplint|stackcmp] [arguments...]
 #   tools/reccmp.sh spel --nolib                 score every function in src/spel

@@ -1,4 +1,7 @@
 #!/usr/bin/env bash
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright (C) 2026 The vakantieracer contributors
+# Additional attribution term under GPL section 7(b): see NOTICE.md
 # Compile a Delphi 5 project under Wine, linked with Borland's debug units as Menu.exe was.
 # Usage: tools/delphi/dcc.sh PROJECT.dpr OUTPUT_FOLDER [dcc32 options...]
 set -euo pipefail

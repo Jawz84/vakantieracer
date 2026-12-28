@@ -1,3 +1,7 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later
+ * Copyright (C) 2026 The vakantieracer contributors
+ * Additional attribution term under GPL section 7(b): see NOTICE.md
+ */
 // Decompile functions by address, creating any Ghidra did not define (e.g.
 // 0x41ba00, reached only through a function pointer).  Headless:
 //   analyzeHeadless <proj_dir> vr -import .work/cd/data/spel.dat \

@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright (C) 2026 The vakantieracer contributors
+// Additional attribution term under GPL section 7(b): see NOTICE.md
 { Uses every Borland unit that Menu.exe lists in its PACKAGEINFO resource, so that its functions can
   be recognised in Menu.exe (inventory.py). Delphi leaves out classes that nothing uses. }
 program borland;

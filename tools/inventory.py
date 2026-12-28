@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright (C) 2026 The vakantieracer contributors
+# Additional attribution term under GPL section 7(b): see NOTICE.md
 """Write data/spel.csv and data/vracer.csv: every function of the C++ programs.
 
 Usage: .venv/bin/python -I tools/inventory.py [spel|vracer ...]
