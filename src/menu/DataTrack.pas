@@ -32,6 +32,7 @@ type
     property Name: TDataName read FName;
     property TrackType: string read FTrackType;
     property Story: string read FStory;
+    property WinText: string read FWinText;
     property LoseText: string read FLoseText;
     property QualifyText: string read FQualifyText;
     property IntroWav: string read FIntroWav;
