@@ -2,6 +2,14 @@
 // The class and its member names are ours. The members lie on even addresses that are not
 // multiples of 4, so the original packed this class on 2 bytes (or 1).
 
+#include "waypoint.h"
+
+// GLOBAL: SPEL 0x00565aa0
+Waypoint* g_waypoints = 0;
+
+// GLOBAL: SPEL 0x00565ae8
+Chunk* g_chunks = 0;
+
 #pragma pack(push, 2)
 struct RoadRecord
 {
