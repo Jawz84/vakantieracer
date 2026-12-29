@@ -1,0 +1,8 @@
+// The interface between the game and the engine. Defined in ifc_main.cpp; the names are ours.
+#ifndef IFC_MAIN_H
+#define IFC_MAIN_H
+
+int GetLaneWaypoint(int chunk, int lane, int side);   // 0x00476db0
+void ShowError(int unknown, const char* format, ...); // 0x004769d0
+
+#endif
