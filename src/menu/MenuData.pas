@@ -85,7 +85,7 @@ type
     property MusicLoaded: Boolean read FMusicLoaded write FMusicLoaded;
     property Path: string read FPath;
     property HelpFile: string read FHelpFile;
-    property Player: TSaveGame read FPlayer;
+    property Player: TSaveGame read FPlayer write FPlayer;
     property MenuIni: TMenuIni read FMenuIni;
     property GameIni: TGameIni read FGameIni;
     property Static: TStatic read FStatic;
