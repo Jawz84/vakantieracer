@@ -1,14 +1,9 @@
 // Timing. Original file: RED\Engine\prog\tmg_main.cpp.
-// The class and its member names are ours.
 
-class Timing
-{
-public:
-    float GetUnk0x0c();
+#include "timing.h"
 
-    char m_unk0x00[0xc];
-    float m_unk0x0c;
-};
+// GLOBAL: SPEL 0x00565a88
+Timing g_timing;
 
 // Zero and everything above 0.1 count as 0.1: probably the frame time in seconds.
 // FUNCTION: SPEL 0x004777f0

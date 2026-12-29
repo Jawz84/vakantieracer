@@ -14,9 +14,13 @@ struct Object
     int m_waypoint;
     char m_unk0x3c[0x58 - 0x3c];
     int m_unk0x58; // 1 while it moves
-    char m_unk0x5c[0xb8 - 0x5c];
+    char m_unk0x5c[0xb0 - 0x5c];
+    float m_sideSpeed;
+    float m_unk0xb4;
     float m_speed;
-    char m_unk0xbc[0xe4 - 0xbc];
+    float m_unk0xbc;
+    float m_turnSpeed;
+    char m_unk0xc4[0xe4 - 0xc4];
 };
 
 // What an object looks like and how it stands in the world. Its size is odd, so it is packed.
