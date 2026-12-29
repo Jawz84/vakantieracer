@@ -1,0 +1,33 @@
+# grind (NL-Retro-Decomps/grind-machine): runs the org's shared MSVC permuter here (`grind run spel:0xADDR`
+# or `grind run vracer:0xADDR`) or on the grind machine (`grind submit ...`, `status`, `pull`, `cancel`).
+[engine]
+kind = "msvc"
+files = ["src", "data"]
+
+[compiler]
+id = "msvc-6.0sp3"
+path = "toolchain/vs6sp3"
+
+[targets.spel]
+exe = "orig/spel.dat"
+csv = "data/spel.csv"
+src = "src/spel"
+flags = ["/O2", "/ML", "/W3", "/Zi", "/DWIN32", "/DNDEBUG", "/D_WINDOWS", "/GX", "/GR"]
+annotation = '//\s*(?:FUNCTION|STUB|TEMPLATE|LIBRARY|SYNTHETIC):\s*SPEL\s+0x0*{addr:x}\b'
+
+[targets.vracer]
+exe = "orig/VRacer.exe"
+csv = "data/vracer.csv"
+src = "src/vracer"
+flags = ["/O2", "/ML", "/W3", "/Zi", "/DWIN32", "/DNDEBUG", "/D_WINDOWS", "/GX"]
+annotation = '//\s*(?:FUNCTION|STUB|TEMPLATE|LIBRARY|SYNTHETIC):\s*VRACER\s+0x0*{addr:x}\b'
+
+[volunteers]
+allow = true
+name = "vakantieracer"
+
+[grind]
+work = "build/grind"
+
+[remote]
+hub = "https://grindmachine.retrodecomps.nl"   # over HTTPS; token in ~/.config/grind/token
