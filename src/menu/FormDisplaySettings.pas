@@ -57,6 +57,9 @@ type
     procedure ShowSettings;
     procedure SaveSettings;
     function HasHighColor: Boolean;
+  public
+    // Has to be set before the form is shown
+    property Settings: TSettings read FSettings write FSettings;
   end;
 
 implementation
