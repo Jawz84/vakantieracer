@@ -170,3 +170,7 @@ void SetUnk0x0054cff8(int value)
     g_unk0x0054cff8 = value;
     Clamp(&g_unk0x0054cff8, 0, 100);
 }
+
+// The place of the player in the race. 0 is the first.
+// GLOBAL: SPEL 0x0054d03c
+int g_playerPosition = 0;
