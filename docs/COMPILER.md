@@ -18,6 +18,15 @@ You need the Visual C++ 6.0 Professional or Enterprise CD (the Standard edition 
 1. Copy `VC98` and `COMMON` from the Visual C++ CD to `toolchain/vs6sp3/`.
 2. Copy the service pack's `VC98` over it: `python3 -I tools/build/overlay.py <SP3>/enu/vc98 toolchain/vs6sp3/VC98`.
 3. Copy the service pack's `enu/os/system/msvcep.dll` to `toolchain/vs6sp3/VC98/BIN/C2.DLL`. That is the optimizing back end.
+4. The CD stores six C++ standard library headers under 8.3 short names (which the installer normally copies to their long names). In `toolchain/vs6sp3/VC98/INCLUDE/`, copy them to their long names (the short names may be lowercase on your copy):
+   ```sh
+   cp ALGRITHM algorithm
+   cp XCEPTION exception
+   cp FCTIONAL functional
+   cp STDXCEPT stdexcept
+   cp STREAMBF streambuf
+   cp STRSTREM strstream
+   ```
 
 `tools/setup.sh` checks the result. `tools/build/msvc.sh CL ...` runs the compiler under Wine.
 

@@ -89,7 +89,7 @@ def match(prog, libpath):
     for member, sname, buf, mask, names, calls in blocks(libpath):
         hits = find(text, buf, mask)
         if len(hits) == 1:
-            found.append((tva + hits[0], len(buf), member, names))
+            found.append((tva + hits[0], len(buf), member, names, calls))
         elif hits:
             multi.append(([tva + h for h in hits], len(buf), member, names, calls))
     found.sort()
@@ -101,14 +101,58 @@ def match(prog, libpath):
     if found:
         lo, hi = found[0][0], found[-1][0] + found[-1][1]
 
+        def call_target(a, off):
+            rel = int.from_bytes(text[a - tva + off:a - tva + off + 4], 'little', signed=True)
+            return a + off + 4 + rel
+
+        # When several library members have the exact same bytes (e.g. operator new and _iswupper
+        # are both `push 1; push [esp+8]; call X; pop ecx; pop ecx; ret`), pick the one whose call
+        # targets match the symbols already placed unambiguously.
+        by_addr = {}
+        for f in found:
+            by_addr.setdefault(f[0], []).append(f)
+        addr_names = {a: set(cands[0][3]) for a, cands in by_addr.items() if len(cands) == 1}
+        placed = {nm: a for a, nms in addr_names.items() for nm in nms}
+
+        def call_score(f):
+            a, _, _, _, calls = f
+            bad = good = 0
+            for off, sym in calls:
+                target = call_target(a, off)
+                if target in addr_names:
+                    if sym in addr_names[target]:
+                        good += 1
+                    else:
+                        bad += 1
+                elif sym in placed and placed[sym] != target:
+                    bad += 1
+            return (bad, -good)
+
+        for _ in range(4):
+            changed = False
+            for a, cands in by_addr.items():
+                if len(cands) <= 1 or a in addr_names:
+                    continue
+                scored = sorted((call_score(c), i, c) for i, c in enumerate(cands))
+                if scored[0][0] < scored[1][0]:
+                    winner = scored[0][2]
+                    by_addr[a] = [winner]
+                    addr_names[a] = set(winner[3])
+                    for nm in winner[3]:
+                        placed[nm] = a
+                    changed = True
+            if not changed:
+                break
+        found = [c for a in sorted(by_addr) for c in by_addr[a]]
+
         def free(a, n):
             return all(a + n <= f[0] or a >= f[0] + f[1] for f in found)
         placed = {nm: f[0] for f in found for nm in f[3]}
 
         def calls_ok(a, calls):
             for off, sym in calls:
-                rel = int.from_bytes(text[a - tva + off:a - tva + off + 4], 'little', signed=True)
-                if placed.get(sym, a + off + 4 + rel) != a + off + 4 + rel:
+                target = call_target(a, off)
+                if placed.get(sym, target) != target:
                     return False
             return True
         extra = []
@@ -116,14 +160,14 @@ def match(prog, libpath):
             inside = [a for a in hits if lo <= a < hi and a % 16 == 0 and free(a, n)
                       and calls_ok(a, calls)]
             if len(inside) == 1:
-                extra.append((inside[0], n, member, names))
+                extra.append((inside[0], n, member, names, calls))
         found = sorted(found + extra)
     # two members can claim overlapping bytes (one a copy of the other): keep the first
     out, last = [], 0
-    for f in found:
-        if f[0] >= last:
-            out.append(f)
-            last = f[0] + f[1]
+    for a, n, member, names, _ in found:
+        if a >= last:
+            out.append((a, n, member, names))
+            last = a + n
     return out
 
 

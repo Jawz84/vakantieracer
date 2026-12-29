@@ -22,6 +22,16 @@ if [ -f toolchain/vs6sp3/VC98/BIN/C2.DLL ]; then
     if [ "$(sha256sum toolchain/vs6sp3/VC98/BIN/C2.DLL | cut -d' ' -f1)" = a0cc45f83fd0ed009aa4f43df5598105a1049ad9675de0b1089be7cce7d3c153 ]; then ok "Service Pack 3's C2.DLL"
     else miss "Service Pack 3's C2.DLL" "this is another version: it gives different code"; fi
 fi
+if [ -d toolchain/vs6sp3/VC98/INCLUDE ]; then
+    stl_missing=""
+    for h in algorithm exception functional stdexcept streambuf strstream; do
+        if [ ! -f "toolchain/vs6sp3/VC98/INCLUDE/$h" ] && [ ! -f "toolchain/vs6sp3/VC98/INCLUDE/$(echo "$h" | tr a-z A-Z)" ]; then
+            stl_missing="$stl_missing $h"
+        fi
+    done
+    if [ -z "$stl_missing" ]; then ok "VC6 C++ long-named headers"
+    else miss "VC6 C++ long-named headers ($stl_missing )" "copy the 8.3 short names in toolchain/vs6sp3/VC98/INCLUDE (docs/COMPILER.md)"; fi
+fi
 file toolchain/delphi5/Bin/DCC32.EXE "Borland Delphi 5 (only for Menu.exe)"
 echo "The game (data/original.sha256):"
 while read -r sum name; do
