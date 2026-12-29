@@ -1,5 +1,5 @@
-// How far a player is with one of the characters. The names of the unit, the class and FPoints are in
-// Menu.exe; the others are ours.
+// How far a player is with one of the characters. The names of the unit and the class are in Menu.exe;
+// the others are ours, Points and NextUndrivenTrack after the texts in DumpToString.
 unit DataCharResult;
 
 interface
@@ -9,14 +9,16 @@ uses
 
 type
   TCharResult = class(TDataObject)
+  public
+    // Fields and not properties, because other units use Inc and Dec on some of them
+    Points: Integer;
+    NextUndrivenTrack: Integer;
+    HasWon: Boolean;
+    Damage: Integer;
+    Turbo: Integer;
   private
-    FPoints: Integer;
-    FNextUndrivenTrack: Integer;
-    FHasWon: Boolean;
-    FDamage: Integer;
-    FTurbo: Integer;
     FTuneUps: array[TTuneUpIndex] of Boolean;
-    // The class is four bytes larger than the fields above; no use of these was found.
+    // The class is four bytes larger than the fields above; nothing was found that uses them.
     FUnk1C: Integer;
   public
     constructor Create; override;
@@ -27,10 +29,6 @@ type
     procedure LoadFromStream(Stream: TDataStream); override;
     procedure SaveToStream(Stream: TDataStream); override;
     procedure ClearTuneUps;
-    property Points: Integer read FPoints write FPoints;
-    property HasWon: Boolean read FHasWon write FHasWon;
-    property Damage: Integer read FDamage write FDamage;
-    property Turbo: Integer read FTurbo write FTurbo;
   end;
 
 implementation
@@ -52,10 +50,10 @@ function TCharResult.DumpToString: string;
 var
   S: string;
 begin
-  S := 'NextUndrivenTrack : ' + IntToStr(FNextUndrivenTrack) + #13;
-  S := S + 'FPoints : ' + IntToStr(FPoints) + #13;
-  S := S + 'damage : ' + IntToStr(FDamage) + #13;
-  S := S + 'turbo : ' + IntToStr(FTurbo) + #13;
+  S := 'NextUndrivenTrack : ' + IntToStr(NextUndrivenTrack) + #13;
+  S := S + 'FPoints : ' + IntToStr(Points) + #13;
+  S := S + 'damage : ' + IntToStr(Damage) + #13;
+  S := S + 'turbo : ' + IntToStr(Turbo) + #13;
   Result := S;
 end;
 
@@ -78,11 +76,11 @@ var
   Value: Boolean;
 begin
   inherited LoadFromStream(Stream);
-  Stream.ReadInteger(FNextUndrivenTrack);
-  Stream.ReadInteger(FPoints);
-  Stream.ReadBoolean(FHasWon);
-  Stream.ReadInteger(FDamage);
-  Stream.ReadInteger(FTurbo);
+  Stream.ReadInteger(NextUndrivenTrack);
+  Stream.ReadInteger(Points);
+  Stream.ReadBoolean(HasWon);
+  Stream.ReadInteger(Damage);
+  Stream.ReadInteger(Turbo);
   for I := 0 to 3 do
   begin
     Stream.ReadBoolean(Value);
@@ -97,11 +95,11 @@ var
   I: TTuneUpIndex;
 begin
   inherited SaveToStream(Stream);
-  Stream.WriteInteger(FNextUndrivenTrack);
-  Stream.WriteInteger(FPoints);
-  Stream.WriteBoolean(FHasWon);
-  Stream.WriteInteger(FDamage);
-  Stream.WriteInteger(FTurbo);
+  Stream.WriteInteger(NextUndrivenTrack);
+  Stream.WriteInteger(Points);
+  Stream.WriteBoolean(HasWon);
+  Stream.WriteInteger(Damage);
+  Stream.WriteInteger(Turbo);
   for I := 0 to 3 do
     Stream.WriteBoolean(HasTuneUp(I));
 end;

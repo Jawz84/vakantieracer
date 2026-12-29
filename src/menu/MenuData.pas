@@ -1,8 +1,8 @@
 // What the whole menu shares: the settings, the player, the sounds and the looks of the buttons.
 // The names of the classes, the published fields and the event handlers are in Menu.exe, and so are
-// LoadPlayer, SavePlayer, CreateNewPlayer, DeletePlayer, Exit, FillRankResults and FPlayerPos. The
-// others are ours. Assertions store their line numbers, so blank lines stand for lines of the original
-// that we do not know.
+// LoadPlayer, SavePlayer, CreateNewPlayer, DeletePlayer, Exit, FillRankResults, FPlayerPos and the race
+// results (RR_QUALIFY and so on). The others are ours. Assertions store their line numbers, so blank lines
+// stand for lines of the original that we do not know.
 unit MenuData;
 
 interface
@@ -14,6 +14,10 @@ uses
 type
   TLanguage = (laDutch, laGerman);
   TPreviousState = (psNone, psQuickRace, psVakantieRace);
+
+  // What the player achieved in the last race
+  TRaceResult = (RR_QUALIFY, RR_WINRACE, RR_FORTUNE, RR_WINALL, RR_BESTLAP);
+  TRaceResults = set of TRaceResult;
 
   TData = class(TDataModule)
     MenuFont1: TDaviEmbeddedFont;
@@ -56,7 +60,9 @@ type
     FGameIni: TGameIni;
     FComputerIni: TObject;
     FStatic: TStatic;
-    FUnkD4: Byte;
+  public
+    RaceResults: TRaceResults;
+  private
     FRankResults: TList;
     FExiting: Boolean;
     procedure ReadDebugIni;
@@ -182,11 +188,6 @@ function TData.defFriendlyMatchGetCaptionRect(aSender: TObject; aState: TDaviGra
 var
   Def: TDaviGraphicDef;
 begin
-
-
-
-
-
 
 
 

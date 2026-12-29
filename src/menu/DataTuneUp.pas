@@ -23,6 +23,9 @@ type
   public
     function DumpToString: string; override;
     procedure LoadFromIniFile(Ini: TSafeIniFile; Index: TTuneUpIndex);
+    property Name: TDataName read FName;
+    property Text: string read FText;
+    property Price: Integer read FPrice;
   end;
 
 implementation
