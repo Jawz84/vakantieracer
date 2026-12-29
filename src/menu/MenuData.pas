@@ -12,6 +12,7 @@ uses
   DaviGraphicDefinition, DaviImage, DataGameCharacter, DataPlayer, DataMenu, DataStatic, DataGameIni, DataRankResults;
 
 type
+  TLanguage = (laDutch, laGerman);
   TPreviousState = (psNone, psQuickRace, psVakantieRace);
 
   TData = class(TDataModule)
@@ -86,6 +87,7 @@ type
   end;
 
 var
+  Language: TLanguage;
   Data: TData;
 
 implementation
@@ -93,7 +95,9 @@ implementation
 uses
   IniFiles, CoolBug, DirectSound, MenuSoundUtils, MenuUtils;
 
-// Not equal yet: for the second 'game.ini', the original reads FPath through eax and saves eax around it.
+const
+  GameIniName = 'game.ini';
+
 // FUNCTION: MENU 0x00467ec4
 procedure TData.DataCreate(Sender: TObject);
 begin
@@ -104,7 +108,7 @@ begin
   FPath := ExtractFilePath(Application.ExeName);
   ReadDebugIni;
   ClearReadOnly(FPath + 'menu.ini');
-  ClearReadOnly(FPath + 'game.ini');
+  ClearReadOnly(FPath + GameIniName);
   ClearReadOnly(FPath + 'raser.ini');
   FHelpFile := FPath + 'VRacer.hlp';
   if not FileExists(FHelpFile) then
@@ -118,7 +122,7 @@ begin
   if not FMenuIni.FirstTime then
   begin
     FGameIni := TGameIni.Create;
-    FGameIni.LoadFromFile(FPath + 'game.ini');
+    FGameIni.LoadFromFile(FPath + GameIniName);
     Debug.WriteString(FGameIni.DumpToString);
   end;
   FSoundBuffers := TList.Create;
@@ -178,11 +182,6 @@ function TData.defFriendlyMatchGetCaptionRect(aSender: TObject; aState: TDaviGra
 var
   Def: TDaviGraphicDef;
 begin
-
-
-
-
-
 
 
 
