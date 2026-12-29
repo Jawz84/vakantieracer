@@ -23,6 +23,7 @@ type
     procedure SaveToStream(Stream: TDataStream); override;
     property Name: TDataName read FName;
     property FileNr: Integer read FFileNr;
+    property CurrentCharacter: TCharacterIndex read FCurrentCharacter;
   end;
 
   // The choices for a quick race
@@ -179,7 +180,6 @@ begin
   Stream.WriteInteger(FTrackToDrive);
   Debug.ExitProc;
 end;
-
 
 
 
