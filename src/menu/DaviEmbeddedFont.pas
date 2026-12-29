@@ -28,6 +28,7 @@ type
   public
     constructor Create(AOwner: TComponent); override;
     destructor Destroy; override;
+    property Font: TFont read FFont;
   published
     property FaceName: string read FFaceName write SetFaceName;
     property TempFileName: string read FTempFileName write FTempFileName;
