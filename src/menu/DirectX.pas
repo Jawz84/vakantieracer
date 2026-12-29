@@ -1,4 +1,4 @@
-// DECLARATIONS ONLY: the part of DirectX 6 that the menu's sound uses, written from Microsoft's
+// DECLARATIONS ONLY: the part of DirectX 6 that the menu uses, written from Microsoft's
 // documentation. Menu.exe has a unit with this name and an interface IDirectSoundBuffer in it.
 unit DirectX;
 
@@ -18,6 +18,9 @@ const
 
   DSBPLAY_LOOPING = 1;
   DSBSTATUS_PLAYING = 1;
+
+  DDPF_RGB = $00000040;
+  DDENUMRET_OK = 1;
 
 type
   TDSBufferDesc = record
@@ -65,11 +68,64 @@ type
     function Initialize(Guid: PGUID): HResult; stdcall;
   end;
 
+  TDDColorKey = record
+    dwColorSpaceLowValue: DWORD;
+    dwColorSpaceHighValue: DWORD;
+  end;
+
+  TDDPixelFormat = record
+    dwSize: DWORD;
+    dwFlags: DWORD;
+    dwFourCC: DWORD;
+    dwRGBBitCount: DWORD;
+    dwRBitMask: DWORD;
+    dwGBitMask: DWORD;
+    dwBBitMask: DWORD;
+    dwRGBAlphaBitMask: DWORD;
+  end;
+
+  TDDSurfaceDesc = record
+    dwSize: DWORD;
+    dwFlags: DWORD;
+    dwHeight: DWORD;
+    dwWidth: DWORD;
+    lPitch: Longint;
+    dwBackBufferCount: DWORD;
+    dwRefreshRate: DWORD;
+    dwAlphaBitDepth: DWORD;
+    dwReserved: DWORD;
+    lpSurface: Pointer;
+    ddckCKDestOverlay: TDDColorKey;
+    ddckCKDestBlt: TDDColorKey;
+    ddckCKSrcOverlay: TDDColorKey;
+    ddckCKSrcBlt: TDDColorKey;
+    ddpfPixelFormat: TDDPixelFormat;
+    dwCaps: DWORD;
+  end;
+
+  // Only the methods up to the one that is used
+  IDirectDraw = interface(IUnknown)
+    ['{6C14DB80-A733-11CE-A521-0020AF0BE560}']
+    function Compact: HResult; stdcall;
+    function CreateClipper(Flags: DWORD; out Clipper: IUnknown; Outer: IUnknown): HResult; stdcall;
+    function CreatePalette(Flags: DWORD; ColorTable: Pointer; out Palette: IUnknown;
+      Outer: IUnknown): HResult; stdcall;
+    function CreateSurface(const Desc: TDDSurfaceDesc; out Surface: IUnknown;
+      Outer: IUnknown): HResult; stdcall;
+    function DuplicateSurface(Original: IUnknown; out Duplicate: IUnknown): HResult; stdcall;
+    function EnumDisplayModes(Flags: DWORD; const Desc: TDDSurfaceDesc; Context: Pointer;
+      Callback: Pointer): HResult; stdcall;
+  end;
+
+function DirectDrawEnumerate(Callback: Pointer; Context: Pointer): HResult; stdcall;
+function DirectDrawCreate(Guid: PGUID; out DirectDraw: IDirectDraw; Outer: IUnknown): HResult; stdcall;
 function DirectSoundCreate(Guid: PGUID; out DirectSound: IDirectSound;
   Outer: IUnknown): HResult; stdcall;
 
 implementation
 
+function DirectDrawEnumerate; external 'DDraw.dll' name 'DirectDrawEnumerateA';
+function DirectDrawCreate; external 'DDraw.dll';
 function DirectSoundCreate; external 'DSound.dll';
 
 end.
