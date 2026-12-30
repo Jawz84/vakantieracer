@@ -20,11 +20,15 @@
 #include "../dxdraw/inifile.h"
 #include "../dxdraw/initlib.h"
 #include "../engine/animsys.h"
+#include "../engine/ifc_main.h"
 #include "../engine/mesh_list.h"
 #include "../engine/object.h"
+#include "../engine/timing.h"
 #include "../engine/waypoint.h"
 #include "ai.h"
 #include "gm_config.h"
+#include "plr_car.h"
+#include "settings.h"
 
 #define SOURCE "D:\\Work\\RED\\Game\\prog\\ai_cops.cpp"
 
@@ -77,10 +81,14 @@ int g_defaultTacticCount = 0;
 
 void HandleAiObject(int record);                       // 0x0040a450
 void FindSpeeder(int object);                          // 0x0040abe0
+int GetLaneTowardTarget(int record);                   // 0x00414a20
+bool IsChunkOccupied(int chunk);                       // 0x00414aa0
 void StopCar(int object);                              // 0x00417aa0
 int CollideCop(int object);                            // 0x0041c9b0
 void TurnWheels(int object, int on);                   // 0x00424660
 bool IsCopName(const char* name);                      // 0x00403ca0
+
+void FollowTarget(int record); // 0x004042f0
 
 inline MeshList& GetMeshList(int index)
 {
@@ -92,6 +100,7 @@ inline int GetItemMesh(int item)
     return g_meshItems[item].m_mesh;
 }
 
+void PlaceSpareCops(int chunk); // 0x00404a90
 void ApplyRules(int record);    // 0x004060a0
 
 // FUNCTION: SPEL 0x00403360
@@ -264,4 +273,95 @@ int GetChunkDifference(int a, int b)
             difference = a - count - b;
     }
     return difference;
+}
+
+// The step SIGN.
+// FUNCTION: SPEL 0x004048a0
+void StepSign(int record)
+{
+    g_aiRecords[record].m_lanePreference = GetLaneTowardTarget(record);
+    FollowTarget(record);
+    g_aiRecords[record].m_unk0x0c += g_timing.GetUnk0x0c();
+}
+
+// The step STATUS.
+// FUNCTION: SPEL 0x00404940
+void StepStatus(int record)
+{
+    g_aiRecords[record].m_lanePreference = 0;
+    FollowTarget(record);
+    g_aiRecords[record].m_unk0x0c += g_timing.GetUnk0x0c();
+}
+
+// Finds an empty piece of road at least 50 chunks ahead, with two lanes or more after it.
+// FUNCTION: SPEL 0x00404f20
+void PlaceRoadBlock(int chunk)
+{
+    int next;
+    chunk = WrapChunk(chunk + 50);
+    while (IsChunkOccupied(chunk) || IsChunkOccupied(WrapChunk(chunk - 1)) ||
+           IsChunkOccupied(next = WrapChunk(chunk + 1)) ||
+           (g_isBritish == 1 ? g_chunks[next].m_laneCount : g_chunks[next].m_oppositeLaneCount) <= 1)
+        chunk = WrapChunk(chunk + 1);
+    PlaceSpareCops(chunk);
+}
+
+// The step ROAD_BLOCK: only for the player, and it takes no time.
+// FUNCTION: SPEL 0x00404fc0
+void StepRoadBlock(int record)
+{
+    if (g_aiRecords[record].m_target == g_playerObject)
+        PlaceRoadBlock(g_objects[g_aiRecords[record].m_target].m_chunk);
+    g_aiRecords[record].m_step++;
+    if (g_aiRecords[record].m_tactic[g_aiRecords[record].m_step].m_code == -1)
+        g_aiRecords[record].m_state = 25;
+}
+
+// Whether the target almost stands still, close to the police car.
+// FUNCTION: SPEL 0x004055c0
+int HasCaughtTarget(int record)
+{
+    int object = g_aiRecords[record].m_object;
+    int target = g_aiRecords[record].m_target;
+    float speed = g_objects[target].m_speed;
+    float sideSpeed = g_objects[target].m_sideSpeed;
+    if (sideSpeed * sideSpeed + speed * speed < 50.0f)
+    {
+        float x = g_objectTypes[g_objects[object].m_type].m_position.x -
+                  g_objectTypes[g_objects[target].m_type].m_position.x;
+        float z = g_objectTypes[g_objects[object].m_type].m_position.z -
+                  g_objectTypes[g_objects[target].m_type].m_position.z;
+        if (z * z + x * x < 25000.0f)
+            return 1;
+    }
+    return 0;
+}
+
+// Stands still in a road block and leaves when the player is far enough past it.
+// FUNCTION: SPEL 0x00405680
+void HoldRoadBlock(int record)
+{
+    int object = g_aiRecords[record].m_object;
+    g_objects[object].SlowDown(5.0f);
+    g_objects[object].SlowSideways(5.0f);
+    g_objects[object].SlowTurn(5.0f);
+    if (GetChunkDifference(g_objects[object].m_chunk, g_objects[g_playerObject].m_chunk) < -g_visibleChunks)
+    {
+        FreeAiRecord(record);
+        g_objects[object].m_unk0x58 = 0;
+        g_objects[object].m_unk0x68 = 0;
+    }
+}
+
+// Stands still next to the target that it caught.
+// FUNCTION: SPEL 0x00405850
+void StandStill(int record)
+{
+    int object = g_aiRecords[record].m_object;
+    float& sideSpeed = g_objects[object].m_sideSpeed;
+    sideSpeed -= g_timing.GetUnk0x0c() * g_objects[object].m_sideSpeed * 5.0f;
+    float& speed = g_objects[object].m_speed;
+    speed -= g_timing.GetUnk0x0c() * g_objects[object].m_speed * 5.0f;
+    float& turnSpeed = g_objects[object].m_turnSpeed;
+    turnSpeed -= g_timing.GetUnk0x0c() * g_objects[object].m_turnSpeed * 5.0f;
 }

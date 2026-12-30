@@ -111,6 +111,7 @@ int GetBearing(int object, Vector3 position);       // 0x00401e20
 void InitCops();                                    // 0x00403710
 int UpdateCop(int object);                          // 0x00403370
 int GetChunkDifference(int a, int b);               // 0x00404280
+void FreeAiRecord(int record);                      // 0x004066b0
 int FindAiRecord(int object);                       // 0x00406720
 int IsMovedForward(int from, int to);               // 0x00408e30
 int FindTraffic(int object);                        // 0x0040b990

@@ -16,13 +16,22 @@
 
 int GetWaypointPosition(int waypoint, Vector3* position); // 0x00414000
 
+// The conditions of the rules. All but HasCaughtTarget lie in ai_cfun.cpp.
+int Always(int record);
 int GetWantedBehavior(int record);
+int HasCaughtTarget(int record); // 0x004055c0
+int IsFarFromPlayer(int record);
+int IsFarFromTarget(int record);
 int IsHoldOver(int record);
 int IsLoose(int record);
+int IsPastTarget(int record);
 int IsStuck(int record);
+int IsStuckWhileTargetDrives(int record);
+int IsTacticDone(int record);
 int KeepsBehavior(int record);
 
 int SetOpponentRule(int index, int from, int to, int value, int (*condition)(int record)); // 0x00406190
+int SetCopRule(int index, int from, int to, int value, int (*condition)(int record));      // 0x004061d0
 
 void StopOpponentTimer(int object);                                     // 0x0041d5e0
 
@@ -176,6 +185,24 @@ void SetOpponentRules()
     SetOpponentRule(8, 0, 23, 4, GetWantedBehavior);
     SetOpponentRule(9, 23, 0, 0, KeepsBehavior);
     SetOpponentRule(10, 7, 0, 1, IsHoldOver);
+}
+
+// The same for the police cars.
+// FUNCTION: SPEL 0x0040aea0
+void SetCopRules()
+{
+    SetCopRule(0, 24, 10, 1, IsStuckWhileTargetDrives);
+    SetCopRule(1, 10, 24, 1, IsLoose);
+    SetCopRule(2, 24, 18, 1, IsPastTarget);
+    SetCopRule(3, 18, 24, 0, IsPastTarget);
+    SetCopRule(4, 24, 15, 1, IsTacticDone);
+    SetCopRule(5, 25, 8, 1, IsFarFromPlayer);
+    SetCopRule(6, 24, 5, 1, HasCaughtTarget);
+    SetCopRule(7, 5, 6, 1, Always);
+    SetCopRule(8, 6, 25, 1, IsHoldOver);
+    SetCopRule(9, 26, 5, 1, HasCaughtTarget);
+    SetCopRule(10, 24, 15, 1, IsFarFromTarget);
+    SetCopRule(11, 15, 25, 1, Always);
 }
 
 // The opponent's record in g_aiRecords, or -1.

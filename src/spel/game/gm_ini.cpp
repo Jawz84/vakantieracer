@@ -10,6 +10,9 @@ int g_stage = 0;
 // GLOBAL: SPEL 0x0054cb92
 int g_gameState = 0;
 
+// GLOBAL: SPEL 0x0054cba2
+int g_visibleChunks = 0;
+
 // GLOBAL: SPEL 0x0054cbc6
 int g_unk0x0054cbc6 = 0;
 
