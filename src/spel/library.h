@@ -101,10 +101,56 @@
 // LIBRARY: SPEL 0x0049d810
 // ??0?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QAE@PBDABV?$allocator@D@1@@Z
 
+// LIBRARY: SPEL 0x004bdfbc
+// ?uncaught_exception@std@@YA_NXZ
+
+// LIBRARY: SPEL 0x004ca21f
+// _localeconv
+
 // Every file that includes <string> has a start-up function that sets up std::ctype<wchar_t>::id,
 // and this byte tells whether an earlier one did it already.
 // GLOBAL: SPEL 0x0059bdb4
 // ??_B?1???id@?$ctype@G@std@@$D@@9@51
+
+// The exceptions of <stdexcept>. The code comes from the objects of the game, like that of <string>.
+// LIBRARY: SPEL 0x0049d020
+// ??0logic_error@std@@QAE@ABV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@1@@Z
+
+// LIBRARY: SPEL 0x0049d190
+// ?what@logic_error@std@@UBEPBDXZ
+
+// LIBRARY: SPEL 0x0049d1a0
+// ?_Doraise@logic_error@std@@MBEXXZ
+
+// LIBRARY: SPEL 0x0049d1c0
+// ??0logic_error@std@@QAE@ABV01@@Z
+
+// LIBRARY: SPEL 0x0049d320
+// ??1logic_error@std@@UAE@XZ
+
+// LIBRARY: SPEL 0x0049d370
+// ?_Doraise@out_of_range@std@@MBEXXZ
+
+// LIBRARY: SPEL 0x0049d390
+// ??_Glogic_error@std@@UAEPAXI@Z
+
+// LIBRARY: SPEL 0x0049d3b0
+// ??0out_of_range@std@@QAE@ABV01@@Z
+
+// VTABLE: SPEL 0x004e17a4
+// class std::logic_error
+
+// VTABLE: SPEL 0x004e17b4
+// class std::out_of_range
+
+// VTABLE: SPEL 0x004e186c
+// class std::locale::facet
+
+// GLOBAL: SPEL 0x004e94d0
+// _TI3?AVout_of_range@std@@
+
+// GLOBAL: SPEL 0x004e9540
+// _TI2?AVlogic_error@std@@
 
 // LIBRARY: SPEL 0x00405960
 // ??_F?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QAEXXZ
@@ -112,8 +158,234 @@
 // LIBRARY: SPEL 0x004b8060
 // ??1?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QAE@XZ
 
+// The streams of <istream>, <ostream>, <fstream> and <locale>, in the same way.
+// LIBRARY: SPEL 0x0049db50
+// ??1locale@std@@QAE@XZ
+
+// LIBRARY: SPEL 0x0049db70
+// ?_Decref@facet@locale@std@@QAEPAV123@XZ
+
+// LIBRARY: SPEL 0x0049dd40
+// ?setstate@?$basic_ios@DU?$char_traits@D@std@@@std@@QAEXH_N@Z
+
+// LIBRARY: SPEL 0x0049f240
+// ??0bad_cast@std@@QAE@PBD@Z
+
+// LIBRARY: SPEL 0x0049f260
+// ??1bad_cast@std@@UAE@XZ
+
+// LIBRARY: SPEL 0x0049f270
+// ?_Doraise@bad_cast@std@@MBEXXZ
+
+// LIBRARY: SPEL 0x0049f290
+// ??_Gbad_cast@std@@UAEPAXI@Z
+
+// LIBRARY: SPEL 0x0049f2b0
+// ??0bad_cast@std@@QAE@ABV01@@Z
+
+// LIBRARY: SPEL 0x0049f4b0
+// ??_Gfacet@locale@std@@UAEPAXI@Z
+
+// LIBRARY: SPEL 0x0049fad0
+// ??1sentry@?$basic_ostream@DU?$char_traits@D@std@@@std@@QAE@XZ
+
+// LIBRARY: SPEL 0x0049fb40
+// ?opfx@?$basic_ostream@DU?$char_traits@D@std@@@std@@QAE_NXZ
+
+// LIBRARY: SPEL 0x0049fbc0
+// ??6std@@YAAAV?$basic_ostream@DU?$char_traits@D@std@@@0@AAV10@PBD@Z
+
+// LIBRARY: SPEL 0x004a1ae0
+// ??6?$basic_ostream@DU?$char_traits@D@std@@@std@@QAEAAV01@H@Z
+
+// LIBRARY: SPEL 0x004a1d00
+// ??Bid@locale@std@@QAEIXZ
+
+// LIBRARY: SPEL 0x004a1d20
+// ?getloc@ios_base@std@@QBE?AVlocale@2@XZ
+
+// LIBRARY: SPEL 0x004a1f40
+// ?ipfx@?$basic_istream@DU?$char_traits@D@std@@@std@@QAE_N_N@Z
+
+// LIBRARY: SPEL 0x004a21b0
+// ??0?$ctype@D@std@@QAE@PBF_NI@Z
+
+// LIBRARY: SPEL 0x004a22b0
+// ?_Term@?$ctype@D@std@@KAXXZ
+
+// LIBRARY: SPEL 0x004a22c0
+// ?do_tolower@?$ctype@D@std@@MBEDD@Z
+
+// LIBRARY: SPEL 0x004a22e0
+// ?do_tolower@?$ctype@D@std@@MBEPBDPADPBD@Z
+
+// LIBRARY: SPEL 0x004a2320
+// ?do_toupper@?$ctype@D@std@@MBEDD@Z
+
+// LIBRARY: SPEL 0x004a2340
+// ?do_toupper@?$ctype@D@std@@MBEPBDPADPBD@Z
+
+// LIBRARY: SPEL 0x004a2380
+// ??_G?$ctype@D@std@@UAEPAXI@Z
+
+// LIBRARY: SPEL 0x004a23a0
+// ??1?$ctype@D@std@@UAE@XZ
+
+// LIBRARY: SPEL 0x004a23d0
+// ?sgetc@?$basic_streambuf@DU?$char_traits@D@std@@@std@@QAEHXZ
+
+// LIBRARY: SPEL 0x004a23f0
+// ??0?$num_put@DV?$ostreambuf_iterator@DU?$char_traits@D@std@@@std@@@std@@QAE@I@Z
+
+// LIBRARY: SPEL 0x004a2450
+// ?do_put@?$num_put@DV?$ostreambuf_iterator@DU?$char_traits@D@std@@@std@@@std@@MBE?AV?$ostreambuf_iterator@DU?$char_traits@D@std@@@2@V32@AAVios_base@2@D_N@Z
+
+// LIBRARY: SPEL 0x004a2710
+// ?sputc@?$basic_streambuf@DU?$char_traits@D@std@@@std@@QAEHD@Z
+
+// LIBRARY: SPEL 0x004a2760
+// ?do_put@?$num_put@DV?$ostreambuf_iterator@DU?$char_traits@D@std@@@std@@@std@@MBE?AV?$ostreambuf_iterator@DU?$char_traits@D@std@@@2@V32@AAVios_base@2@DJ@Z
+
+// LIBRARY: SPEL 0x004a2810
+// ?do_put@?$num_put@DV?$ostreambuf_iterator@DU?$char_traits@D@std@@@std@@@std@@MBE?AV?$ostreambuf_iterator@DU?$char_traits@D@std@@@2@V32@AAVios_base@2@DK@Z
+
+// LIBRARY: SPEL 0x004a28c0
+// ?do_put@?$num_put@DV?$ostreambuf_iterator@DU?$char_traits@D@std@@@std@@@std@@MBE?AV?$ostreambuf_iterator@DU?$char_traits@D@std@@@2@V32@AAVios_base@2@DN@Z
+
+// LIBRARY: SPEL 0x004a29b0
+// ?do_put@?$num_put@DV?$ostreambuf_iterator@DU?$char_traits@D@std@@@std@@@std@@MBE?AV?$ostreambuf_iterator@DU?$char_traits@D@std@@@2@V32@AAVios_base@2@DO@Z
+
+// LIBRARY: SPEL 0x004a2aa0
+// ?do_put@?$num_put@DV?$ostreambuf_iterator@DU?$char_traits@D@std@@@std@@@std@@MBE?AV?$ostreambuf_iterator@DU?$char_traits@D@std@@@2@V32@AAVios_base@2@DPBX@Z
+
+// LIBRARY: SPEL 0x004a2c60
+// ??_G?$num_put@DV?$ostreambuf_iterator@DU?$char_traits@D@std@@@std@@@std@@UAEPAXI@Z
+
+// LIBRARY: SPEL 0x004a2c80
+// ??1ctype_base@std@@UAE@XZ
+
+// LIBRARY: SPEL 0x004a2c90
+// ?_Fput@?$num_put@DV?$ostreambuf_iterator@DU?$char_traits@D@std@@@std@@@std@@KA?AV?$ostreambuf_iterator@DU?$char_traits@D@std@@@2@V32@AAVios_base@2@DPBDII@Z
+
+// LIBRARY: SPEL 0x004a3080
+// ?_Iput@?$num_put@DV?$ostreambuf_iterator@DU?$char_traits@D@std@@@std@@@std@@KA?AV?$ostreambuf_iterator@DU?$char_traits@D@std@@@2@V32@AAVios_base@2@DPADI@Z
+
+// LIBRARY: SPEL 0x004a34a0
+// ?_Rep@?$num_put@DV?$ostreambuf_iterator@DU?$char_traits@D@std@@@std@@@std@@KA?AV?$ostreambuf_iterator@DU?$char_traits@D@std@@@2@V32@DI@Z
+
+// LIBRARY: SPEL 0x004a3520
+// ?falsename@?$numpunct@D@std@@QBE?AV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@2@XZ
+
+// LIBRARY: SPEL 0x004a3540
+// ?truename@?$numpunct@D@std@@QBE?AV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@2@XZ
+
+// LIBRARY: SPEL 0x004a3560
+// ??4?$ostreambuf_iterator@DU?$char_traits@D@std@@@std@@QAEAAV01@D@Z
+
+// LIBRARY: SPEL 0x004a35c0
+// ?grouping@?$numpunct@D@std@@QBE?AV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@2@XZ
+
+// LIBRARY: SPEL 0x004a35e0
+// ??0?$numpunct@D@std@@QAE@I@Z
+
+// LIBRARY: SPEL 0x004a3700
+// ?do_decimal_point@?$numpunct@D@std@@MBEDXZ
+
+// LIBRARY: SPEL 0x004a3710
+// ?do_thousands_sep@?$numpunct@D@std@@MBEDXZ
+
+// LIBRARY: SPEL 0x004a3720
+// ?do_grouping@?$numpunct@D@std@@MBE?AV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@2@XZ
+
+// LIBRARY: SPEL 0x004a37f0
+// ?do_falsename@?$numpunct@D@std@@MBE?AV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@2@XZ
+
+// LIBRARY: SPEL 0x004a38c0
+// ?do_truename@?$numpunct@D@std@@MBE?AV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@2@XZ
+
+// LIBRARY: SPEL 0x004a3990
+// ??_G?$numpunct@D@std@@UAEPAXI@Z
+
+// LIBRARY: SPEL 0x004a39b0
+// ??1?$numpunct@D@std@@UAE@XZ
+
+// LIBRARY: SPEL 0x004a39e0
+// ?_Save@?$_Tidyfac@V?$ctype@D@std@@@std@@SAPAV?$ctype@D@2@PAV32@@Z
+
+// LIBRARY: SPEL 0x004a3a10
+// ?_Save@?$_Tidyfac@V?$num_put@DV?$ostreambuf_iterator@DU?$char_traits@D@std@@@std@@@std@@@std@@SAPAV?$num_put@DV?$ostreambuf_iterator@DU?$char_traits@D@std@@@std@@@2@PAV32@@Z
+
+// LIBRARY: SPEL 0x004a3a40
+// ?_Save@?$_Tidyfac@V?$numpunct@D@std@@@std@@SAPAV?$numpunct@D@2@PAV32@@Z
+
+// LIBRARY: SPEL 0x004a3a70
+// ?_Tidy@?$_Tidyfac@V?$ctype@D@std@@@std@@SAXXZ
+
+// LIBRARY: SPEL 0x004a3ad0
+// ?_Tidy@?$_Tidyfac@V?$num_put@DV?$ostreambuf_iterator@DU?$char_traits@D@std@@@std@@@std@@@std@@SAXXZ
+
+// LIBRARY: SPEL 0x004a3b30
+// ?_Tidy@?$_Tidyfac@V?$numpunct@D@std@@@std@@SAXXZ
+
+// LIBRARY: SPEL 0x004a45b0
+// ?write@?$basic_ostream@DU?$char_traits@D@std@@@std@@QAEAAV12@PBDH@Z
+
+// LIBRARY: SPEL 0x004a4710
+// ?flush@?$basic_ostream@DU?$char_traits@D@std@@@std@@QAEAAV12@XZ
+
+// LIBRARY: SPEL 0x004a4770
+// ?read@?$basic_istream@DU?$char_traits@D@std@@@std@@QAEAAV12@PADH@Z
+
+// LIBRARY: SPEL 0x004aa350
+// ??6?$basic_ostream@DU?$char_traits@D@std@@@std@@QAEAAV01@N@Z
+
+// LIBRARY: SPEL 0x004aa580
+// ??6?$basic_ostream@DU?$char_traits@D@std@@@std@@QAEAAV01@PBX@Z
+
+// VTABLE: SPEL 0x004e1908
+// class std::num_put<char, struct std::char_traits<char>>
+
+// VTABLE: SPEL 0x004e1984
+// class std::bad_cast
+
 // GLOBAL: SPEL 0x004e9618
 // _TI1?AV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@
+
+// GLOBAL: SPEL 0x004e9788
+// _TI2?AVbad_cast@std@@
+
+// GLOBAL: SPEL 0x0059b3e0
+// ?_Psave@?1??use_facet@std@@YAABV?$num_put@DV?$ostreambuf_iterator@DU?$char_traits@D@std@@@std@@@2@ABVlocale@2@PBV32@_N@Z@4PBVfacet@42@B
+
+// GLOBAL: SPEL 0x0059b3e4
+// ?_Psave@?1??use_facet@std@@YAABV?$ctype@D@2@ABVlocale@2@PBV32@_N@Z@4PBVfacet@42@B
+
+// GLOBAL: SPEL 0x0059b3e8
+// ?_Psave@?1??use_facet@std@@YAABV?$numpunct@D@2@ABVlocale@2@PBV32@_N@Z@4PBVfacet@42@B
+
+// GLOBAL: SPEL 0x0059b3ec
+// ?_Facsav@?$_Tidyfac@V?$ctype@D@std@@@std@@0PAV?$ctype@D@2@A
+
+// GLOBAL: SPEL 0x0059b3f0
+// ?_Facsav@?$_Tidyfac@V?$num_put@DV?$ostreambuf_iterator@DU?$char_traits@D@std@@@std@@@std@@@std@@0PAV?$num_put@DV?$ostreambuf_iterator@DU?$char_traits@D@std@@@std@@@2@A
+
+// GLOBAL: SPEL 0x0059b3f4
+// ?_Facsav@?$_Tidyfac@V?$numpunct@D@std@@@std@@0PAV?$numpunct@D@2@A
+
+// GLOBAL: SPEL 0x0059b874
+// ?_Id_cnt@id@locale@std@@0HA
+
+// GLOBAL: SPEL 0x0059b878
+// ?_Cltab@?$ctype@D@std@@0PBFB
+
+// GLOBAL: SPEL 0x0059b884
+// ?id@?$ctype@D@std@@2V0locale@2@A
+
+// GLOBAL: SPEL 0x0059b888
+// ?id@?$numpunct@D@std@@2V0locale@2@A
+
+// GLOBAL: SPEL 0x0059b88c
+// ?id@?$num_put@DV?$ostreambuf_iterator@DU?$char_traits@D@std@@@std@@@std@@2V0locale@2@A
 
 // What the input library uses: throwing strings, vectors and DirectInput.
 // LIBRARY: SPEL 0x004aac10

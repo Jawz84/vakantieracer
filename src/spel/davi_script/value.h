@@ -1,0 +1,48 @@
+// A value of a script. The names are ours.
+#ifndef DAVI_SCRIPT_VALUE_H
+#define DAVI_SCRIPT_VALUE_H
+
+#include <istream>
+#include <ostream>
+#include <string>
+
+enum ScriptType
+{
+    SCRIPT_DOUBLE,
+    SCRIPT_INT,
+    SCRIPT_STRING,
+    SCRIPT_OBJECT,
+    SCRIPT_VOID
+};
+
+class ScriptValue
+{
+public:
+    ScriptValue(double value);             // 0x0049c710
+    ScriptValue(int value);                // 0x0049c730
+    ScriptValue(const void* object);       // 0x0049c750
+    ScriptValue(const std::string& value); // 0x0049c770
+    ScriptValue();                         // 0x0049c920
+    ~ScriptValue();                        // 0x0049c930
+    ScriptValue(const ScriptValue& other); // 0x0049c990
+
+    ScriptType GetType() const;          // 0x0049cb50
+    double GetDouble() const;            // 0x0049cb60
+    int GetInt() const;                  // 0x0049cb70
+    std::string GetString() const;       // 0x0049cb80
+    bool IsVoid() const;                 // 0x0049ccb0
+
+    friend std::ostream& operator<<(std::ostream& out, const ScriptValue& value); // 0x004a9ee0
+
+private:
+    ScriptType m_type;
+    union
+    {
+        double m_double;
+        int m_int;
+        std::string* m_string;
+        const void* m_object;
+    };
+};
+
+#endif
