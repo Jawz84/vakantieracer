@@ -15,6 +15,7 @@ public:
     float GetWidth(char character) const;
     float GetMaxWidth() const;
     float GetDistance() const;
+    void SetCharacter(char character, int animation, float width);
     void SetDistance(float distance);
     void CopyCapitals();
     const std::string& GetName() const { return m_name; }
@@ -25,6 +26,8 @@ private:
         int m_animation; // -1 without one
         float m_width;
     };
+
+    void RecalculateMaxWidth();
 
     Character m_characters[HUD_CHARACTER_COUNT];
     float m_distance; // Between two characters.

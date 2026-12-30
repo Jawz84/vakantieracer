@@ -83,6 +83,15 @@
 // LIBRARY: SPEL 0x0045c820
 // ??Hstd@@YA?AV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@0@PBDABV10@@Z
 
+// LIBRARY: SPEL 0x00466270
+// ?compare@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QBEHPBD@Z
+
+// LIBRARY: SPEL 0x004662d0
+// ?compare@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QBEHIIPBDI@Z
+
+// LIBRARY: SPEL 0x00460f30
+// ?append@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QAEAAV12@ID@Z
+
 // LIBRARY: SPEL 0x00405d10
 // ?max_size@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QBEIXZ
 
