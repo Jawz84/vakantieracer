@@ -29,6 +29,7 @@ type
     constructor Create(AOwner: TComponent); virtual;
     destructor Destroy; override;
     procedure Assign(Source: TPersistent); override;
+    property DIB: TDIB read FDIB;
   published
     property Storage: TStorageLocation read FStorage write FStorage;
     property Filename: TFileName read GetFilename write SetFilename stored False;
@@ -64,7 +65,6 @@ begin
   Filer.DefineProperty('Filename', ReadFilename, WriteFilename, FStorage <> SL_INTERNAL);
   Filer.DefineBinaryProperty('DIB', ReadDIB, WriteDIB, FStorage = SL_INTERNAL);
 end;
-
 
 
 
