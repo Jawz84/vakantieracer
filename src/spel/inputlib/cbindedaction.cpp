@@ -19,6 +19,28 @@ void CBindedAction::Init()
     m_combinationCount = 0;
 }
 
+// FUNCTION: SPEL 0x004b4d60
+CBindedAction::CBindedAction(const std::string& name, InputCommandRef* command)
+{
+    Init();
+    m_name = name;
+    AddCommand(command);
+}
+
+// FUNCTION: SPEL 0x004b4f00
+int CBindedAction::AddCommand(InputCommandRef* command)
+{
+    int index = m_combinationCount;
+    if (index < 0 || index >= MAX_COMBINATIONS)
+        THROW_INPUT(SOURCE, 47,
+                    FormatString("Illegal index m_NrCmdCombinations. Buffer overflow?"
+                                 "m_NrCmdCombinations: %d, max: %d",
+                                 index, MAX_COMBINATIONS));
+    m_combinations[index].Add(command);
+    m_combinationCount++;
+    return index;
+}
+
 // FUNCTION: SPEL 0x004b4fd0
 Container<InputCommandRef*>& CBindedAction::GetCombination(int index)
 {

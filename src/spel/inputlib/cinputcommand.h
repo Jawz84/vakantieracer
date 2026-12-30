@@ -33,6 +33,14 @@ class InputCommandRef
 public:
     InputCommandRef(); // 0x004b4c90
 
+    // FUNCTION: SPEL 0x004b3070
+    CInputCommand* GetCommand()
+    {
+        if (!m_command)
+            THROW_INPUT(".\\CInputCommand.h", 204, "m_InputCommand == NULL");
+        return m_command;
+    }
+
     int m_device;
     CInputCommand* m_command;
 };

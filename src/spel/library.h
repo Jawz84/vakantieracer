@@ -95,6 +95,12 @@
 // LIBRARY: SPEL 0x00405d10
 // ?max_size@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QBEIXZ
 
+// LIBRARY: SPEL 0x00412b20
+// ??0?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QAE@ABV01@@Z
+
+// LIBRARY: SPEL 0x0049d810
+// ??0?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QAE@PBDABV?$allocator@D@1@@Z
+
 // Every file that includes <string> has a start-up function that sets up std::ctype<wchar_t>::id,
 // and this byte tells whether an earlier one did it already.
 // GLOBAL: SPEL 0x0059bdb4
@@ -102,6 +108,13 @@
 
 // LIBRARY: SPEL 0x004b8060
 // ??1?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QAE@XZ
+
+// GLOBAL: SPEL 0x004e9618
+// _TI1?AV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@
+
+// What the input library uses: throwing strings, vectors and DirectInput.
+// LIBRARY: SPEL 0x004aac10
+// ?_Destroy@?$vector@VInputCommandRef@@V?$allocator@VInputCommandRef@@@std@@@std@@IAEXPAVInputCommandRef@@0@Z
 
 // LIBRARY: SPEL 0x004ba108
 // _DirectInputCreateA@16

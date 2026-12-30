@@ -6,6 +6,12 @@
 
 #include <vector>
 
+enum RemoveMode
+{
+    REMOVE_REPLACE_BY_LAST,
+    REMOVE_KEEP_ORDER
+};
+
 template <class T>
 class Container
 {
@@ -40,6 +46,20 @@ public:
     {
         m_items->push_back(item);
         return m_items->back();
+    }
+
+    void Remove(int index, RemoveMode mode)
+    {
+        switch (mode)
+        {
+            case REMOVE_REPLACE_BY_LAST:
+                (*m_items)[index] = Last();
+                m_items->pop_back();
+                break;
+            case REMOVE_KEEP_ORDER:
+                m_items->erase(m_items->begin() + index);
+                break;
+        }
     }
 
 private:

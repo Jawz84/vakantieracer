@@ -13,6 +13,8 @@ const int MAX_COMBINATIONS = 5;
 class CBindedAction
 {
 public:
+    CBindedAction(const std::string& name, InputCommandRef* command); // 0x004b4d60
+    int AddCommand(InputCommandRef* command);                         // 0x004b4f00
     CBindedAction& operator=(const CBindedAction& other);             // 0x004b4fc0
     Container<InputCommandRef*>& GetCombination(int index);           // 0x004b4fd0
     void Init();                                                      // 0x004b4d50
