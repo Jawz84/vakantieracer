@@ -25,6 +25,10 @@
 // LIBRARY: SPEL 0x00405d20
 // ?_Copy@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@AAEXI@Z
 
+// std::operator+(const std::string&, const char*)
+// LIBRARY: SPEL 0x0045c6f0
+// ??Hstd@@YA?AV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@0@ABV10@PBD@Z
+
 // What that code calls.
 // LIBRARY: SPEL 0x004bb82a
 // ??3@YAXPAX@Z

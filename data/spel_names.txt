@@ -301,6 +301,7 @@
 00456440|input_brake|ours|the brake, which grows while the key is held
 004566c0|input_keyboard|ours|steering, throttle and brake from the keyboard
 00456b60|input_analog|ours|steering, throttle and brake from a joystick or wheel
+004709e0|format_string|ours|formats a text (up to 1024 characters) into a std::string
 00473120|object_create|ours|creates an object in the engine
 00473370|object_set_body|ours|gives an object its mass and bounce
 00474520|object_mesh|ours|the mesh of an object
@@ -365,3 +366,6 @@
 004a4300|dso_load|ours|Davi-Script: loads a .dso file
 004a5030|dso_read_list|ours|Davi-Script: reads a list of a .dso file
 004adf90|dso_make_instruction|ours|Davi-Script: creates an instruction from its code
+004b4980|input_exception_create|ours|creates a CInputException with its message
+004b4bf0|input_command_get_id|ours|the ID of an input command; throws when it is still -1
+004b4c70|input_command_set_rates|ours|stores an input command's attack and release rates and a flag
