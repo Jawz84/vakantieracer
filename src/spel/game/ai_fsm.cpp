@@ -15,6 +15,7 @@
 #include "../engine/object.h"
 #include "ai.h"
 #include "plr_car.h"
+#include "settings.h"
 
 #define SOURCE "D:\\Work\\RED\\Game\\prog\\ai_fsm.cpp"
 
@@ -33,6 +34,8 @@ struct AiRule
 
 extern int g_activeCops[ACTIVE_COP_COUNT]; // 0x00516d9c
 
+void ApplyRules(int record);  // 0x004060a0
+void UpdateSiren();           // 0x00414e00
 int CollideCop(int object);   // 0x0041c9b0
 
 // GLOBAL: SPEL 0x00514030
@@ -69,6 +72,24 @@ void AiRecord::Reset(int state)
     m_unk0x54 = 0;
     for (int i = 0; i < 10; i++)
         m_targetPositions[i] = -1;
+}
+
+// Applies the rules to every record, and updates the siren once when a police car is among them.
+// FUNCTION: SPEL 0x00406050
+void UpdateAiRecords()
+{
+    int isSirenUpdated = 0;
+    for (int i = 0; i < AI_RECORD_COUNT; i++)
+        if (g_aiRecords[i].m_object != -1)
+        {
+            ApplyRules(i);
+            if (i >= OPPONENT_COUNT && !isSirenUpdated)
+            {
+                if (g_textureCopy)
+                    UpdateSiren();
+                isSirenUpdated = 1;
+            }
+        }
 }
 
 // Returns 0 when the table has no such rule.
