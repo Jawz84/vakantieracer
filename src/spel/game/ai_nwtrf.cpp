@@ -14,11 +14,13 @@
 #include <stdlib.h>
 
 #include "../dxdraw/initlib.h"
+#include "../engine/ifc_main.h"
 #include "../engine/math3d.h"
 #include "../engine/object.h"
 #include "../engine/timing.h"
 #include "../engine/waypoint.h"
 #include "ai.h"
+#include "gm_clock.h"
 #include "paths.h"
 #include "settings.h"
 #include "snd_main.h"
@@ -29,6 +31,10 @@
 const int TRAFFIC_TOO_SLOW = 0x04;
 const int TRAFFIC_TOO_FAST = 0x08;
 const int TRAFFIC_SPEED_FREAK = 0x10;
+const int TRAFFIC_GRANNY = 0x20;
+const int TRAFFIC_SLOPPY = 0x40;
+const int TRAFFIC_BLIND = 0x80;
+const int TRAFFIC_VLUCHTSTROOK = 0x1000;
 
 // A type of car in the traffic. Its size is odd, so it is packed.
 #pragma pack(push, 1)
@@ -39,6 +45,12 @@ struct TrafficType
     char m_share; // how many of them, in percent or in cars
 };
 
+// What the search for a way tried at one waypoint.
+struct WayStep
+{
+    bool m_isTried[3];
+    int m_waypoint;
+};
 #pragma pack(pop)
 
 // GLOBAL: SPEL 0x005158c0
@@ -58,6 +70,8 @@ int g_isTrafficRandom = 0;
 // GLOBAL: SPEL 0x005166cc
 int g_trafficMade = 0;
 
+extern int g_trafficLight; // 0x004feaac: 0 red, 3 green, 2 amber
+
 // What the car that sounds its horn had for a sound before, or -1.
 // GLOBAL: SPEL 0x004f20f8
 int g_oldSound = -1;
@@ -66,11 +80,16 @@ int g_oldSound = -1;
 int g_hornSound = -1;
 
 void FindLastTriggers(int object, int* speedTrigger, int* laneTrigger);             // 0x00409780
+void FindSpeeder(int object);                                                       // 0x0040abe0
+int FindSideForWay(int object, bool makesWay);                                      // 0x0040d430
+void DecideWhileDriving(int record);                                                // 0x0040d4c0
 float GetSlowestSpeed(int object, int waypoint);                                    // 0x00414140
+bool CanGoSideways(int object, int waypoint, int lanes, bool unused);               // 0x004143b0
+int FindWaypointBeside(int object, int waypoint, int side, int lanes, bool unused); // 0x00414400
+bool IsPlayerBehind(int object, int distance);                                      // 0x004144d0
 bool IsPlayerComing(int object);                                                    // 0x00414560
 bool IsPlayerInFront(int object);                                                   // 0x00414660
-
-bool FindTrafficWay(int record, int* first, int* second); // 0x0040ba60
+void TurnTrafficWheels(int object, int unknown);                                    // 0x00423e10
 
 // The constructor and the destructor lie between ai_new.cpp and ai_nwtrf.cpp.
 // FUNCTION: SPEL 0x0040b1c0
@@ -248,6 +267,75 @@ void GetLinkOrder(int record, int* first, int* second, int* third)
         *second = 0;
         *third = 2;
     }
+}
+
+// Looks two waypoints ahead for a way that is free. Two bugs of the original: the second try
+// marks the first link, and after a dead end the search goes on from the dead end itself.
+// FUNCTION: SPEL 0x0040ba60
+bool FindTrafficWay(int record, int* first, int* second)
+{
+    bool useShoulder = false;
+    if (g_trafficCars[record].m_flags & TRAFFIC_VLUCHTSTROOK)
+        useShoulder = true;
+    int lanes;
+    if (g_trafficCars[record].m_flags & TRAFFIC_GRANNY)
+        lanes = 3;
+    else if (g_trafficCars[record].m_flags & TRAFFIC_SLOPPY)
+        lanes = 1;
+    else if (g_trafficCars[record].m_flags & TRAFFIC_BLIND)
+        lanes = 0;
+    else
+        lanes = 2;
+    int links[3];
+    GetLinkOrder(record, &links[0], &links[1], &links[2]);
+    int object = g_trafficCars[record].m_object;
+    int waypoint = g_objects[object].m_waypoint;
+    int depth = 0;
+    WayStep steps[2];
+    steps[0].m_isTried[0] = false;
+    steps[0].m_isTried[1] = false;
+    steps[0].m_isTried[2] = false;
+    steps[0].m_waypoint = waypoint;
+    while (depth < 2)
+    {
+        int next = FindWaypointBeside(object, waypoint, links[0], lanes, useShoulder);
+        if (steps[depth].m_isTried[0] == true)
+            next = -1;
+        steps[depth].m_isTried[0] = true;
+        if (next == -1)
+        {
+            next = FindWaypointBeside(object, waypoint, links[1], lanes, useShoulder);
+            if (steps[depth].m_isTried[1] == true)
+                next = -1;
+            steps[depth].m_isTried[0] = true;
+            if (next == -1)
+            {
+                next = FindWaypointBeside(object, waypoint, links[2], lanes, useShoulder);
+                if (steps[depth].m_isTried[2] == true)
+                    next = -1;
+                steps[depth].m_isTried[2] = true;
+            }
+        }
+        if (next != -1)
+        {
+            depth++;
+            if (depth < 2)
+            {
+                steps[depth].m_isTried[0] = false;
+                steps[depth].m_isTried[1] = false;
+                steps[depth].m_isTried[2] = false;
+                steps[depth].m_waypoint = next;
+            }
+            waypoint = next;
+        }
+        else if (depth > 0)
+            depth--;
+        else
+            return false;
+    }
+    *first = steps[1].m_waypoint;
+    *second = waypoint;
+    return true;
 }
 
 // The direction in which a car sees a position, from -2048 to 2048. A bug of the original: the
@@ -502,4 +590,460 @@ void ActDrive(int record)
         SetSample(object, g_oldSound);
         g_oldSound = -1;
     }
+}
+
+// States 9 and 10: the car changes to another lane.
+// FUNCTION: SPEL 0x0040ca70
+void ActChangeLane(int record)
+{
+    DriveTraffic(record);
+}
+
+// States 7 and 8: the car makes way.
+// FUNCTION: SPEL 0x0040ca80
+void ActMakeWay(int record)
+{
+    DriveTraffic(record);
+    g_trafficCars[record].m_timer -= g_timing.GetUnk0x0c();
+}
+
+// Brakes for a red light.
+// FUNCTION: SPEL 0x0040cab0
+void BrakeForLight(int record)
+{
+    int object = g_trafficCars[record].m_object;
+    float change = g_timing.GetUnk0x0c() * g_objects[object].m_speed * 3.0f;
+    g_objects[object].m_speed -= change;
+    float& turnSpeed = g_objects[object].m_turnSpeed;
+    turnSpeed -= g_timing.GetUnk0x0c() * g_objects[object].m_turnSpeed * 3.0f;
+}
+
+// State 2, after trigger 44: nothing steers the car any more.
+// FUNCTION: SPEL 0x0040cb30
+void ActAfterTrigger44(int record)
+{
+    int object = g_trafficCars[record].m_object;
+    g_objects[object].m_unk0x5c = 0;
+    g_objects[object].m_unk0x58 = 1;
+}
+
+// State 3: the car was hit.
+// FUNCTION: SPEL 0x0040cb70
+void ActHit(int record)
+{
+    DriveTraffic(record);
+    g_trafficCars[record].m_timer -= g_timing.GetUnk0x0c();
+    float& turnSpeed = g_objects[g_trafficCars[record].m_object].m_turnSpeed;
+    turnSpeed -= g_timing.GetUnk0x0c() *
+                 g_objects[g_trafficCars[record].m_object].m_turnSpeed * 3.0f;
+    g_objects[g_trafficCars[record].m_object].m_unk0x5c = 0;
+}
+
+// State 4: the car waits for the light to be red for two seconds, then follows a path of type 9.
+// FUNCTION: SPEL 0x0040cc10
+void ActFollowPath9(int record)
+{
+    int object = g_trafficCars[record].m_object;
+    if (g_trafficCars[record].m_path == 0)
+    {
+        Vector3 position;
+        position.x = g_paths[FindPath(g_trafficCars[record].m_path)].m_points[1].m_x;
+        position.z = g_paths[FindPath(g_trafficCars[record].m_path)].m_points[1].m_z;
+        float bearing = GetTrafficBearing(object, position);
+        g_objectTypes[g_objects[object].m_type].m_angle += bearing;
+    }
+    if (g_trafficCars[record].m_point == 0 && g_trafficLight == 0 && GetTimer(1) > 2000)
+        g_trafficCars[record].m_point = 1;
+    if (g_trafficCars[record].m_point > 0)
+    {
+        SteerAlongPath(record);
+        float& speed = g_objects[object].m_speed;
+        if (speed < g_maxSpeeds[0])
+            speed += g_timing.GetUnk0x0c() * 5.0f;
+        else
+            speed = g_maxSpeeds[0];
+    }
+    else
+    {
+        g_objects[object].m_speed = 0.0f;
+        g_objects[object].m_sideSpeed = 0.0f;
+        g_objects[object].m_turnSpeed = 0.0f;
+    }
+}
+
+// State 5: the car follows a path of type 10 and brakes at its end.
+// FUNCTION: SPEL 0x0040cda0
+void ActFollowPath10(int record)
+{
+    int object = g_trafficCars[record].m_object;
+    if (g_trafficCars[record].m_point == 0)
+    {
+        g_trafficCars[record].m_point = 1;
+        Vector3 position;
+        position.x = g_paths[FindPath(g_trafficCars[record].m_path)].m_points[1].m_x;
+        position.z = g_paths[FindPath(g_trafficCars[record].m_path)].m_points[1].m_z;
+        float bearing = GetTrafficBearing(object, position);
+        g_objectTypes[g_objects[object].m_type].m_angle += bearing;
+    }
+    if (g_trafficCars[record].m_point < g_paths[FindPath(g_trafficCars[record].m_path)].m_pointCount)
+    {
+        SteerAlongPath(record);
+        float& speed = g_objects[object].m_speed;
+        if (speed < g_maxSpeeds[0])
+            speed += g_timing.GetUnk0x0c() * 5.0f;
+        else
+            speed = g_maxSpeeds[0];
+    }
+    else
+    {
+        float& speed = g_objects[object].m_speed;
+        speed -= g_timing.GetUnk0x0c() * g_objects[object].m_speed * 4.0f;
+        float& sideSpeed = g_objects[object].m_sideSpeed;
+        sideSpeed -= g_timing.GetUnk0x0c() * g_objects[object].m_sideSpeed * 4.0f;
+        g_objects[object].m_turnSpeed = 0.0f;
+    }
+}
+
+// State 6: the car follows a branch and stops at its end.
+// FUNCTION: SPEL 0x0040cf60
+void ActFollowBranch(int record)
+{
+    int object = g_trafficCars[record].m_object;
+    if (g_trafficCars[record].m_point < g_paths[FindPath(g_trafficCars[record].m_path)].m_pointCount)
+    {
+        SteerAlongPath(record);
+        float& speed = g_objects[object].m_speed;
+        if (speed < g_maxSpeeds[0])
+            speed += g_timing.GetUnk0x0c() * 5.0f;
+        else
+            speed = g_maxSpeeds[0];
+        if (g_objects[object].m_speed < 5.0f)
+            g_objects[object].m_speed = 5.0f;
+    }
+    else
+    {
+        g_objects[object].m_speed = 0.0f;
+        g_objects[object].m_sideSpeed = 0.0f;
+        g_objects[object].m_turnSpeed = 0.0f;
+        g_objects[object].m_unk0x58 = 0;
+        g_paths[g_trafficCars[record].m_path].m_isBusy = 0;
+    }
+}
+
+// Whether the path starts nearer to the lanes that go against the chunks.
+// FUNCTION: SPEL 0x0040d070
+int IsPathOpposite(int path)
+{
+    int i;
+    float nearest = FLT_MAX;
+    int chunk = g_paths[FindPath(path)].m_chunk;
+    int count = g_chunks[chunk].m_laneCount;
+    for (i = 0; i < count; i++)
+    {
+        Vector3 position = g_waypoints[GetLaneWaypoint(chunk, i, 0)].m_position;
+        float x = position.x - g_paths[FindPath(path)].m_points[0].m_x;
+        float z = position.z - g_paths[FindPath(path)].m_points[0].m_z;
+        float distance = z * z + x * x;
+        if (distance < nearest)
+            nearest = distance;
+    }
+    count = g_chunks[chunk].m_oppositeLaneCount;
+    for (i = 0; i < count; i++)
+    {
+        Vector3 position = g_waypoints[GetLaneWaypoint(chunk, i, 1)].m_position;
+        float x = position.x - g_paths[FindPath(path)].m_points[0].m_x;
+        float z = position.z - g_paths[FindPath(path)].m_points[0].m_z;
+        float distance = z * z + x * x;
+        if (distance < nearest)
+            return 1;
+    }
+    return 0;
+}
+
+// Lets a car leave the road where a path of type 11 or 12 starts.
+// FUNCTION: SPEL 0x0040d220
+bool TakeBranch(int record)
+{
+    int object = g_trafficCars[record].m_object;
+    for (int i = 0; i < g_pathCount; i++)
+    {
+        if (g_paths[i].m_type == 11 && IsPathOpposite(i) == 0 &&
+            g_trafficCars[record].m_side == 0 && g_paths[i].m_chunk != 0 &&
+            g_paths[i].m_isBusy == 0 && g_paths[i].m_chunk == g_trafficCars[record].m_chunk &&
+            rand() % 100 < 50)
+        {
+            g_trafficCars[record].m_state = 6;
+            g_trafficCars[record].m_path = i;
+            g_trafficCars[record].m_point = 0;
+            g_paths[i].m_isBusy = 1;
+            return true;
+        }
+        if (g_paths[i].m_type == 11 && IsPathOpposite(i) == 1 &&
+            g_trafficCars[record].m_side == 1 && g_paths[i].m_chunk != 0 &&
+            g_paths[i].m_isBusy == 0 && g_paths[i].m_chunk == g_trafficCars[record].m_chunk &&
+            rand() % 100 < 50)
+        {
+            g_trafficCars[record].m_state = 6;
+            g_trafficCars[record].m_path = i;
+            g_trafficCars[record].m_point = 0;
+            g_paths[i].m_isBusy = 1;
+            return true;
+        }
+        if (g_paths[i].m_type == 12 && IsPathOpposite(i) == 0 &&
+            g_trafficCars[record].m_side == 0 && g_paths[i].m_chunk != 0 &&
+            (g_paths[i].m_chunk == g_trafficCars[record].m_chunk ||
+             g_paths[i].m_chunk == g_objects[object].m_chunk))
+        {
+            g_trafficCars[record].m_state = 6;
+            g_trafficCars[record].m_path = i;
+            g_trafficCars[record].m_point = 0;
+            return true;
+        }
+        if (g_paths[i].m_type == 12 && IsPathOpposite(i) == 1 &&
+            g_trafficCars[record].m_side == 1 && g_paths[i].m_chunk != 0 &&
+            (g_paths[i].m_chunk == g_trafficCars[record].m_chunk ||
+             g_paths[i].m_chunk == g_objects[object].m_chunk))
+        {
+            g_trafficCars[record].m_state = 6;
+            g_trafficCars[record].m_path = i;
+            g_trafficCars[record].m_point = 0;
+            return true;
+        }
+    }
+    return false;
+}
+
+// The state for going to the right, else to the left, or 0. No call that was found asks for the
+// states 9 and 10.
+// FUNCTION: SPEL 0x0040d430
+int FindSideForWay(int object, bool makesWay)
+{
+    int waypoint = g_objects[object].m_waypoint;
+    int beside = FindWaypointBeside(object, waypoint, 0, 1, false);
+    if (beside != -1 && CanGoSideways(object, beside, 2, false) == true)
+        return makesWay ? 7 : 9;
+    beside = FindWaypointBeside(object, waypoint, 2, 1, false);
+    if (beside != -1 && CanGoSideways(object, beside, 2, false) == true)
+        return makesWay ? 8 : 10;
+    return 0;
+}
+
+// FUNCTION: SPEL 0x0040d710
+void DecideAtRedLight(int record)
+{
+    if (g_trafficLight != 0)
+        g_trafficCars[record].m_state = 0;
+}
+
+// Goes back to what the car did before it was hit.
+// FUNCTION: SPEL 0x0040d730
+void DecideAfterHit(int record)
+{
+    if (g_trafficCars[record].m_timer < 0.0f)
+    {
+        switch (g_trafficCars[record].m_flags & 3)
+        {
+        case 2:
+            g_trafficCars[record].m_state = 4;
+            break;
+        case 3:
+            g_trafficCars[record].m_state = 5;
+            break;
+        default:
+            g_trafficCars[record].m_state = g_trafficCars[record].m_unk0x08;
+        }
+        g_objects[g_trafficCars[record].m_object].m_unk0x5c = 1;
+    }
+}
+
+// The car disappears at the end of a path of type 9.
+// FUNCTION: SPEL 0x0040d7b0
+void DecideOnPath9(int record)
+{
+    int path = FindPath(g_trafficCars[record].m_path);
+    if (g_trafficCars[record].m_point == g_paths[path].m_pointCount)
+    {
+        g_objects[g_trafficCars[record].m_object].m_unk0x58 = 0;
+        FreeTraffic(g_trafficCars[record].m_object);
+    }
+}
+
+// Whether the car stands on a lane that goes against the chunks.
+// FUNCTION: SPEL 0x0040d820
+int IsOnOppositeLane(int record)
+{
+    int object = g_trafficCars[record].m_object;
+    int count = g_chunks[g_objects[object].m_chunk].m_oppositeLaneCount;
+    for (int i = 0; i < count; i++)
+    {
+        Object& car = g_objects[object];
+        int waypoint = GetLaneWaypoint(g_objects[object].m_chunk, i, 1);
+        if (waypoint == car.m_waypoint)
+            return 1;
+    }
+    return 0;
+}
+
+// The car joins the traffic at the end of a path of type 10, when nobody else is there or
+// just behind.
+// FUNCTION: SPEL 0x0040d8a0
+void DecideOnPath10(int record)
+{
+    int object = g_trafficCars[record].m_object;
+    if (g_trafficCars[record].m_point == g_paths[FindPath(g_trafficCars[record].m_path)].m_pointCount)
+    {
+        int waypoint = g_objects[object].m_waypoint;
+        g_objects[object].m_turnSpeed = 0.0f;
+        if (g_waypoints[waypoint].m_objectCount > 1)
+            return;
+        waypoint = g_waypoints[waypoint].m_behind;
+        if (waypoint != -1)
+        {
+            if (g_waypoints[waypoint].m_objectCount > 0)
+                return;
+            waypoint = g_waypoints[waypoint].m_behind;
+            if (waypoint != -1 && g_waypoints[waypoint].m_objectCount > 0)
+                return;
+        }
+        g_trafficCars[record].m_state = 0;
+        g_trafficCars[record].m_timer = 0.0f;
+        g_objects[g_trafficCars[record].m_object].m_speed = 10.0f;
+        Object& car = g_objects[object];
+        car.m_isOpposite = IsOnOppositeLane(record);
+        g_trafficCars[record].m_side = g_objects[object].m_isOpposite;
+    }
+}
+
+// A car on a branch stays on it.
+// FUNCTION: SPEL 0x0040d9a0
+void DecideOnBranch(int record)
+{
+}
+
+// FUNCTION: SPEL 0x0040d9b0
+void DecideMakeWay(int record)
+{
+    if (IsPlayerBehind(g_trafficCars[record].m_object, 5))
+        g_trafficCars[record].m_state = FindSideForWay(g_trafficCars[record].m_object, true);
+}
+
+// Goes back to state 0 when the wanted waypoint is not the car's own or one of the four behind it.
+// Here m_point is a waypoint.
+// FUNCTION: SPEL 0x0040d9f0
+void DecideWhileChangingLane(int record)
+{
+    int wanted = g_trafficCars[record].m_point;
+    int waypoint = g_objects[g_trafficCars[record].m_object].m_waypoint;
+    int count = 0;
+    while (1)
+    {
+        if (waypoint == wanted)
+            return;
+        count++;
+        waypoint = g_waypoints[waypoint].m_behind;
+        if (waypoint == -1)
+            break;
+        if (count >= 5)
+            break;
+    }
+    g_trafficCars[record].m_state = 0;
+}
+
+// Chooses the next state.
+// FUNCTION: SPEL 0x0040da50
+void DecideTraffic(int record)
+{
+    switch (g_trafficCars[record].m_state)
+    {
+    case 0:
+        DecideWhileDriving(record);
+        break;
+    case 7:
+    case 8:
+        DecideMakeWay(record);
+        break;
+    case 9:
+    case 10:
+        DecideWhileChangingLane(record);
+        break;
+    case 1:
+        DecideAtRedLight(record);
+        break;
+    case 2:
+        break;
+    case 3:
+        DecideAfterHit(record);
+        break;
+    case 4:
+        DecideOnPath9(record);
+        break;
+    case 5:
+        DecideOnPath10(record);
+        break;
+    case 6:
+        DecideOnBranch(record);
+        break;
+    default:
+        FatalError("(%s):%d Traffic object has illegal state", SOURCE, 2127);
+    }
+}
+
+// Does what belongs to the state.
+// FUNCTION: SPEL 0x0040db10
+void ActTraffic(int record)
+{
+    switch (g_trafficCars[record].m_state)
+    {
+    case 0:
+        ActDrive(record);
+        break;
+    case 7:
+    case 8:
+        ActMakeWay(record);
+        break;
+    case 9:
+    case 10:
+        ActChangeLane(record);
+        break;
+    case 1:
+        BrakeForLight(record);
+        break;
+    case 2:
+        ActAfterTrigger44(record);
+        break;
+    case 3:
+        ActHit(record);
+        break;
+    case 4:
+        ActFollowPath9(record);
+        break;
+    case 5:
+        ActFollowPath10(record);
+        break;
+    case 6:
+        ActFollowBranch(record);
+        break;
+    default:
+        FatalError("(%s):%d Traffic object has illegal state", SOURCE, 2172);
+    }
+}
+
+// The handler of a car of the traffic. The sound is not used. The flag 0x2000 lets the car chase
+// speeders like a police car; none of the words in traffic.ini sets it.
+// FUNCTION: SPEL 0x0040dbd0
+int HandleTraffic(int object)
+{
+    CSndSource source;
+    int record = FindTraffic(object);
+    if (record != -1)
+    {
+        float& sideSpeed = g_objects[object].m_sideSpeed;
+        sideSpeed -= g_timing.GetUnk0x0c() * g_objects[object].m_sideSpeed * 20.0f;
+        ActTraffic(record);
+        DecideTraffic(record);
+        if (g_trafficCars[record].m_flags & 0x2000)
+            FindSpeeder(object);
+        TurnTrafficWheels(object, 1);
+    }
+    return 1;
 }
