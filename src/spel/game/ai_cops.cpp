@@ -26,6 +26,7 @@
 #include "../engine/timing.h"
 #include "../engine/waypoint.h"
 #include "ai.h"
+#include "ai_path.h"
 #include "gm_config.h"
 #include "plr_car.h"
 #include "settings.h"
@@ -79,6 +80,7 @@ int g_ownTacticCounts[COP_TYPE_COUNT] = {0};
 // GLOBAL: SPEL 0x00513e94
 int g_defaultTacticCount = 0;
 
+void DriveTo(int record, int path, Vector3 position);  // 0x00401c10
 void HandleAiObject(int record);                       // 0x0040a450
 void FindSpeeder(int object);                          // 0x0040abe0
 int GetLaneTowardTarget(int record);                   // 0x00414a20
@@ -285,6 +287,111 @@ int GetChunkDifference(int a, int b)
     return difference;
 }
 
+// Drives faster than the target, the more so the further the police car is behind.
+// FUNCTION: SPEL 0x00404440
+void CatchUpWithTarget(int record)
+{
+    int object = g_aiRecords[record].m_object;
+    int target = g_aiRecords[record].m_target;
+    int path = ChoosePath(record);
+    DriveTo(record, path, g_waypoints[g_pathOptions[path].m_waypoint].m_position);
+    g_aiRecords[record].m_unk0x94 = 0;
+    if (g_aiRecords[record].m_tactic[g_aiRecords[record].m_step].m_code != STEP_ROAD_BLOCK &&
+        g_aiRecords[record].m_tactic[g_aiRecords[record].m_step].m_code != STEP_HANDBRAKE)
+    {
+        int difference = GetChunkDifference(g_objects[object].m_chunk, g_objects[target].m_chunk);
+        float extraSpeed = difference * -3.0f;
+        extraSpeed += 5.0f;
+        if (extraSpeed < 0.0f)
+            extraSpeed = 0.0f;
+        if (extraSpeed + g_objects[target].m_speed < g_objects[object].m_speed)
+        {
+            g_aiRecords[record].m_unk0x8c = 0.0f;
+            g_aiRecords[record].m_unk0x90 += g_timing.GetUnk0x0c() * 400.0f;
+            if (g_aiRecords[record].m_unk0x90 > 100.0f)
+                g_aiRecords[record].m_unk0x90 = 100.0f;
+        }
+    }
+    DriveAiCar(record);
+    g_aiRecords[record].m_stateTime += g_timing.GetUnk0x0c();
+}
+
+// Drives slower than the target.
+// FUNCTION: SPEL 0x004045b0
+void HoldBack(int record)
+{
+    int path = ChoosePath(record);
+    DriveTo(record, path, g_waypoints[g_pathOptions[path].m_waypoint].m_position);
+    if (g_objects[g_aiRecords[record].m_target].m_speed - 5.0f <
+        g_objects[g_aiRecords[record].m_object].m_speed)
+    {
+        g_aiRecords[record].m_unk0x8c = 0.0f;
+        g_aiRecords[record].m_unk0x90 += g_timing.GetUnk0x0c() * 400.0f;
+        if (g_aiRecords[record].m_unk0x90 > 100.0f)
+            g_aiRecords[record].m_unk0x90 = 100.0f;
+    }
+    DriveAiCar(record);
+    g_aiRecords[record].m_stateTime += g_timing.GetUnk0x0c();
+}
+
+// The step FRONT: drives one chunk ahead of the target.
+// FUNCTION: SPEL 0x004046a0
+void StepFront(int record)
+{
+    int chunk = g_objects[g_aiRecords[record].m_object].m_chunk;
+    int targetChunk = g_objects[g_aiRecords[record].m_target].m_chunk;
+    if (GetChunkDifference(chunk, targetChunk) <= 0)
+    {
+        g_aiRecords[record].m_lanePreference = 0;
+        CatchUpWithTarget(record);
+    }
+    else if (GetChunkDifference(chunk, targetChunk) >= 2)
+    {
+        g_aiRecords[record].m_lanePreference = GetLaneTowardTarget(record);
+        HoldBack(record);
+    }
+    else
+    {
+        g_aiRecords[record].m_lanePreference = GetLaneTowardTarget(record);
+        FollowTarget(record);
+        g_aiRecords[record].m_unk0x0c += g_timing.GetUnk0x0c();
+    }
+}
+
+// The step BESIDE: drives next to the target.
+// FUNCTION: SPEL 0x00404760
+void StepBeside(int record)
+{
+    int object = g_aiRecords[record].m_object;
+    int target = g_aiRecords[record].m_target;
+    int difference = GetChunkDifference(g_objects[object].m_chunk, g_objects[target].m_chunk);
+    if (fabs(difference) < 1)
+    {
+        int bearing = GetBearing(object, g_objectTypes[g_objects[target].m_type].m_position);
+        if ((bearing > 768 && bearing < 1280) || (bearing > 2816 && bearing < 3328))
+        {
+            FollowTarget(record);
+            g_aiRecords[record].m_lanePreference = GetLaneTowardTarget(record);
+            if (g_aiRecords[record].m_lanePreference == 1)
+                g_aiRecords[record].m_lanePreference = 2;
+            else if (g_aiRecords[record].m_lanePreference == 2)
+                g_aiRecords[record].m_lanePreference = 1;
+            g_aiRecords[record].m_unk0x0c += g_timing.GetUnk0x0c();
+            return;
+        }
+    }
+    if (difference > 0)
+    {
+        g_aiRecords[record].m_lanePreference = 0;
+        HoldBack(record);
+    }
+    else
+    {
+        g_aiRecords[record].m_lanePreference = 0;
+        CatchUpWithTarget(record);
+    }
+}
+
 // The step SIGN.
 // FUNCTION: SPEL 0x004048a0
 void StepSign(int record)
@@ -301,6 +408,35 @@ void StepStatus(int record)
     g_aiRecords[record].m_lanePreference = 0;
     FollowTarget(record);
     g_aiRecords[record].m_unk0x0c += g_timing.GetUnk0x0c();
+}
+
+// The step INTO: drives into the side of the target.
+// FUNCTION: SPEL 0x00404980
+void StepInto(int record)
+{
+    int object = g_aiRecords[record].m_object;
+    int target = g_aiRecords[record].m_target;
+    if (g_objects[object].m_chunk == g_objects[target].m_chunk)
+    {
+        int bearing = GetBearing(object, g_objectTypes[g_objects[target].m_type].m_position);
+        if ((bearing > 512 && bearing < 1536) || (bearing > 2560 && bearing < 3584))
+        {
+            g_aiRecords[record].m_lanePreference = GetLaneTowardTarget(record);
+            FollowTarget(record);
+            g_aiRecords[record].m_unk0x0c += g_timing.GetUnk0x0c();
+            return;
+        }
+    }
+    if (g_objects[object].m_chunk < g_objects[target].m_chunk)
+    {
+        g_aiRecords[record].m_lanePreference = 0;
+        CatchUpWithTarget(record);
+    }
+    else
+    {
+        g_aiRecords[record].m_lanePreference = 0;
+        HoldBack(record);
+    }
 }
 
 // Finds an empty piece of road at least 50 chunks ahead, with two lanes or more after it.
@@ -325,6 +461,63 @@ void StepRoadBlock(int record)
     g_aiRecords[record].m_step++;
     if (g_aiRecords[record].m_tactic[g_aiRecords[record].m_step].m_code == -1)
         g_aiRecords[record].m_state = 25;
+}
+
+// The step PUSHING: drives next to the target and against it.
+// FUNCTION: SPEL 0x00405170
+void StepPushing(int record)
+{
+    int object = g_aiRecords[record].m_object;
+    int target = g_aiRecords[record].m_target;
+    int difference = GetChunkDifference(g_objects[object].m_chunk, g_objects[target].m_chunk);
+    if (fabs(difference) < 2)
+    {
+        int bearing = GetBearing(object, g_objectTypes[g_objects[target].m_type].m_position);
+        if ((bearing > 768 && bearing < 1280) || (bearing > 2816 && bearing < 3328))
+        {
+            FollowTarget(record);
+            g_aiRecords[record].m_lanePreference = GetLaneTowardTarget(record);
+            if (g_aiRecords[record].m_lanePreference == 1)
+                g_aiRecords[record].m_lanePreference = 2;
+            else if (g_aiRecords[record].m_lanePreference == 2)
+                g_aiRecords[record].m_lanePreference = 1;
+            g_aiRecords[record].m_unk0x0c += g_timing.GetUnk0x0c();
+            g_aiRecords[record].m_unk0x58 += g_timing.GetUnk0x0c();
+            return;
+        }
+    }
+    if (difference > 0)
+    {
+        g_aiRecords[record].m_lanePreference = 0;
+        HoldBack(record);
+        g_aiRecords[record].m_unk0x58 = 0.0f;
+    }
+    else
+    {
+        g_aiRecords[record].m_lanePreference = 0;
+        CatchUpWithTarget(record);
+        g_aiRecords[record].m_unk0x58 = 0.0f;
+    }
+}
+
+// The state after an arrest or a chase: the police car leaves, not faster than 16 m/s.
+// FUNCTION: SPEL 0x00405430
+void DriveOff(int record)
+{
+    int object = g_aiRecords[record].m_object;
+    g_objects[object].m_unk0x5c = 0;
+    int path = ChoosePath(record);
+    DriveTo(record, path, g_waypoints[g_pathOptions[path].m_waypoint].m_position);
+    g_aiRecords[record].m_unk0x94 = 0;
+    if (g_objects[object].m_speed > 16.0f)
+    {
+        g_aiRecords[record].m_unk0x8c = 0.0f;
+        g_aiRecords[record].m_unk0x90 += g_timing.GetUnk0x0c() * 200.0f;
+        if (g_aiRecords[record].m_unk0x90 > 100.0f)
+            g_aiRecords[record].m_unk0x90 = 100.0f;
+    }
+    DriveAiCar(record);
+    g_aiRecords[record].m_stateTime += g_timing.GetUnk0x0c();
 }
 
 // The last state: the police car lets go of its record.

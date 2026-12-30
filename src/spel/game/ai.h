@@ -110,6 +110,7 @@ extern float g_catchUpSpeed;                       // 0x005158a8
 extern float g_slowDownFactor;                     // 0x005158ac
 extern bool g_isFrozenByKey;                       // 0x00516adc
 
+void DriveAiCar(int record);                        // 0x00401c50
 int GetBearing(int object, Vector3 position);       // 0x00401e20
 void InitCops();                                    // 0x00403710
 int UpdateCop(int object);                          // 0x00403370
