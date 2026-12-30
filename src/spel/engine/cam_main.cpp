@@ -1,30 +1,75 @@
-// The camera. Original file: RED\Engine\prog\cam_main.cpp.
-// The class and its member names are ours.
+// The camera. Original file: RED\Engine\prog\cam_main.cpp. The class and the names that its
+// messages do not have are ours.
+//
+// FatalError gets the path and the line of the original source, so they are written out here.
+#include "../dxdraw/initlib.h"
+#include "camera.h"
 
-struct Vector3
-{
-    float x, y, z;
-};
+#define SOURCE "D:\\Work\\RED\\Engine\\prog\\cam_main.cpp"
+#define MODE_FLAGS                                                                                 \
+    "\n\tMode flags:\n\t\tm_dampening      %d\n\t\tm_position_lock  %d\n\t\tm_target_lock    %d"   \
+    "\n\t\tm_follow         %d\n"
 
 // GLOBAL: SPEL 0x00569760
 Vector3 g_unk0x569760;
 
-class Camera
+// FUNCTION: SPEL 0x0047f160
+void Camera::SetPosition(Vector3 position)
 {
-public:
-    void ClearUnk0xb8();
+    if (m_position_lock == 1 || m_follow == 1)
+        FatalError("%s(%d) : Cannot set position in current camera mode." MODE_FLAGS, SOURCE, 160, m_dampening,
+                   m_position_lock, m_target_lock, m_follow);
+    m_position = position;
+}
 
-    char m_unk0x00[0x74];
-    int m_unk0x74; // set to 1 together with the two members below, by 0x47f290
-    char m_unk0x78[0xb8 - 0x78];
-    int m_unk0xb8;
-    Vector3 m_unk0xbc;
-};
+// FUNCTION: SPEL 0x0047f290
+void Camera::LockPosition(int objectType, Vector3 offset)
+{
+    m_positionLockType = objectType;
+    m_positionLockOffset = offset;
+    m_position_lock = 1;
+}
+
+// FUNCTION: SPEL 0x0047f2c0
+Vector3 Camera::GetPositionLockOffset()
+{
+    if (!m_position_lock)
+        FatalError("%s(%d) : Cannot get position lock offset in current camera mode." MODE_FLAGS, SOURCE, 329,
+                   m_dampening, m_position_lock, m_target_lock, m_follow);
+    return m_positionLockOffset;
+}
+
+// FUNCTION: SPEL 0x0047f310
+void Camera::SetPositionLockOffset(Vector3 offset)
+{
+    if (!m_position_lock)
+        FatalError("%s(%d) : Cannot set position lock offset in current camera mode." MODE_FLAGS, SOURCE, 350,
+                   m_dampening, m_position_lock, m_target_lock, m_follow);
+    m_positionLockOffset = offset;
+}
 
 // FUNCTION: SPEL 0x0047f360
-void Camera::ClearUnk0xb8()
+void Camera::UnlockPosition()
 {
-    m_unk0x74 = 0;
-    m_unk0xb8 = -1;
-    m_unk0xbc = g_unk0x569760;
+    m_position_lock = 0;
+    m_positionLockType = -1;
+    m_positionLockOffset = g_unk0x569760;
+}
+
+// FUNCTION: SPEL 0x0047f390
+void Camera::LockTarget(int objectType, Vector3 offset)
+{
+    m_targetLockType = objectType;
+    m_targetLockOffset = offset;
+    m_target_lock = 1;
+}
+
+// It prints another member than the others as m_dampening.
+// FUNCTION: SPEL 0x0047f3c0
+Vector3 Camera::GetTargetLockOffset()
+{
+    if (!m_target_lock)
+        FatalError("%s(%d) : Cannot get target lock offset in current camera mode." MODE_FLAGS, SOURCE, 385,
+                   m_unk0x70, m_position_lock, m_target_lock, m_follow);
+    return m_targetLockOffset;
 }

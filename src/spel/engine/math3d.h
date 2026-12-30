@@ -6,4 +6,14 @@
 
 extern const float PI; // 0x004e0db8
 
+extern float g_sineScale; // 0x00508db4: the number of sines in the table
+extern int g_sineMask;    // 0x00508db8: one less
+extern float* g_sines;    // 0x0058acd0
+extern float* g_cosines;  // 0x0058ad18
+
+extern D3DMATRIX g_identityMatrix; // 0x0058acd8
+extern D3DMATRIX g_zeroMatrix;     // 0x0058ad20
+
+void InitMath3d(int count);
+
 #endif
