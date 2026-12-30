@@ -19,6 +19,9 @@ int g_playerObject = 0;
 // GLOBAL: SPEL 0x0054cff4
 int g_playerCar = 0;
 
+// GLOBAL: SPEL 0x0054cffc
+int g_unk0x0054cffc = 0;
+
 // GLOBAL: SPEL 0x0054d014
 int g_playerChunk = 0;
 
@@ -32,6 +35,9 @@ int g_engineLevel = 0;
 
 // GLOBAL: SPEL 0x0054d0a4
 int g_tyreLevel = 0;
+
+// GLOBAL: SPEL 0x0054d0a8
+int g_turboLevel = 0;
 
 // GLOBAL: SPEL 0x0054d0ac
 int g_absLevel = 0;

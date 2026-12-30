@@ -19,6 +19,9 @@ int g_unk0x0054cba6 = 0;
 // GLOBAL: SPEL 0x0054cbba
 int g_textureCopy = 0;
 
+// GLOBAL: SPEL 0x0054cbc2
+int g_unk0x0054cbc2 = 0;
+
 // GLOBAL: SPEL 0x0054cbc6
 int g_unk0x0054cbc6 = 0;
 

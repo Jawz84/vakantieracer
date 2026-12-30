@@ -30,6 +30,7 @@ struct Path
 extern Path g_paths[PATH_COUNT]; // 0x0055b238
 extern int g_pathCount;          // 0x00563438
 
+int StartCameraPath(int path); // 0x0044c0d0
 int FindPath(int index);       // 0x0044ce20
 
 #endif

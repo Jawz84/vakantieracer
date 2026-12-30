@@ -6,6 +6,7 @@
 
 extern int g_playerChunksDriven;                        // 0x0054d04c
 
+void SetUnk0x0054d00c(int value);
 void AddUnk0x0054d00c(int value);
 void AddUnk0x0054d010(int value);
 void AddMoney(int value);

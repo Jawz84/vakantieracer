@@ -15,6 +15,7 @@ public:
     bool IsLoaded(int index);
     bool Next(int* sample);
     bool Create(int size);
+    bool Play(int index, int* sample);
 
 private:
     int m_size;
@@ -31,6 +32,8 @@ public:
     int GetPlace();
     void SetPlace(int trigger);
     int FindPlace(int trigger);
+    void Say(int message, int object);
+    void Update();
 
 private:
     SampleList m_cars;

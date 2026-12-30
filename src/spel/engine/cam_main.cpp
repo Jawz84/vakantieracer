@@ -10,6 +10,9 @@
     "\n\tMode flags:\n\t\tm_dampening      %d\n\t\tm_position_lock  %d\n\t\tm_target_lock    %d"   \
     "\n\t\tm_follow         %d\n"
 
+// GLOBAL: SPEL 0x005696f8
+Camera* g_cameras;
+
 // GLOBAL: SPEL 0x00569760
 Vector3 g_unk0x569760;
 
@@ -72,4 +75,11 @@ Vector3 Camera::GetTargetLockOffset()
         FatalError("%s(%d) : Cannot get target lock offset in current camera mode." MODE_FLAGS, SOURCE, 385,
                    m_unk0x70, m_position_lock, m_target_lock, m_follow);
     return m_targetLockOffset;
+}
+
+// The comparison needs this stub: the functions that place a camera call two that are not written
+// yet.
+// STUB: SPEL 0x0047f440
+void Camera::Update()
+{
 }
