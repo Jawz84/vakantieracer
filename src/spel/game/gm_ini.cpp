@@ -24,3 +24,6 @@ int g_tweakMode = 0;
 
 // GLOBAL: SPEL 0x0054cc42
 int g_isBritish = 0;
+
+// GLOBAL: SPEL 0x0054cc46
+int g_league = 0;

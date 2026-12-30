@@ -31,5 +31,6 @@ extern int g_lapCount;                   // 0x0054cbee
 extern int g_alphaBlending;              // 0x0054cc32
 extern int g_tweakMode;                  // 0x0054cc3e
 extern int g_isBritish;                  // 0x0054cc42: the cars keep left
+extern int g_league;                     // 0x0054cc46: 0 to 2
 
 #endif

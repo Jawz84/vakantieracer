@@ -42,6 +42,25 @@ int g_giveUpDistance = 0;
 // GLOBAL: SPEL 0x0051587c
 float g_maxSpeeds[4] = {0.0f};
 
+// The next three have a value for an easy and one for a normal race.
+// GLOBAL: SPEL 0x0051588c
+float g_catchUpClose[2] = {0.0f};
+
+// GLOBAL: SPEL 0x00515894
+float g_catchUpFar[2] = {0.0f};
+
+// GLOBAL: SPEL 0x0051589c
+float g_catchUpCloseChunk[2] = {0.0f};
+
+// GLOBAL: SPEL 0x005158a4
+float g_catchUpFarChunk = 0.0f;
+
+// GLOBAL: SPEL 0x005158a8
+float g_catchUpSpeed = 0.0f;
+
+// GLOBAL: SPEL 0x005158ac
+float g_slowDownFactor = 0.0f;
+
 int GetWaypointLink(int waypoint, int link); // 0x004146e0
 bool IsPlayerOnWaypoint(int waypoint);       // 0x00414940
 void SayCopGaveUp(int object);               // 0x004283e0

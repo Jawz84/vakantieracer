@@ -15,11 +15,18 @@
 #include <stdlib.h>
 
 #include "../dxdraw/initlib.h"
+#include "../engine/ifc_main.h"
 #include "../engine/object.h"
 #include "../engine/timing.h"
 #include "ai.h"
+#include "car_data.h"
+#include "plr_car.h"
+#include "settings.h"
 
 #define SOURCE "D:\\Work\\RED\\Game\\prog\\ai_carc.cpp"
+
+// How far each racer stays behind the one in front, in chunks.
+extern int g_racerDistances[OPPONENT_COUNT]; // 0x00516728
 
 int FindOpponent(int object);                   // 0x0040b040
 void RollCar(int object);                       // 0x00416a00
@@ -61,6 +68,63 @@ void CalculateStearing(int record, Vector3 position)
     else
         steer = angle * 0.5f;
     g_aiRecords[record].m_steer = steer;
+}
+
+// How far an opponent is ahead of the player.
+inline int GetChunksAhead(int record)
+{
+    int object = g_aiRecords[record].m_object;
+    return GetChunkDifference(g_objects[object].m_chunk, g_objects[g_playerObject].m_chunk);
+}
+
+// The highest speed that an opponent may have now: it waits for a player who is far behind, and for
+// the opponent behind it.
+// FUNCTION: SPEL 0x00401230
+float GetCatchUpSpeed(int record)
+{
+    float slowerFar[2] = {g_catchUpFar[0], g_catchUpFar[1]};
+    float slowerClose[2] = {g_catchUpClose[0], g_catchUpClose[1]};
+    int closeChunk;
+    if (g_league == 0)
+        closeChunk = (int)g_catchUpCloseChunk[0];
+    else
+        closeChunk = (int)g_catchUpCloseChunk[1];
+
+    if (g_league != 2 && g_objects[g_playerObject].m_speed > g_catchUpSpeed &&
+        GetChunksAhead(record) > g_catchUpFarChunk)
+    {
+        float speed = g_objects[g_playerObject].m_speed - slowerFar[g_league];
+        if (speed < 10.0f)
+            return 10.0f;
+        return speed;
+    }
+    if (g_league != 2 && g_objects[g_playerObject].m_speed > g_catchUpSpeed &&
+        GetChunksAhead(record) > closeChunk)
+    {
+        float speed = g_objects[g_playerObject].m_speed - slowerClose[g_league];
+        if (speed < 10.0f)
+            return 10.0f;
+        return speed;
+    }
+
+    if (g_aiRecords[record].m_unk0x14 == 2)
+        return g_aiCarData[g_racers[record].m_unk0x00].m_maxSpeed[5] - g_slowDownFactor;
+    if (g_aiRecords[record].m_unk0x14 != 1 && g_racers[record].m_position < g_playerPosition)
+    {
+        for (int i = 0; i < g_opponentCount; i++)
+        {
+            if (g_racers[i].m_position == g_racers[record].m_position + 1)
+            {
+                if (g_objects[g_aiRecords[i].m_object].m_speed < 20.0f)
+                    break;
+                if (ChunkDistance(g_objects[g_aiRecords[record].m_object].m_chunk,
+                                  g_objects[g_aiRecords[i].m_object].m_chunk) >
+                    g_racerDistances[g_racers[i].m_position])
+                    return g_objects[g_aiRecords[i].m_object].m_speed - 5.0f;
+            }
+        }
+    }
+    return FLT_MAX;
 }
 
 // Keeps the car at 40 m/s. The angle to the point is not used.

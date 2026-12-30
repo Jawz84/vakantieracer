@@ -87,6 +87,25 @@ struct Object
     Vector3& GetVelocity() { return *(Vector3*)&m_sideSpeed; }
     Vector3& GetTurnSpeed() { return *(Vector3*)&m_pitchSpeed; }
 
+    // Take a part of a speed away, in proportion to the time of the frame.
+    void SlowDown(float factor)
+    {
+        float time = g_timing.GetUnk0x0c();
+        m_speed -= time * m_speed * factor;
+    }
+
+    void SlowSideways(float factor)
+    {
+        float time = g_timing.GetUnk0x0c();
+        m_sideSpeed -= time * m_sideSpeed * factor;
+    }
+
+    void SlowTurn(float factor)
+    {
+        float time = g_timing.GetUnk0x0c();
+        m_turnSpeed -= time * m_turnSpeed * factor;
+    }
+
     std::string m_name;
     int m_unk0x10;
     int m_hasBody;
