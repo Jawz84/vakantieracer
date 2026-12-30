@@ -7,6 +7,7 @@
 
 const int OPPONENT_COUNT = 6;
 const int AI_RECORD_COUNT = 30; // the opponents, then 24 police cars
+const int ACTIVE_COP_COUNT = 20;
 const int TRAFFIC_COUNT = 50;
 const int DAMAGE_REGION_COUNT = 8;
 
@@ -20,6 +21,8 @@ struct TacticStep
 
 struct AiRecord
 {
+    void Reset(int state); // 0x00406000
+
     int m_object;
     int m_state;
     int m_step;

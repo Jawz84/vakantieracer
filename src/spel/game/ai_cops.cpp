@@ -317,6 +317,25 @@ void StepRoadBlock(int record)
         g_aiRecords[record].m_state = 25;
 }
 
+// The last state: the police car lets go of its record.
+// FUNCTION: SPEL 0x00405520
+void EndChase(int record)
+{
+    g_objects[g_aiRecords[record].m_object].m_unk0x58 = 0;
+    if (g_aiRecords[record].m_target == g_playerObject)
+    {
+        g_unk0x0054d050 = 1.0f;
+    }
+    else
+    {
+        int racer = FindAiRecord(g_aiRecords[record].m_target);
+        if (racer == -1)
+            FatalError("%s:%d Target object is not a racer", SOURCE, 1746);
+        g_aiRecords[racer].m_unk0x68 = 1.0f;
+    }
+    FreeAiRecord(record);
+}
+
 // Whether the target almost stands still, close to the police car.
 // FUNCTION: SPEL 0x004055c0
 int HasCaughtTarget(int record)
