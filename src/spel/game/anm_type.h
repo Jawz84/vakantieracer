@@ -12,7 +12,21 @@ struct AnimFrame
 // An animation, for all objects with one of these lists of meshes.
 class AnimType
 {
+public:
+    AnimType();
+    ~AnimType();
+
+    void ReadNames(const char* line);
+    bool IsTypeOf(int object);
+    void SetFrame(int index, int mesh, int duration);
+    AnimFrame GetFrame(int index);
+    void AllocateFrames(int count);
+    int GetFrameCount() { return m_frameCount; }
+
 private:
+    void DeleteNames();
+    void DeleteFrames();
+
     char** m_names; // of the lists
     int m_nameCount;
     AnimFrame* m_frames;
@@ -43,6 +57,11 @@ public:
     void AddObject(int object);
 
 private:
+    void AllocateTypes(int count);
+    void DeleteTypes();
+    int FindObject(int object);
+    int FindType(int object);
+
     AnimType* m_types;
     int m_typeCount;
     AnimObject m_objects[ANIM_OBJECT_COUNT];
