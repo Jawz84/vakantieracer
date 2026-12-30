@@ -8,3 +8,10 @@ std::string IntToString(int value)
 {
     return std::string();
 }
+
+// The comparison needs this stub: a function that calls it also calls others that are not written yet.
+// STUB: SPEL 0x00469cf0
+float ReadIniFloat(const std::string& section, const std::string& key)
+{
+    return 0.0f;
+}

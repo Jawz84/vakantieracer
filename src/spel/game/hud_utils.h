@@ -31,6 +31,8 @@ private:
 // _TI2?AVCHudException@@
 
 std::string IntToString(int value);                                            // 0x00469a60
+float ReadIniFloat(const std::string& section, const std::string& key);        // 0x00469cf0
+std::string ReadIniString(const std::string& section, const std::string& key); // 0x00469e90
 
 // These throw a CHudException.
 void CheckRange(int value, int low, int high, const std::string& file, int line); // 0x00469fa0
