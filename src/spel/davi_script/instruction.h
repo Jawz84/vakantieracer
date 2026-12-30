@@ -23,6 +23,19 @@ private:
     int m_opcode;
 };
 
+// VTABLE: SPEL 0x004e1270
+class PushConstantInstruction : public ScriptInstruction
+{
+public:
+    virtual void Execute(ScriptFrame& frame);                                   // 0x004aeb60
+    virtual void Describe(std::string& operation, std::string& operands) const; // 0x004aeb80
+    virtual void Write(std::ostream& out) const;                                // 0x004aeb10
+    virtual void Read(std::istream& in, ScriptLinks& links);                    // 0x004aeb30
+
+private:
+    ScriptValue m_value;
+};
+
 // VTABLE: SPEL 0x004e13b4
 class CallInstruction : public ScriptInstruction
 {

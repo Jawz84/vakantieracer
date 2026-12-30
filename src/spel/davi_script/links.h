@@ -26,6 +26,8 @@ struct ScriptPath
 
 struct ScriptLink
 {
+    ScriptLink(const ScriptPath& path, ScriptSymbol** target) : m_path(path), m_target(target) {}
+
     ScriptPath m_path;
     ScriptSymbol** m_target;
 };
@@ -35,10 +37,12 @@ class ScriptLinks
 public:
     void Resolve(ScriptSymbol* program); // 0x004a9d40
     ~ScriptLinks();                      // 0x004a9d80
+    void Add(ScriptLink* link) { m_links.push_back(link); }
 
     std::vector<ScriptLink*> m_links;
 };
 
+void WriteLink(std::ostream& out, const ScriptSymbol* symbol);              // 0x004a9de0
 void ReadLink(std::istream& in, ScriptSymbol** target, ScriptLinks& links); // 0x004a9e30
 
 #endif

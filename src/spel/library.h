@@ -137,6 +137,9 @@
 // LIBRARY: SPEL 0x0049d3b0
 // ??0out_of_range@std@@QAE@ABV01@@Z
 
+// LIBRARY: SPEL 0x004a5c80
+// ??0out_of_range@std@@QAE@ABV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@1@@Z
+
 // VTABLE: SPEL 0x004e17a4
 // class std::logic_error
 
@@ -165,8 +168,14 @@
 // LIBRARY: SPEL 0x0049db70
 // ?_Decref@facet@locale@std@@QAEPAV123@XZ
 
+// LIBRARY: SPEL 0x0049dd30
+// ??1?$basic_ios@DU?$char_traits@D@std@@@std@@UAE@XZ
+
 // LIBRARY: SPEL 0x0049dd40
 // ?setstate@?$basic_ios@DU?$char_traits@D@std@@@std@@QAEXH_N@Z
+
+// LIBRARY: SPEL 0x0049eac0
+// ??_G?$basic_ios@DU?$char_traits@D@std@@@std@@UAEPAXI@Z
 
 // LIBRARY: SPEL 0x0049f240
 // ??0bad_cast@std@@QAE@PBD@Z
@@ -209,6 +218,9 @@
 
 // LIBRARY: SPEL 0x004a1d50
 // ?get@?$basic_istream@DU?$char_traits@D@std@@@std@@QAEHXZ
+
+// LIBRARY: SPEL 0x004a1e50
+// ?peek@?$basic_istream@DU?$char_traits@D@std@@@std@@QAEHXZ
 
 // LIBRARY: SPEL 0x004a1f40
 // ?ipfx@?$basic_istream@DU?$char_traits@D@std@@@std@@QAE_N_N@Z
@@ -347,6 +359,9 @@
 
 // LIBRARY: SPEL 0x004aa580
 // ??6?$basic_ostream@DU?$char_traits@D@std@@@std@@QAEAAV01@PBX@Z
+
+// VTABLE: SPEL 0x004e166c
+// class std::basic_ios<char, struct std::char_traits<char>>
 
 // VTABLE: SPEL 0x004e1908
 // class std::num_put<char, struct std::char_traits<char>>

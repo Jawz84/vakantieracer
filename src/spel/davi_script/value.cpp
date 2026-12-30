@@ -73,6 +73,12 @@ int ScriptValue::GetInt() const
     return m_int;
 }
 
+// The code is that of GetInt, and the linker kept only one of the two.
+const void* ScriptValue::GetObject() const
+{
+    return m_object;
+}
+
 // FUNCTION: SPEL 0x0049cb80
 std::string ScriptValue::GetString() const
 {

@@ -9,6 +9,22 @@
 #include "stack.h"
 #include "value.h"
 
+// What a symbol is, as a compiled script writes it.
+enum ScriptSymbolTag
+{
+    TAG_MEMBER = 0x32,
+    TAG_CONSTANT,
+    TAG_PARAMETER,
+    TAG_VARIABLE,
+    TAG_NATIVE_VARIABLE,
+    TAG_FUNCTION,
+    TAG_NATIVE_METHOD,
+    TAG_METHOD,
+    TAG_NATIVE_FUNCTION,
+    TAG_CLASS,
+    TAG_PROGRAM
+};
+
 // The type of a variable or of the result of a function.
 class ScriptVariableType
 {
@@ -57,6 +73,8 @@ public:
     // FUNCTION: SPEL 0x004a1120
     ScriptVariableType GetType() const { return m_type; }
 
+    bool IsFunction() const;     // 0x004a17a0
+
     int m_tag;
     ScriptSymbol* m_parent;
     std::string m_name;
@@ -65,6 +83,11 @@ public:
 };
 
 std::ostream& operator<<(std::ostream& out, const ScriptSymbol& symbol);                             // 0x004a18a0
+int PeekTag(std::istream& in);                                                                       // 0x004a16e0
+bool IsFunctionTag(int tag);                                                                         // 0x004a1780
+ScriptSymbol* ReadSymbol(std::istream& in, ScriptLinks& links, ScriptSymbol* parent, short index);   // 0x004a17c0
+ScriptSymbol* ReadFunction(std::istream& in, ScriptLinks& links, ScriptSymbol* parent, short index); // 0x004a9890
+ScriptSymbol* ReadVariable(std::istream& in, ScriptLinks& links, ScriptSymbol* parent, short index); // 0x004a9b70
 
 // Where a running function is.
 struct ScriptFrame

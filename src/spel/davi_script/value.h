@@ -29,10 +29,12 @@ public:
     ScriptType GetType() const;          // 0x0049cb50
     double GetDouble() const;            // 0x0049cb60
     int GetInt() const;                  // 0x0049cb70
+    const void* GetObject() const;       // the same code as GetInt
     std::string GetString() const;       // 0x0049cb80
     bool IsVoid() const;                 // 0x0049ccb0
     void Write(std::ostream& out) const; // 0x004a9fb0
     void Read(std::istream& in);         // 0x004aa030
+    std::string ToString() const;        // 0x004aa160
 
     friend std::ostream& operator<<(std::ostream& out, const ScriptValue& value); // 0x004a9ee0
 
