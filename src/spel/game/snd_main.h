@@ -6,6 +6,12 @@
 
 extern CSndEngine g_sndEngine; // 0x0054d0b8
 
+void SetSoundVolume();
+void SetMusicVolume();
+void SetObjectSound(int object, const char* name);
 void PlayObjectSound(int object, int loop);
+void PlaySoundAtObject(int object, int source, int loop);
+void StartMusic();
+void StopMusic();
 
 #endif

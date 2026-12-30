@@ -7,6 +7,7 @@ void FUN_00444620(int object, int other);
 void FUN_004446c0(int object, int other);
 void FUN_00444800(int object, int other);
 void FUN_004448a0(int object, int other);
+void FUN_00444940(int object, int other);
 void FUN_004449e0(int object, int other);
 void FUN_00444d30(int object, int other);
 
