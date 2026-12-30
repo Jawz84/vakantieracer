@@ -53,6 +53,7 @@ public:
     AnimTypes();
     ~AnimTypes();
 
+    void Load(const char* config);
     bool Update(int object);
     void AddObject(int object);
 

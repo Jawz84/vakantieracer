@@ -104,6 +104,42 @@ void Console::Execute()
     m_input.erase();
 }
 
+// FUNCTION: SPEL 0x004589c0
+void Console::HandleKeys()
+{
+    if (GetInputManager()->IsIncreasing("Console_Back"))
+    {
+        if (m_input.size())
+            m_input.erase(m_input.end() - 1);
+    }
+    if (GetInputManager()->IsIncreasing("Console_Tab"))
+    {
+        RVar* variable;
+        if (m_variables.Find(m_input, variable))
+            m_input = variable->GetName();
+    }
+    if (GetInputManager()->IsIncreasing("Console_Return"))
+        Execute();
+    if (GetInputManager()->IsIncreasing("Console_Up"))
+    {
+        m_current--;
+        if (m_current < 0)
+            m_current = 0;
+        if (m_current >= m_lines.GetCount())
+            m_current = m_lines.GetCount() - 1;
+        m_input = m_lines[m_current];
+    }
+    if (GetInputManager()->IsIncreasing("Console_Down"))
+    {
+        m_current++;
+        if (m_current < 0)
+            m_current = 0;
+        if (m_current >= m_lines.GetCount())
+            m_current = m_lines.GetCount() - 1;
+        m_input = m_lines[m_current];
+    }
+}
+
 // FUNCTION: SPEL 0x00458e80
 void Console::Draw()
 {

@@ -273,6 +273,30 @@ bool IsCopName(const char* name)
     return false;
 }
 
+// The messages show the name of a file that the original never fills in.
+// FUNCTION: SPEL 0x00403d40
+void ReadCopNames()
+{
+    char key[32];
+    char file[32];
+    char line[256];
+
+    g_configFiles.Register("COPS.INI", "AI Cop Settings");
+    set_ini_filename(g_configFiles.Find("AI Cop Settings")->c_str());
+    g_copNameCount = read_ini_value_setting("COP NAMES", "COUNT");
+    if (g_copNameCount < 0 || g_copNameCount >= COP_NAME_COUNT)
+        FatalError("%s (%d) Too many entries (%d of %d) for cop names in file %s", SOURCE, 586, g_copNameCount,
+                   COP_NAME_COUNT, file);
+    for (int i = 0; i < g_copNameCount; i++)
+    {
+        sprintf(key, "%d", i);
+        read_ini_string_setting("COP NAMES", key, line, 255);
+        if (strlen(line) == 0)
+            FatalError("%s (%d) Cannot find copName entry for cop %d in file %s", SOURCE, 596, i, file);
+        g_copNames[i] = line;
+    }
+}
+
 // The distance from chunk b to chunk a, also when the start line lies between them.
 // FUNCTION: SPEL 0x00404280
 int GetChunkDifference(int a, int b)

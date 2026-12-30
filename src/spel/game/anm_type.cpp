@@ -10,6 +10,7 @@
 #include "../engine/animsys.h"
 #include "../engine/ifc_main.h"
 #include "../engine/object.h"
+#include "gm_config.h"
 
 #define SOURCE "D:\\Work\\RED\\Game\\prog\\anm_type.cpp"
 
@@ -161,6 +162,40 @@ void AnimTypes::DeleteTypes()
     if (m_types)
         delete[] m_types;
     m_typeCount = 0;
+}
+
+// FUNCTION: SPEL 0x00450e50
+void AnimTypes::Load(const char* config)
+{
+    char section[64];
+    char key[64];
+    char value[64];
+    set_ini_filename(g_configFiles.Find(config)->c_str());
+    int count = read_ini_value_setting("General", "NrAnims");
+    AllocateTypes(count);
+    for (int i = 0; i < count; i++)
+    {
+        sprintf(section, "%s%d", "Type", i);
+        read_ini_string_setting(section, "AnimNames", value, 63);
+        ShowError(strlen(value) != 0, "%s (%d) AnimName not found for animtype %d", SOURCE, 429, i);
+        m_types[i].ReadNames(value);
+        int frameCount = read_ini_value_setting(section, "NrFrames");
+        m_types[i].AllocateFrames(frameCount);
+        for (int j = 0; j < frameCount; j++)
+        {
+            sprintf(key, "%s%d", "Frame", j);
+            read_ini_string_setting(section, key, value, 63);
+            ShowError(strlen(value) != 0, "%s (%d) Value not found for animtype %d, frame %d",
+                SOURCE, 444, i, j);
+            int argumentCount = get_ini_arguments_online(value, 0);
+            // The comma after the text was forgotten.
+            ShowError(argumentCount == 2,
+                "%s (%d) Incorrect number of arguments for animtype %d, frame %d" SOURCE, 449, i, j);
+            int mesh = get_ini_argument_value(0);
+            int duration = get_ini_argument_value(1);
+            m_types[i].SetFrame(j, mesh, duration);
+        }
+    }
 }
 
 // FUNCTION: SPEL 0x00451030

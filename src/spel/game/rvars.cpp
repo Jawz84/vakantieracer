@@ -7,6 +7,11 @@ RVars::RVars()
 {
 }
 
+// FUNCTION: SPEL 0x0045a160
+RVars::~RVars()
+{
+}
+
 // FUNCTION: SPEL 0x0045a3b0
 void RVars::Remove(const RVar* variable)
 {

@@ -13,7 +13,11 @@ public:
     ConfigFiles();
     ~ConfigFiles();
 
+    bool Register(const char* file, const char* description); // 0x00435240
+    int FindIndex(const char* description);                   // 0x004354a0
     std::string* Find(const char* description);               // 0x00435530
+    bool RegisterSettings(int);                               // 0x00435570
+    void WriteList();                                         // 0x004355a0
     void Clear();                                             // 0x00435670
 
 private:

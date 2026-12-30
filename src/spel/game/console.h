@@ -24,6 +24,7 @@ public:
     void ReadInput();
     void AddLine(const std::string& line);
     void Execute();
+    void HandleKeys();
     void Update(); // 0x00458dc0
     void Draw();
 

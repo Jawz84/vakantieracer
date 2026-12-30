@@ -53,6 +53,8 @@ public:
     }
 
     void Print();
+    void Read(const std::string& file, const std::string& section);
+    void ReadLeague(const std::string& file, int league);
     int Find(const std::string& name);
     Vehicle& Get(const std::string& name);
 
