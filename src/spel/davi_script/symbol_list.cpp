@@ -57,6 +57,15 @@ void ScriptSymbolList::Read(std::istream& in, ScriptLinks& links, ScriptSymbol* 
         Add(ReadSymbol(in, links, parent, i));
 }
 
+// FUNCTION: SPEL 0x004a5120
+std::string ScriptSymbolList::Check() const
+{
+    std::string errors("");
+    for (const_iterator symbol = begin(); symbol != end(); ++symbol)
+        errors += (*symbol)->Check();
+    return errors;
+}
+
 // FUNCTION: SPEL 0x004a52f0
 int ScriptSymbolList::Bind(ScriptItems& items)
 {

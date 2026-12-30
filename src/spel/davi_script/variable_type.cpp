@@ -3,6 +3,61 @@
 #include "stream.h"
 #include "symbol.h"
 
+// The value that a variable of this type starts with. The original makes an object of the text "",
+// which was probably meant to be a string.
+// FUNCTION: SPEL 0x004a8980
+ScriptValue ScriptVariableType::GetDefault() const
+{
+    switch (m_base)
+    {
+    case SCRIPT_STRING:
+        return ScriptValue("");
+    case SCRIPT_DOUBLE:
+        return ScriptValue(0.0);
+    case SCRIPT_OBJECT:
+        return ScriptValue((const void*)0);
+    case SCRIPT_VOID:
+        return ScriptValue();
+    default:
+        return ScriptValue(0);
+    }
+}
+
+// FUNCTION: SPEL 0x004a8a20
+std::string GetTypeName(ScriptType type)
+{
+    switch (type)
+    {
+    case SCRIPT_STRING:
+        return "String";
+    case SCRIPT_DOUBLE:
+        return "Double";
+    case SCRIPT_INT:
+        return "Int";
+    case SCRIPT_VOID:
+        return "Void";
+    default:
+        return "";
+    }
+}
+
+// FUNCTION: SPEL 0x004a8b90
+std::string ScriptVariableType::GetName() const
+{
+    switch (m_base)
+    {
+    case SCRIPT_DOUBLE:
+    case SCRIPT_INT:
+    case SCRIPT_STRING:
+    case SCRIPT_VOID:
+        return GetTypeName(m_base);
+    case SCRIPT_OBJECT:
+        return m_class == 0 ? "NIL" : m_class->GetName();
+    default:
+        return "";
+    }
+}
+
 // FUNCTION: SPEL 0x004a8d30
 void ScriptVariableType::Read(std::istream& in, ScriptLinks& links)
 {

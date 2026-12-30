@@ -14,6 +14,16 @@ void AssignInstruction::Execute(ScriptFrame& frame)
         m_variable->Set(frame, m_value);
 }
 
+// FUNCTION: SPEL 0x004aed80
+void AssignInstruction::Describe(std::string& operation, std::string& operands) const
+{
+    if (m_operator == OPERATOR_ASSIGN)
+        operation = "ASSIGN";
+    else
+        operation = "UPDATE " + GetOperatorName(m_operator);
+    operands = m_variable->GetName() + ", " + (m_value.IsVoid() ? "(POP)" : m_value.ToString());
+}
+
 // FUNCTION: SPEL 0x004af010
 void AssignInstruction::Write(std::ostream& out) const
 {

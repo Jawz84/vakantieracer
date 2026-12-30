@@ -23,3 +23,23 @@ std::ostream& operator<<(std::ostream& out, const ScriptValue& value)
         return out;
     }
 }
+
+// FUNCTION: SPEL 0x004aa160
+std::string ScriptValue::ToString() const
+{
+    switch (m_type)
+    {
+    case SCRIPT_INT:
+        return FormatScriptText("%d", m_int);
+    case SCRIPT_STRING:
+        return *m_string;
+    case SCRIPT_DOUBLE:
+        return FormatScriptText("%lf", m_double);
+    case SCRIPT_OBJECT:
+        return FormatScriptText("OBJ %p", m_object);
+    case SCRIPT_VOID:
+        return FormatScriptText("<void>");
+    default:
+        return "";
+    }
+}

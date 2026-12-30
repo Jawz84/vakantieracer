@@ -24,6 +24,13 @@ void ReadByte(std::istream& in, int& value)
     value = in.get();
 }
 
+// FUNCTION: SPEL 0x004b01f0
+void BinaryInstruction::Describe(std::string& operation, std::string& operands) const
+{
+    operation = "BINOP " + GetOperatorName(m_operator);
+    operands = GetTypeName(m_type);
+}
+
 // FUNCTION: SPEL 0x004b03c0
 void BinaryInstruction::Execute(ScriptFrame& frame)
 {

@@ -3,6 +3,20 @@
 #include "log.h"
 #include "unit.h"
 
+// FUNCTION: SPEL 0x004a0f40
+ScriptUnit::ScriptUnit(std::istream& stream, ScriptItems& items) : ScriptModule(stream)
+{
+    LogScript("Construct RT Unit");
+    int errors = m_functions.Bind(items) + m_classes.Bind(items) + m_globals.Bind(items);
+    if (errors)
+        ThrowScriptError("Davi-script: %d link errors", errors);
+    LogScript("Davi-script: linkage OK\n");
+    for (ScriptSymbolList::iterator global = m_globals.begin(); global != m_globals.end(); ++global)
+        m_stack.Push((*global)->GetType().GetDefault());
+    LogScript("Globals have been put on stack\n");
+    m_stack.Log(m_globals.size());
+}
+
 // FUNCTION: SPEL 0x004a1220
 ScriptUnit::~ScriptUnit()
 {

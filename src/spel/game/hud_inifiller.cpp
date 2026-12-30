@@ -8,6 +8,9 @@
 
 #define SOURCE "D:\\Work\\RED\\Game\\prog\\Hud_IniFiller.cpp"
 
+// What the INI file can have.
+// GLOBAL: SPEL 0x004e0a38
+static const char* const SEPARATOR = ";";
 // GLOBAL: SPEL 0x004e0a4c
 static const char* const SECTION_ELEMENTS = "Elements";
 // GLOBAL: SPEL 0x004e0a50
@@ -257,6 +260,26 @@ void CHudIniFiller::AddCharacters(CHudFont* font)
         if (!text.empty())
             AddCharacter(text, i, font);
     }
+}
+
+// FUNCTION: SPEL 0x00464010
+void CHudIniFiller::AddCharacter(const std::string& text, char character, CHudFont* font)
+{
+    int count = get_ini_arguments_online(text.c_str(), SEPARATOR);
+    if (count < 5)
+    {
+        std::string message = "Wrong number of arguments (" + IntToString(count) + ") in character ";
+        message += character;
+        message += "(" + IntToString((int)character) + ") in font " + font->GetName();
+        HUD_THROW(816, message);
+    }
+    std::string texture = GetIniArgument(0) + ".PCX";
+    float x = get_ini_argument_value(1);
+    float y = get_ini_argument_value(2);
+    float width = get_ini_argument_value(3);
+    float height = get_ini_argument_value(4);
+    int animation = CreateCharacter(x, y, width, height, texture);
+    font->SetCharacter(character, animation, width);
 }
 
 // FUNCTION: SPEL 0x00464480

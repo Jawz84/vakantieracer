@@ -8,6 +8,12 @@
 #include <stdlib.h>
 #include <windows.h>
 
+#include "../dxdraw/initlib.h"
+
+extern HWND g_window;                 // 0x0058b46c
+int HandleMessages();                 // 0x0049ae00
+void SetLog(int target, int enabled); // 0x00491450
+void CloseDirectDraw();               // 0x00491510
 void ShowAssertion(const char* text);
 
 // FUNCTION: SPEL 0x00472b00
@@ -33,6 +39,19 @@ void Check(int condition, const char* format, ...)
         vsprintf(text, format, args);
         ShowAssertion(text);
     }
+}
+
+// FUNCTION: SPEL 0x00472b90
+void ShowAssertion(const char* text)
+{
+    SetLog(0, 1);
+    Log("%s\n", text);
+    ShowWindow(g_window, SW_MINIMIZE);
+    while (HandleMessages())
+        ;
+    MessageBoxEx(0, text, "Assertion failure", MB_ICONERROR | MB_SETFOREGROUND, 0);
+    CloseDirectDraw();
+    exit(0);
 }
 
 // FUNCTION: SPEL 0x00472bf0

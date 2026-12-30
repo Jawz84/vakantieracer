@@ -58,6 +58,9 @@ private:
     int m_opcode;
 };
 
+// The target of a jump that ends the function.
+const int JUMP_RETURN = -2;
+
 // VTABLE: SPEL 0x004e13c4
 class JumpInstruction : public ScriptInstruction
 {
@@ -186,5 +189,6 @@ private:
 };
 
 ScriptInstruction* ReadInstruction(std::istream& in, ScriptLinks& links); // 0x004adf90
+std::string GetOperatorName(int operation);                               // 0x004afda0
 
 #endif

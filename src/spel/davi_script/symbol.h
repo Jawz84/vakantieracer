@@ -32,6 +32,7 @@ public:
     ScriptVariableType();                // 0x004a8d90
     ScriptVariableType(ScriptType base); // 0x004a8da0
     ~ScriptVariableType() {}
+    ScriptValue GetDefault() const;                  // 0x004a8980
     std::string GetName() const;                     // 0x004a8b90
     void Read(std::istream& in, ScriptLinks& links); // 0x004a8d30
     void Write(std::ostream& out) const;             // 0x004a8d60
@@ -79,6 +80,7 @@ public:
     std::string GetName() const { return m_name; }
 
     bool IsFunction() const;     // 0x004a17a0
+    std::string GetPath() const; // 0x004a18b0
 
     int m_tag;
     ScriptSymbol* m_parent;

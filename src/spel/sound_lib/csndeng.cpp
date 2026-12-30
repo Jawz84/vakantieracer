@@ -7,6 +7,7 @@
 
 #include <string.h>
 
+#include "../dxdraw/inifile.h"
 #include "../dxdraw/initlib.h"
 #include "../dxdraw/sound.h"
 
@@ -75,6 +76,18 @@ CSndEngine::~CSndEngine()
     Log("-===CSndEngine Exit done===-\n");
 }
 
+// FUNCTION: SPEL 0x004722d0
+bool CSndEngine::Init(int maxSources, int maxTypes, int bufferCount, bool isOpen)
+{
+    Log("-===Initting CSndEngine version %.2f (%s)===-\n", s_version, "Sep  1 1999");
+    Check(maxSources >= 0, "%s (%d) Trying to set an illegal number of sound sources: %d!\n", SOURCE, 151, maxSources);
+    m_sources.Init(this, maxSources);
+    m_types.Init(maxTypes);
+    if (!isOpen && !OpenSound(bufferCount))
+        return false;
+    return true;
+}
+
 // FUNCTION: SPEL 0x00472350
 void CSndEngine::Exit()
 {
@@ -91,6 +104,62 @@ int CSndEngine::GetGroup(const char* name)
         if (strcmp(name, m_groups[i].c_str()) == 0)
             return 1 << i;
     return 0;
+}
+
+// FUNCTION: SPEL 0x00472510
+void CSndEngine::ReadGroups()
+{
+    char key[12];
+    char text[256];
+    m_groupCount = 0;
+    int count = read_ini_value_setting("SndGroups", "count");
+    CheckRange(count, 0, 31, SOURCE, 330);
+    for (int i = 0; i < count; i++)
+    {
+        wsprintf(key, "%d", i);
+        read_ini_string_setting("SndGroups", key, text, 255);
+        Check(strlen(text) != 0, "%s(%d) Can't find sound type %d", SOURCE, 339, i);
+        m_groups[i] = text;
+        m_groupCount++;
+    }
+}
+
+// FUNCTION: SPEL 0x00472690
+void CSndEngine::ReadTypes()
+{
+    CSndType type;
+    char key[10];
+    char text[256];
+    int count = read_ini_value_setting("SndTypes", "count");
+    for (int i = 0; i < count; i++)
+    {
+        wsprintf(key, "%d", i);
+        read_ini_string_setting("SndTypes", key, text, 255);
+        Check(strlen(text) != 0, "%s(%d) Can't find sound type %d settings", SOURCE, 376, i);
+        int arguments = get_ini_arguments_online(text, 0);
+        Check(arguments == 7,
+              "%s (%d) Incorrect number of arguments found for sample type %dArgs=%d, Correct nr. of args:%d", SOURCE,
+              382, i, arguments, 7);
+        get_ini_argument_string(0, text, 255);
+        type.m_name = std::string(text);
+        get_ini_argument_string(1, text, 255);
+        type.m_filename = std::string(text);
+        type.SetPreload(get_ini_argument_value(2));
+        type.SetLocalVolume(get_ini_argument_value(3));
+        type.SetRange(get_ini_argument_value(4));
+        type.SetDoppler(get_ini_argument_value(5));
+        get_ini_argument_string(6, text, 255);
+        type.SetGroup(ParseGroups(text));
+        m_types.Add(type);
+    }
+}
+
+// FUNCTION: SPEL 0x004729b0
+void CSndEngine::ReadIni(const char* filename)
+{
+    set_ini_filename(filename);
+    ReadGroups();
+    ReadTypes();
 }
 
 // FUNCTION: SPEL 0x004729e0

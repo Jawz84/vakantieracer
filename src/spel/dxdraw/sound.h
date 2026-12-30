@@ -25,6 +25,7 @@ extern int g_soundEnabled;
 int StopSound(int sound);                                       // 0x004959f0
 int UnloadSound(int sound);                                     // 0x00495bd0
 void CloseSound();                                              // 0x00495e50
+int OpenSound(int bufferCount);                                 // 0x00495ed0
 int SetSoundFrequency(int sound, int frequency);                // 0x004961e0
 int SetSoundVolume(int sound, int volume);                      // 0x00496330
 int SetSoundPanning(int sound, int panning);                    // 0x004963f0

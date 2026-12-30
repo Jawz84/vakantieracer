@@ -6,6 +6,15 @@
 
 #include "stream.h"
 
+// FUNCTION: SPEL 0x004a48a0
+std::string FormatInt(int value)
+{
+    char text[10] = "";
+    std::ostrstream stream(text, sizeof(text));
+    stream << value;
+    return text;
+}
+
 // FUNCTION: SPEL 0x004a49b0
 void ReadString(std::istream& in, std::string& value)
 {

@@ -15,6 +15,24 @@ public:
     virtual ~CSndType();
     void Dump();
 
+    void SetPreload(int preload) { m_preload = preload; }
+    void SetGroup(int group) { m_group = group; }
+    void SetRange(int range)
+    {
+        CheckRange(range, 0, 4000, ".\\csndtype.h", 217);
+        m_range = range;
+    }
+    void SetLocalVolume(int volume)
+    {
+        CheckRange(volume, 0, 100, ".\\csndtype.h", 254);
+        m_localVolume = volume;
+    }
+    void SetDoppler(int doppler)
+    {
+        CheckRange(doppler, 0, 100, ".\\csndtype.h", 274);
+        m_doppler = doppler;
+    }
+
     int m_preload;
     int m_group; // a bit for each group
     int m_range;

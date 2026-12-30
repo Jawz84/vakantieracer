@@ -18,6 +18,10 @@ public:
     void Exit();
     void Dump();
     int GetGroup(const char* name);
+    int ParseGroups(const char* text);
+    void ReadGroups();
+    void ReadTypes();
+    void ReadIni(const char* filename);
     void SetGroupVolume(int groups, int volume);
     void GetListener(D3DMATRIX* matrix, D3DVECTOR* velocity);
     void SetListener(const D3DMATRIX* matrix, const D3DVECTOR* velocity);

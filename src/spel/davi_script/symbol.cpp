@@ -61,3 +61,20 @@ std::ostream& operator<<(std::ostream& out, const ScriptSymbol& symbol)
 {
     return symbol.Print(out);
 }
+
+// Where this symbol stands, for a message.
+// FUNCTION: SPEL 0x004a18b0
+std::string ScriptSymbol::GetPath() const
+{
+    if (m_parent->m_tag >= TAG_FUNCTION && m_parent->m_tag <= TAG_NATIVE_FUNCTION)
+    {
+        if (m_parent->GetType() == SCRIPT_VOID)
+            return m_parent->GetPath() + "procedure " + m_parent->m_name + ": ";
+        else
+            return m_parent->GetPath() + "function " + m_parent->m_name + ": ";
+    }
+    else if (m_parent->m_tag == TAG_CLASS)
+        return "class " + m_parent->m_name + ": ";
+    else
+        return "";
+}

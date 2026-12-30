@@ -24,6 +24,15 @@ CSndTypeList::~CSndTypeList()
     Exit();
 }
 
+// FUNCTION: SPEL 0x004717e0
+void CSndTypeList::Init(int maximum)
+{
+    m_maximum = maximum;
+    m_types = new CSndType[maximum];
+    Check(m_types != 0, "%s (%d) Couldn't allocate sound types!\nNumber of sound types trying to allocate: %d", SOURCE,
+          80, m_maximum);
+}
+
 // FUNCTION: SPEL 0x004718f0
 void CSndTypeList::Exit()
 {

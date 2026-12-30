@@ -17,6 +17,18 @@ void CSndType::Dump()
     Log("Doppler amount: %d\n", m_doppler);
 }
 
+// FUNCTION: SPEL 0x00471db0
+CSndType::CSndType()
+{
+    m_filename = "";
+    m_name = "";
+    m_preload = 0;
+    m_group = 0;
+    m_doppler = 0;
+    m_range = 0;
+    m_localVolume = 100;
+}
+
 // FUNCTION: SPEL 0x00471f10
 CSndType::~CSndType()
 {

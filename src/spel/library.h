@@ -92,6 +92,9 @@
 // LIBRARY: SPEL 0x00460f30
 // ?append@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QAEAAV12@ID@Z
 
+// LIBRARY: SPEL 0x00466190
+// ?append@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QAEAAV12@ABV12@II@Z
+
 // LIBRARY: SPEL 0x00405d10
 // ?max_size@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QBEIXZ
 
@@ -160,6 +163,13 @@
 
 // GLOBAL: SPEL 0x004e9540
 // _TI2?AVlogic_error@std@@
+
+// The numbers of open files, for dxdraw/fileio.cpp.
+// LIBRARY: SPEL 0x004d7cf7
+// _fileno
+
+// LIBRARY: SPEL 0x004d7c7f
+// _filelength
 
 // LIBRARY: SPEL 0x00405960
 // ??_F?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QAEXXZ
@@ -512,6 +522,9 @@
 
 // LIBRARY: SPEL 0x004a4770
 // ?read@?$basic_istream@DU?$char_traits@D@std@@@std@@QAEAAV12@PADH@Z
+
+// LIBRARY: SPEL 0x004a4de0
+// ??_Dostrstream@std@@QAEXXZ
 
 // LIBRARY: SPEL 0x004aa350
 // ??6?$basic_ostream@DU?$char_traits@D@std@@@std@@QAEAAV01@N@Z

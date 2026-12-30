@@ -6,6 +6,7 @@
 #include <ostream>
 #include <string>
 
+std::string FormatInt(int value);                              // 0x004a48a0
 void ReadString(std::istream& in, std::string& value);         // 0x004a49b0
 void WriteString(std::ostream& out, const std::string& value); // 0x004a4b70
 void WriteInt(std::ostream& out, int value);                   // 0x004a4bb0
