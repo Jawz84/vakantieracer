@@ -10,5 +10,8 @@ int g_unk0x0054cbc6 = 0;
 // GLOBAL: SPEL 0x0054cc32
 int g_alphaBlending = 0;
 
+// GLOBAL: SPEL 0x0054cc3e
+int g_tweakMode = 0;
+
 // GLOBAL: SPEL 0x0054cc42
 int g_isBritish = 0;
