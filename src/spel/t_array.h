@@ -44,9 +44,34 @@ public:
         return m_items[index];
     }
 
+    // The same, but the messages have the file and the line of the caller.
+    T& GetData(int index, const char* file, int line)
+    {
+        if (m_state == 0)
+            FatalError(" %s(%d) : T_ARRAY::get_data %s[%d] of type %s not initialized\n", file, line, m_name, m_count,
+                       m_type);
+        if (index < 0 || index >= m_count)
+            FatalError(" %s(%d) : out of boundaries %s[%d] while definition is [0..%d]\n", file, line, m_name, index,
+                       m_count);
+        if (m_used[index] == 0)
+            FatalError(" %s(%d) : array element not registered %s[%d]\n", file, line, m_name, index);
+        return m_items[index];
+    }
+
+    void Free(int index)
+    {
+        if (m_state == 0)
+            FatalError(" %s(%d) : T_ARRAY::free %s[%d] of type %s not initialized\n", ARRAY_SOURCE, 215, m_name,
+                       m_count, m_type);
+        if (index < 0 || index >= m_count)
+            FatalError(" %s(%d) : T_ARRAY::free illegal index %d, array %s[%d] of type %s\n", ARRAY_SOURCE, 219, index,
+                       m_name, m_count, m_type);
+        m_used[index] = 0;
+    }
 #else
     T& operator[](int index) { return m_items[index]; }
 
+    void Free(int index) { m_used[index] = 0; }
 #endif
 
     void Init()
@@ -59,6 +84,23 @@ public:
         Log("T_ARRAY : init  %-16.16s %-16.16s[%d] (no alloc)\n", m_type, m_name, 0);
         m_used = 0;
         m_state = 0;
+    }
+
+    void Allocate(int count)
+    {
+        if (m_state != 0)
+            Delete();
+        if (count < 0)
+            FatalError(" %s(%d) : T_ARRAY(construction) illegal array size %s %s[0..%d]\n", ARRAY_SOURCE, 263,
+                       m_type, m_name, count);
+        m_items = new T[count];
+        m_count = count;
+        m_free = 0;
+        m_used = new char[count];
+        Log("T_ARRAY : alloc %-16.16s %-16.16s[%d] ok\n", m_type, m_name, m_count);
+        m_state = 1;
+        for (int i = 0; i < count; i++)
+            m_used[i] = 0;
     }
 
     void Delete()
@@ -74,6 +116,36 @@ public:
             m_state = 0;
         }
         Log("  - done deleting T_ARRAY\n");
+    }
+
+    // Takes a free item. It looks from the last one that was given out.
+    int New()
+    {
+        if (m_state == 0)
+            FatalError(" %s(%d) : T_ARRAY::get_new %s[%d] of type %s not initialized\n", ARRAY_SOURCE, 185, m_name,
+                       m_count, m_type);
+        int i;
+        for (i = m_free; i < m_count; i++)
+        {
+            if (!m_used[i])
+            {
+                m_used[i] = 1;
+                m_free = i;
+                return i;
+            }
+        }
+        for (i = 0; i < m_free; i++)
+        {
+            if (!m_used[i])
+            {
+                m_used[i] = 1;
+                m_free = i;
+                return i;
+            }
+        }
+        FatalError(" %s(%d) : T_ARRAY::new array %s[0..%d] of type %s : not enough elements\n", ARRAY_SOURCE, 206,
+                   m_name, m_count, m_type);
+        return -1;
     }
 
     T* m_items;

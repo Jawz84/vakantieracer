@@ -44,6 +44,12 @@ CMouseDevice::CMouseDevice()
 // SYNTHETIC: SPEL 0x004b51c0
 // CMouseDevice::`scalar deleting destructor'
 
+// FUNCTION: SPEL 0x004b51e0
+CMouseDevice::~CMouseDevice()
+{
+    CInputDevice::Release();
+}
+
 // FUNCTION: SPEL 0x004b53d0
 void CMouseDevice::Reset()
 {

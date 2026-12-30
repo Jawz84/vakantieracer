@@ -14,6 +14,14 @@ struct ObjectType
     ObjectType();
     ~ObjectType() {}
 
+    int GetMesh();
+    int FindMesh();
+    void Update();
+    void UpdateMatrix();
+    void Draw();
+
+    Vector3& GetAngles() { return *(Vector3*)&m_pitch; }
+
     int m_kind; // 1 one mesh, 2 a mesh from a list
     int m_list;
     int m_index;
@@ -41,5 +49,14 @@ extern T_ARRAY<ObjectType> g_objectTypeArray; // 0x0058abf0
 
 // An operator of the array instead of this does not give the code of the original.
 #define g_objectTypes g_objectTypeArray.m_items
+
+void SetRotationOrder(int order);
+int AllocateObjectTypes(int count);
+void DeleteObjectType(int type);
+int CreateMeshType(int mesh, int texture, int (*handler)());
+int CreateMeshType(Vector3 position, Vector3 angle, int mesh, int texture, int (*handler)());
+int CreateObjectType(int list, int index, int (*handler)());
+int CreateObjectType(Vector3 position, Vector3 angle, int list, int index, int (*handler)());
+int DoNothing();
 
 #endif

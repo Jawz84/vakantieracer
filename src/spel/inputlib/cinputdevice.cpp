@@ -120,6 +120,11 @@ bool CInputDevice::Init(HINSTANCE instance, HWND window, int number)
     return true;
 }
 
+// FUNCTION: SPEL 0x004b80b0
+void CInputDevice::Release()
+{
+}
+
 // FUNCTION: SPEL 0x004b80c0
 void CInputDevice::Update()
 {

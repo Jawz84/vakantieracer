@@ -133,6 +133,22 @@ Key g_keys[] = {
     {DIK_APPS, "CM_KEYB_APPS", 0},
 };
 
+// FUNCTION: SPEL 0x004b41b0
+CKeyboardDevice::CKeyboardDevice()
+{
+    CInputDevice::Release();
+    AddCommands();
+}
+
+// SYNTHETIC: SPEL 0x004b4200
+// CKeyboardDevice::`scalar deleting destructor'
+
+// FUNCTION: SPEL 0x004b4220
+CKeyboardDevice::~CKeyboardDevice()
+{
+    CInputDevice::Release();
+}
+
 // FUNCTION: SPEL 0x004b4270
 void CKeyboardDevice::AddCommands()
 {
