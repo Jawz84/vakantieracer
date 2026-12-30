@@ -1,6 +1,7 @@
 // The console. Original file: RED\Game\prog\console.cpp. The names of the functions are ours.
 #include "console.h"
 
+#include "../davisupportlib/format.h"
 #include "../dxdraw/font.h"
 #include "../dxdraw/initlib.h"
 #include "../inputlib/cinputmanager.h"
@@ -61,6 +62,46 @@ void Console::AddLine(const std::string& line)
 {
     m_lines.Add(line);
     m_current = m_lines.GetCount() - 1;
+}
+
+// FUNCTION: SPEL 0x004585b0
+void Console::Execute()
+{
+    RVar* variable;
+    float value;
+    char name[256];
+    char text[256];
+    int count = sscanf(m_input.c_str(), "%s %f", name, &value);
+    if (count == 2)
+    {
+        if (m_variables.Find(name, variable))
+        {
+            variable->SetValue(value);
+            AddLine(FormatString(" -> %s set to %f", name, value));
+        }
+        else
+        {
+            AddLine("Unknown RVar!");
+        }
+    }
+    else if (count > 2)
+    {
+        AddLine("Too many arguments!");
+    }
+    else
+    {
+        if (m_variables.Find(m_input, variable))
+        {
+            sprintf(text, "  %f", variable->GetValue());
+            m_input.append(text);
+            AddLine(m_input);
+        }
+        else
+        {
+            AddLine(FormatString("Unknown command '%s'!", m_input.c_str()));
+        }
+    }
+    m_input.erase();
 }
 
 // FUNCTION: SPEL 0x00458e80

@@ -23,6 +23,7 @@ public:
     void UpdateActive();
     void ReadInput();
     void AddLine(const std::string& line);
+    void Execute();
     void Update(); // 0x00458dc0
     void Draw();
 

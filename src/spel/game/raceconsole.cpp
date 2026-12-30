@@ -13,6 +13,23 @@ RaceConsole::RaceConsole()
     g_instance = 0;
 }
 
+// FUNCTION: SPEL 0x00459120
+RaceConsole::~RaceConsole()
+{
+}
+
+// FUNCTION: SPEL 0x00459190
+void RaceConsole::Init()
+{
+    Console::Init();
+    m_intType.SetName("RInt");
+    m_variables.AddType(&m_intType);
+    m_floatType.SetName("RFloat");
+    m_variables.AddType(&m_floatType);
+    m_funcType.SetName("RFunc");
+    m_variables.AddType(&m_funcType);
+}
+
 // FUNCTION: SPEL 0x00459380
 void RaceConsole::Create()
 {

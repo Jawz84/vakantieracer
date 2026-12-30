@@ -42,6 +42,11 @@ public:
         m_items.push_back(item);
     }
 
+    void Remove(int index)
+    {
+        m_items.erase(GetPosition(index));
+    }
+
     T& operator[](int index)
     {
         return *GetPosition(index);
