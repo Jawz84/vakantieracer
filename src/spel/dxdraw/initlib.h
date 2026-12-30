@@ -13,10 +13,15 @@ void Log(const char* format, ...); // 0x00491470
 const char* GetDirectDrawError(int error); // 0x004918d0
 
 struct IDirectDraw;
+struct IDirectDrawSurface;
 extern IDirectDraw* g_directDraw;          // 0x0058b454
+extern IDirectDrawSurface* g_bufferScreen; // 0x0058b458
 
 extern int g_screenWidth;  // 0x0050a9c8
 extern int g_screenHeight; // 0x0050a9cc
+extern int g_screenBits;   // 0x0050a9d0
+
+extern int g_transparentColor; // 0x0058b4b8
 
 const int DISPLAY_MODE_COUNT = 20;
 
