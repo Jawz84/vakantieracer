@@ -29,6 +29,44 @@
 // LIBRARY: SPEL 0x0045c6f0
 // ??Hstd@@YA?AV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@0@ABV10@PBD@Z
 
+// std::operator+(const std::string&, const std::string&)
+// LIBRARY: SPEL 0x0045f000
+// ??Hstd@@YA?AV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@0@ABV10@0@Z
+
+// LIBRARY: SPEL 0x00405b80
+// ?_Tidy@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@AAEX_N@Z
+
+// std::string::assign(const char*, size_type)
+// LIBRARY: SPEL 0x00415b20
+// ?assign@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QAEAAV12@PBDI@Z
+
+// std::string::assign(const std::string&, size_type, size_type)
+// LIBRARY: SPEL 0x00405980
+// ?assign@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QAEAAV12@ABV12@II@Z
+
+// std::string::string(const allocator&)
+// LIBRARY: SPEL 0x004b3470
+// ??0?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QAE@ABV?$allocator@D@1@@Z
+
+// GLOBAL: SPEL 0x004e02e0
+// std::basic_string<char,std::char_traits<char>,std::allocator<char> >::npos
+
+// LIBRARY: SPEL 0x00405e30
+// ?_Split@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@AAEXXZ
+
+// LIBRARY: SPEL 0x00405bd0
+// ?_Eos@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@AAEXI@Z
+
+// The empty text that _Nullstr returns.
+// GLOBAL: SPEL 0x004e02dc
+// ?_C@?1??_Nullstr@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@CAPBDXZ@4DB
+
+// LIBRARY: SPEL 0x004bb91d
+// ?_Xran@std@@YAXXZ
+
+// LIBRARY: SPEL 0x004c7f00
+// _memmove
+
 // What that code calls.
 // LIBRARY: SPEL 0x004bb82a
 // ??3@YAXPAX@Z
