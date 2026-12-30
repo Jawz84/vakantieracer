@@ -185,6 +185,16 @@ void FreezeRacers(float seconds)
     ExtendTimer(16, seconds);
 }
 
+// FUNCTION: SPEL 0x0043d5e0
+void UpdateFreezeRacers()
+{
+    if (AreRacersFrozen() && IsTimerExpired(16))
+    {
+        SetFreezeWanted(false);
+        SetTimerLimit(16, 0);
+    }
+}
+
 // FUNCTION: SPEL 0x0043d610
 void FastForward(float seconds, float force)
 {

@@ -124,5 +124,6 @@ void SetSiren(int object, int on);                  // 0x00414db0
 int IsOnOwnSide(int object);                        // 0x00419750
 
 void SetFreezeWanted(bool isFreezeWanted);
+bool AreRacersFrozen();
 
 #endif

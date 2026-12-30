@@ -83,14 +83,15 @@ int g_defaultTacticCount = 0;
 void DriveTo(int record, int path, Vector3 position);  // 0x00401c10
 void HandleAiObject(int record);                       // 0x0040a450
 void FindSpeeder(int object);                          // 0x0040abe0
+Vector3 GetPushOffset(int record, int waypoint);       // 0x004104e0
+int GetLane(int chunk, int waypoint);                  // 0x004140e0
 int GetLaneTowardTarget(int record);                   // 0x00414a20
 bool IsChunkOccupied(int chunk);                       // 0x00414aa0
 void StopCar(int object);                              // 0x00417aa0
+void SteerWhileSliding(int record);                    // 0x00418150
 int CollideCop(int object);                            // 0x0041c9b0
 void TurnWheels(int object, int on);                   // 0x00424660
 bool IsCopName(const char* name);                      // 0x00403ca0
-
-void FollowTarget(int record); // 0x004042f0
 
 inline MeshList& GetMeshList(int index)
 {
@@ -104,6 +105,8 @@ inline int GetItemMesh(int item)
 
 void PlaceSpareCops(int chunk); // 0x00404a90
 void ApplyRules(int record);    // 0x004060a0
+
+void StepMegaphone(int record); // 0x004048e0
 
 // The police car that chases an object, or -1.
 // FUNCTION: SPEL 0x00403320
@@ -287,6 +290,27 @@ int GetChunkDifference(int a, int b)
     return difference;
 }
 
+// Drives after the target and does not go faster than it.
+// FUNCTION: SPEL 0x004042f0
+void FollowTarget(int record)
+{
+    int path = ChoosePath(record);
+    int waypoint = g_pathOptions[path].m_waypoint;
+    Vector3 position = g_waypoints[waypoint].m_position;
+    if (g_aiRecords[record].m_tactic[g_aiRecords[record].m_step].m_code == STEP_PUSHING)
+        position += GetPushOffset(record, waypoint);
+    DriveTo(record, path, position);
+    if (g_objects[g_aiRecords[record].m_target].m_speed < g_objects[g_aiRecords[record].m_object].m_speed)
+    {
+        g_aiRecords[record].m_unk0x8c = 0.0f;
+        g_aiRecords[record].m_unk0x90 += g_timing.GetUnk0x0c() * 400.0f;
+        if (g_aiRecords[record].m_unk0x90 > 100.0f)
+            g_aiRecords[record].m_unk0x90 = 100.0f;
+    }
+    DriveAiCar(record);
+    g_aiRecords[record].m_stateTime += g_timing.GetUnk0x0c();
+}
+
 // Drives faster than the target, the more so the further the police car is behind.
 // FUNCTION: SPEL 0x00404440
 void CatchUpWithTarget(int record)
@@ -463,6 +487,48 @@ void StepRoadBlock(int record)
         g_aiRecords[record].m_state = 25;
 }
 
+// The step HANDBRAKE: turns the car across the road, two chunks ahead of the target.
+// FUNCTION: SPEL 0x00405030
+void StepHandbrake(int record)
+{
+    int object = g_aiRecords[record].m_object;
+    int target = g_aiRecords[record].m_target;
+    int difference = GetChunkDifference(g_objects[object].m_chunk, g_objects[target].m_chunk);
+    if (difference < 2 && g_aiRecords[record].m_unk0x94 == 0)
+    {
+        g_aiRecords[record].m_lanePreference = 0;
+        CatchUpWithTarget(record);
+        return;
+    }
+    int lane = GetLane(g_objects[object].m_chunk, g_objects[object].m_waypoint);
+    int targetLane = GetLane(g_objects[target].m_chunk, g_objects[target].m_waypoint);
+    if (lane != targetLane && g_aiRecords[record].m_unk0x94 != 1)
+    {
+        if (difference == 2)
+        {
+            g_aiRecords[record].m_lanePreference = GetLaneTowardTarget(record);
+            FollowTarget(record);
+        }
+        else
+        {
+            g_aiRecords[record].m_lanePreference = GetLaneTowardTarget(record);
+            HoldBack(record);
+        }
+    }
+    else if (difference != 2 && g_aiRecords[record].m_unk0x94 != 1)
+    {
+        g_aiRecords[record].m_lanePreference = GetLaneTowardTarget(record);
+        HoldBack(record);
+    }
+    else
+    {
+        g_aiRecords[record].m_unk0x94 = 1;
+        g_aiRecords[record].m_steer = 100.0f;
+        SteerWhileSliding(record);
+        g_aiRecords[record].m_unk0x0c += g_timing.GetUnk0x0c();
+    }
+}
+
 // The step PUSHING: drives next to the target and against it.
 // FUNCTION: SPEL 0x00405170
 void StepPushing(int record)
@@ -497,6 +563,54 @@ void StepPushing(int record)
         g_aiRecords[record].m_lanePreference = 0;
         CatchUpWithTarget(record);
         g_aiRecords[record].m_unk0x58 = 0.0f;
+    }
+}
+
+// The state of a police car that chases: runs the step of its tactic, and goes to the next one when
+// the time is over. The last message gets the whole step, of which it prints the code.
+// FUNCTION: SPEL 0x004052d0
+void RunTactic(int record)
+{
+    if (record < 0 || record >= AI_RECORD_COUNT)
+        FatalError("%s:%d Invalid entry in the FSM table %d", SOURCE, 1580, record);
+    switch (g_aiRecords[record].m_tactic[g_aiRecords[record].m_step].m_code)
+    {
+    case STEP_FRONT:
+        StepFront(record);
+        break;
+    case STEP_BESIDE:
+        StepBeside(record);
+        break;
+    case STEP_SIGN:
+        StepSign(record);
+        break;
+    case STEP_MEGAPHONE:
+        StepMegaphone(record);
+        break;
+    case STEP_INTO:
+        StepInto(record);
+        break;
+    case STEP_ROAD_BLOCK:
+        StepRoadBlock(record);
+        break;
+    case STEP_HANDBRAKE:
+        StepHandbrake(record);
+        break;
+    case STEP_PUSHING:
+        StepPushing(record);
+        break;
+    case STEP_STATUS:
+        StepStatus(record);
+        break;
+    default:
+        FatalError("%s:%d Unknown tactic stage %d", SOURCE, 1614,
+                   g_aiRecords[record].m_tactic[g_aiRecords[record].m_step]);
+    }
+    if (g_aiRecords[record].m_tactic[g_aiRecords[record].m_step].m_value < g_aiRecords[record].m_unk0x0c)
+    {
+        g_aiRecords[record].m_unk0x0c = 0.0f;
+        g_aiRecords[record].m_step++;
+        g_aiRecords[record].m_unk0x94 = 0;
     }
 }
 
