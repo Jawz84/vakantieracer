@@ -96,6 +96,7 @@ extern float g_stopSpeed;                          // 0x00515860
 extern float g_chaseTimeEasy;                      // 0x00515864
 extern float g_chaseTimeHard;                      // 0x00515868
 extern int g_giveUpDistance;                       // 0x0051586c
+extern float g_maxSpeeds[4];                       // 0x0051587c
 
 int GetBearing(int object, Vector3 position);       // 0x00401e20
 int GetChunkDifference(int a, int b);               // 0x00404280
