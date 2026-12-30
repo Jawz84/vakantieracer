@@ -49,6 +49,7 @@ type
     function GetGraphic(State: TDaviGraphicState): TGraphic;
     procedure AddControl(Control: TControl);
     procedure RemoveControl(Control: TControl);
+    property Region: HRGN read FRegion;
   published
     property UpLink: TDaviLinkedDIB index 0 read GetLink write SetLink;
     property DownLink: TDaviLinkedDIB index 1 read GetLink write SetLink;
@@ -159,7 +160,6 @@ begin
   FControls.Free;
   inherited Destroy;
 end;
-
 
 
 
