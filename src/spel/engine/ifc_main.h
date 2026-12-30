@@ -9,5 +9,6 @@ int ChunkDistance(int a, int b);                         // 0x004773c0
 int GetLaneWaypoint(int chunk, int lane, int side);      // 0x00476db0
 void ShowError(int unknown, const char* format, ...);    // 0x004769d0
 void UpdateChunk(int object);                            // 0x00476cd0
+void AddMovingObject(int object);                        // 0x00477350
 
 #endif

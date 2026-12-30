@@ -16,4 +16,25 @@ extern D3DMATRIX g_zeroMatrix;     // 0x0058ad20
 
 void InitMath3d(int count);
 
+// The angle is a place in the table. The game makes it with 4096 steps for a full turn.
+inline float Sine(float angle)
+{
+    return g_sines[(int)angle & g_sineMask];
+}
+
+inline float Cosine(float angle)
+{
+    return g_cosines[(int)angle & g_sineMask];
+}
+
+inline float Sine(int angle)
+{
+    return g_sines[angle & g_sineMask];
+}
+
+inline float Cosine(int angle)
+{
+    return g_cosines[angle & g_sineMask];
+}
+
 #endif

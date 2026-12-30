@@ -161,6 +161,8 @@ struct Mesh
     char m_unk0xa0[0xbc - 0xa0];
 };
 
+int DoObjectsTouch(int object, int other); // 0x0047cc30
+
 // Gives an object its mass and bounce.
 void SetObjectBody(int index, Vector3 velocity, float turnSpeed, float mass, float restitution, float width,
                    float length);
