@@ -27,6 +27,8 @@
 #include "../engine/waypoint.h"
 #include "ai.h"
 #include "ai_path.h"
+#include "ai_radio.h"
+#include "events.h"
 #include "gm_config.h"
 #include "plr_car.h"
 #include "settings.h"
@@ -638,6 +640,14 @@ void RunTactic(int record)
     }
 }
 
+// The state of a police car that gave up: it says so on the radio and drives on.
+// FUNCTION: SPEL 0x00405410
+void GiveUp(int record)
+{
+    g_copRadio.Say(2, 0);
+    DriveAiCar(record);
+}
+
 // The state after an arrest or a chase: the police car leaves, not faster than 16 m/s.
 // FUNCTION: SPEL 0x00405430
 void DriveOff(int record)
@@ -711,6 +721,35 @@ void HoldRoadBlock(int record)
         g_objects[object].m_unk0x58 = 0;
         g_objects[object].m_unk0x68 = 0;
     }
+}
+
+// Arrests the target. All police cars that chase it stop.
+// FUNCTION: SPEL 0x00405780
+void Arrest(int record)
+{
+    int racer = -1;
+    int i;
+    g_aiRecords[record].m_unk0x58 = 0.0f;
+    if (g_aiRecords[record].m_target == g_playerObject)
+    {
+        if (g_gameState == 0)
+        {
+            SetGameState(8);
+            g_copRadio.Say(3, g_playerObject);
+        }
+    }
+    else
+    {
+        for (i = 0; i < g_opponentCount; i++)
+            if (g_aiRecords[i].m_object == g_aiRecords[record].m_target)
+                racer = i;
+        if (racer == -1)
+            FatalError("An illegal racer was arrested in %s %d", SOURCE, 1894);
+        g_aiRecords[racer].m_state = 7;
+    }
+    for (i = OPPONENT_COUNT; i < AI_RECORD_COUNT; i++)
+        if (g_aiRecords[i].m_target == g_aiRecords[record].m_target)
+            g_aiRecords[i].m_state = 6;
 }
 
 // Stands still next to the target that it caught.

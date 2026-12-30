@@ -15,6 +15,7 @@ public:
     bool IsLoaded(int index);
     bool Next(int* sample);
     bool Create(int size);
+    bool PlayNext(int* sample);
     bool Play(int index, int* sample);
 
 private:
@@ -32,7 +33,11 @@ public:
     int GetPlace();
     void SetPlace(int trigger);
     int FindPlace(int trigger);
+    int LoadCollision(int racer, int index);
+    int LoadPassing(int racer, int index);
     void Say(int message, int object);
+    void Reset();
+    void SetVolumes();
     void Update();
 
 private:
