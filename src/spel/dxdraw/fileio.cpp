@@ -116,6 +116,40 @@ int OpenArchive(const char* listPath, const char* archivePath)
     return 0;
 }
 
+// SEEK_CUR counts from the start of the file, not from the current position.
+// FUNCTION: SPEL 0x00493470
+int SeekFile(FILE* file, int offset, int origin)
+{
+    if (!file)
+        FatalError("%s(%d) : null ptr assignment !", SOURCE, 175);
+    if (!g_archiveIsOpen)
+        return fseek(file, offset, origin);
+    if (fileno(file) != fileno(g_archive))
+        return fseek(file, offset, origin);
+    switch (origin)
+    {
+    case SEEK_SET:
+        if (g_fileStart + offset > g_fileEnd || g_fileStart + offset < g_fileStart)
+        {
+            FatalError("%s(%d) : fseeking past end or begin of file!", SOURCE, 197);
+            return 1001;
+        }
+        return fseek(g_archive, g_fileStart + offset, SEEK_SET);
+    case SEEK_CUR:
+        return fseek(g_archive, offset + g_fileStart, SEEK_SET);
+    case SEEK_END:
+        if (g_fileEnd + offset > g_fileEnd)
+        {
+            FatalError("%s(%d) : fseeking past end file! (%d,%d,%d)", SOURCE, 205, g_fileStart, g_fileEnd, offset);
+            return 1001;
+        }
+        return fseek(g_archive, g_fileEnd + offset, SEEK_SET);
+    default:
+        FatalError("%s(%d) : illegal fseek cmd.\n", SOURCE, 212);
+        return 1001;
+    }
+}
+
 // A file that is not in the archive is opened from the disk.
 // FUNCTION: SPEL 0x004935d0
 FILE* OpenFileForReading(const char* name)

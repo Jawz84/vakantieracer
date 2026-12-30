@@ -11,6 +11,33 @@ int g_screenWidth = 640;
 // GLOBAL: SPEL 0x0050a9cc
 int g_screenHeight = 480;
 
+// The modes the program knows. m_isAvailable is set when the driver has the mode.
+// GLOBAL: SPEL 0x0050a9e0
+DisplayMode g_displayModes[DISPLAY_MODE_COUNT] = {
+    {320, 200, 8, 1, 0},
+    {320, 240, 8, 1, 0},
+    {640, 400, 8, 0, 0},
+    {640, 480, 8, 0, 0},
+    {800, 600, 8, 0, 0},
+    {1024, 768, 8, 0, 0},
+    {320, 200, 16, 1, 0},
+    {320, 240, 16, 1, 0},
+    {640, 400, 16, 0, 0},
+    {640, 480, 16, 0, 0},
+    {800, 600, 16, 0, 0},
+    {1024, 768, 16, 0, 0},
+    {1280, 1024, 16, 0, 0},
+    {1600, 1200, 16, 0, 0},
+    {320, 200, 24, 1, 0},
+    {320, 240, 24, 1, 0},
+    {640, 400, 24, 0, 0},
+    {640, 480, 24, 0, 0},
+    {800, 600, 24, 0, 0},
+    {1024, 768, 24, 0, 0}};
+
+// GLOBAL: SPEL 0x0058b454
+IDirectDraw* g_directDraw = 0;
+
 // GLOBAL: SPEL 0x0058b46c
 HWND g_window = 0;
 

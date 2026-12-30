@@ -9,7 +9,26 @@ void FatalError(const char* format, ...); // 0x00491620
 // Writes a line to the log file, when logging is on.
 void Log(const char* format, ...); // 0x00491470
 
+// The text of an error from DirectDraw.
+const char* GetDirectDrawError(int error); // 0x004918d0
+
+struct IDirectDraw;
+extern IDirectDraw* g_directDraw;          // 0x0058b454
+
 extern int g_screenWidth;  // 0x0050a9c8
 extern int g_screenHeight; // 0x0050a9cc
+
+const int DISPLAY_MODE_COUNT = 20;
+
+struct DisplayMode
+{
+    int m_width;
+    int m_height;
+    int m_bits;
+    int m_unk0x0c;
+    int m_isAvailable;
+};
+
+extern DisplayMode g_displayModes[DISPLAY_MODE_COUNT]; // 0x0050a9e0
 
 #endif
