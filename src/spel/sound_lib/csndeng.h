@@ -1,0 +1,33 @@
+// The sounds of the race. The name of the class is in the messages of the program, and so are
+// those of most members.
+#ifndef CSNDENG_H
+#define CSNDENG_H
+
+#include "csslist.h"
+#include "cstlist.h"
+
+const int MAX_SOUND_GROUPS = 32;
+
+// VTABLE: SPEL 0x004e0da0
+class CSndEngine
+{
+public:
+    virtual ~CSndEngine();
+    void Dump();
+    int GetGroup(const char* name);
+    void GetListener(D3DMATRIX* matrix, D3DVECTOR* velocity);
+    void SetListener(const D3DMATRIX* matrix, const D3DVECTOR* velocity);
+
+    static const float s_speedOfSound;
+    static const float s_version;
+
+    CSndSourceList m_sources;
+    CSndTypeList m_types;
+    std::string m_groups[MAX_SOUND_GROUPS];
+    int m_groupCount;
+    D3DMATRIX m_listener;
+    D3DVECTOR m_listenerVelocity;
+    int m_masterVolume; // 0 to 100
+};
+
+#endif
