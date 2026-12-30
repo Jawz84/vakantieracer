@@ -106,6 +106,9 @@ int g_lapRecord = 0;
 // GLOBAL: SPEL 0x0054cbe2
 int g_raceRecord = 0;
 
+// GLOBAL: SPEL 0x0054cbea
+int g_lap = 0;
+
 // GLOBAL: SPEL 0x0054cbee
 int g_lapCount = 0;
 
@@ -138,6 +141,12 @@ int g_overlayDisabled = 0;
 
 // GLOBAL: SPEL 0x0054cc16
 int g_overlayDetail = 0;
+
+// GLOBAL: SPEL 0x0054cc1a
+int g_sourceBlends = 0;
+
+// GLOBAL: SPEL 0x0054cc1e
+int g_destinationBlends = 0;
 
 // GLOBAL: SPEL 0x0054cc22
 int g_objectLights = 0;
@@ -194,6 +203,11 @@ float g_unk0x0054cc62 = 0.0f;
 // gfx_ files, so the file is a guess.
 // GLOBAL: SPEL 0x0051d2b4
 char g_waitScreens[MAX_STAGES][13];
+
+// How many milliseconds that are left of the countdown earn one of money. It lies next to the data
+// of the triggers, so the file is a guess.
+// GLOBAL: SPEL 0x004feee4
+int g_checkpointSpeed = 50;
 
 // This one and the next lie between gm_clock.cpp and Gm_ini.cpp, so the file is a guess.
 // FUNCTION: SPEL 0x00435a20

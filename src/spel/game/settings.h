@@ -50,6 +50,7 @@ extern int g_waitForVerticalBlank;       // 0x0054cbd6
 extern int g_direction;                  // 0x0054cbda: of the stage
 extern int g_lapRecord;                  // 0x0054cbde
 extern int g_raceRecord;                 // 0x0054cbe2
+extern int g_lap;                        // 0x0054cbea: how many laps the player has driven
 extern int g_lapCount;                   // 0x0054cbee
 extern int g_textureFilter;              // 0x0054cbf2
 extern int g_clouds;                     // 0x0054cbf6
@@ -61,6 +62,8 @@ extern int g_particles;                  // 0x0054cc0a
 extern int g_rainParticles;              // 0x0054cc0e
 extern int g_overlayDisabled;            // 0x0054cc12
 extern int g_overlayDetail;              // 0x0054cc16
+extern int g_sourceBlends;               // 0x0054cc1a: the capabilities of the video card
+extern int g_destinationBlends;          // 0x0054cc1e
 extern int g_objectLights;               // 0x0054cc22
 extern int g_aiModel;                    // 0x0054cc26
 extern int g_trafficAiModel;             // 0x0054cc2a
@@ -78,5 +81,6 @@ extern int g_hasCheckpoints;             // 0x0054cc56
 extern int g_isInvulnerable;             // 0x0054cc5a
 extern int g_radar;                      // 0x0054cc5e
 extern float g_unk0x0054cc62;
+extern int g_checkpointSpeed;            // 0x004feee4
 
 #endif

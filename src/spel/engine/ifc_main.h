@@ -12,4 +12,6 @@ void ShowError(int unknown, const char* format, ...);    // 0x004769d0
 void UpdateChunk(int object);                            // 0x00476cd0
 void AddMovingObject(int object);                        // 0x00477350
 
+void FUN_00476b20(int value);
+
 #endif

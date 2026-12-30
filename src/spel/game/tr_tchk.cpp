@@ -6,3 +6,6 @@
 
 // GLOBAL: SPEL 0x0054e33c
 int g_recordTimeChecks[MAX_TIME_CHECKS] = {0};
+
+// GLOBAL: SPEL 0x0054e3f0
+int g_timeLeft = 0;

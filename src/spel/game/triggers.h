@@ -6,5 +6,6 @@ const int MAX_TIME_CHECKS = 10;
 
 extern int g_lastTimeCheckCount;                // 0x004feee0
 extern int g_recordTimeChecks[MAX_TIME_CHECKS]; // 0x0054e33c
+extern int g_timeLeft;                          // 0x0054e3f0
 
 #endif

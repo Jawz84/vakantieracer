@@ -11,6 +11,7 @@ void SetUnk0x0054d00c(int value);
 void AddUnk0x0054d00c(int value);
 void AddUnk0x0054d010(int value);
 void AddMoney(int value);
+int GetUnk0x0054cff8();
 void SubtractUnk0x0054cff8(int value);
 
 #endif
