@@ -177,6 +177,14 @@
 // LIBRARY: SPEL 0x004b8060
 // ??1?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QAE@XZ
 
+// DirectSound, for dxdraw/sound.cpp. The dsound.lib of the compiler imports the functions by number, so their names
+// are not in our build.
+// LIBRARY: SPEL 0x004ba478
+// _DirectSoundEnumerateA@8
+
+// GLOBAL: SPEL 0x004e1588
+// IID_IDirectSound3DBuffer
+
 // The streams of <istream>, <ostream>, <fstream> and <locale>, in the same way.
 // LIBRARY: SPEL 0x0049db50
 // ??1locale@std@@QAE@XZ
