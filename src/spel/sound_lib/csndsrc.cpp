@@ -122,6 +122,22 @@ void CSndSource::SetPanning(int panning)
     m_panning = panning;
 }
 
+// FUNCTION: SPEL 0x00470f00
+void CSndSource::Start(int loop)
+{
+    int flags = 0;
+    if (loop)
+        flags = 1;
+    int volume = ToDecibels(GetTotalVolume());
+    m_sndBuffer = PlaySoundFile(m_type.m_filename.c_str(), volume, flags);
+    Check(m_id != -1, "%s (%d) ID not set for this sound source!", SOURCE, 403);
+    SetSoundOwner(m_sndBuffer, m_id);
+    SetSoundFrequency(m_sndBuffer, 0);
+    m_originalFrequency = GetSoundFrequency(m_sndBuffer);
+    SetPanning(m_panning);
+    SetPitch(m_pitch);
+}
+
 // FUNCTION: SPEL 0x00470fa0
 void CSndSource::Play(int loop)
 {

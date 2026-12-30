@@ -27,9 +27,12 @@ int UnloadSound(int sound);                                     // 0x00495bd0
 void CloseSound();                                              // 0x00495e50
 int OpenSound(int bufferCount);                                 // 0x00495ed0
 int SetSoundFrequency(int sound, int frequency);                // 0x004961e0
+int GetSoundFrequency(int sound);                               // 0x004962a0
 int SetSoundVolume(int sound, int volume);                      // 0x00496330
 int SetSoundPanning(int sound, int panning);                    // 0x004963f0
+int PlaySoundFile(const char* filename, int volume, int flags); // 0x00496790
 int LoadSoundFile(const char* filename, int flags);             // 0x004969d0
+void SetSoundOwner(int sound, int owner);                       // 0x00496ba0
 int GetSoundOwner(int sound);                                   // 0x00496bf0
 
 #endif

@@ -182,6 +182,9 @@
 // LIBRARY: SPEL 0x004ba478
 // _DirectSoundEnumerateA@8
 
+// LIBRARY: SPEL 0x004ba47e
+// _DirectSoundCreate@12
+
 // GLOBAL: SPEL 0x004e1588
 // IID_IDirectSound3DBuffer
 

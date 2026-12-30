@@ -11,8 +11,16 @@
 
 #define SOURCE "C:\\libraries\\dxdraw\\Sound.cpp"
 
+const int SOUND_MODE_COUNT = 14;
+
+const int ERROR_FILE_OPEN = 1000;
+const int ERROR_FILE_READ = 1001;
 const int ERROR_MEMORY = 2000;
+const int ERROR_SOUND_DEVICE = 11001;
 const int ERROR_SOUND_FORMAT = 11002;
+
+// Added to the flags for playing: the sound is freed last.
+const int SOUND_KEEP = 4;
 
 enum SoundType
 {
@@ -26,6 +34,51 @@ struct SoundDriver
     char m_description[100];
     char m_name[100];
 };
+
+struct SoundMode
+{
+    int m_frequency;
+    int m_bits;
+    int m_isStereo;
+    int m_blockAlign;
+};
+
+// The start of a WAV file.
+struct WaveHeader
+{
+    char m_unk0x00[0x16];
+    short m_channels;
+    int m_frequency;
+    char m_unk0x1c[4];
+    short m_blockAlign;
+    short m_bits;
+    char m_unk0x24[4];
+    int m_length;
+};
+
+int InitSoundMode(int count, int mode);            // 0x00495f30
+FILE* OpenFileForReading(const char* name);        // 0x004935d0
+void CloseFile(FILE* file);                        // 0x00493740
+int SeekFile(FILE* file, int offset, int origin);  // 0x00493470
+
+extern HWND g_window; // 0x0058b46c
+
+// GLOBAL: SPEL 0x0050c2f8
+SoundMode g_soundModes[SOUND_MODE_COUNT] = {
+    {11025, 8, 0, 1},
+    {11025, 8, 1, 2},
+    {16000, 8, 0, 1},
+    {16000, 8, 1, 2},
+    {22050, 8, 0, 1},
+    {22050, 8, 1, 2},
+    {44100, 8, 0, 1},
+    {44100, 8, 1, 2},
+    {16000, 16, 0, 2},
+    {16000, 16, 1, 4},
+    {22050, 16, 0, 2},
+    {22050, 16, 1, 4},
+    {44100, 16, 0, 2},
+    {44100, 16, 1, 4}};
 
 // GLOBAL: SPEL 0x0050c3d8
 int g_sb16Driver = -1;
@@ -429,4 +482,394 @@ void CloseSound()
         g_soundListIsMade = 0;
         g_soundModeIsSet = 0;
     }
+}
+
+// Tries the modes from the last one down, except mode 0. Returns 0 without sound.
+// FUNCTION: SPEL 0x00495ed0
+int OpenSound(int count)
+{
+    for (int mode = SOUND_MODE_COUNT - 1; mode > 0; mode--)
+    {
+        switch (InitSoundMode(count, mode))
+        {
+        case ERROR_SOUND_DEVICE:
+            return 0;
+        case ERROR_SOUND_FORMAT:
+            break;
+        default:
+            Log("Sound mode used (%d): freq %d, bps %d, stereo %d\n", mode, g_soundModes[mode].m_frequency,
+                g_soundModes[mode].m_bits, g_soundModes[mode].m_isStereo);
+            return 1;
+        }
+    }
+    return 0;
+}
+
+// FUNCTION: SPEL 0x00495f30
+int InitSoundMode(int count, int mode)
+{
+    HRESULT result;
+    FindSoundDrivers();
+    if (!g_soundEnabled)
+    {
+        if (!g_directSoundIsMade)
+        {
+            if (g_sb16Driver != -1)
+            {
+                Log("Attempting to use sb16 driver\n");
+                result = DirectSoundCreate(&g_soundDrivers[g_sb16Driver].m_guid, &g_directSound, 0);
+                if (result != DS_OK)
+                {
+                    Log(" %s(%d) : error creating sound object (%s)\n", SOURCE, 827, GetDirectSoundError(result));
+                    return ERROR_SOUND_DEVICE;
+                }
+                g_directSoundIsMade = 1;
+                Log("Attempting to use sb16 driver succesful\n");
+            }
+            else if (g_secondarySoundDriver != -1)
+            {
+                Log("Attempting to use secondary driver\n");
+                result = DirectSoundCreate(&g_soundDrivers[g_secondarySoundDriver].m_guid, &g_directSound, 0);
+                if (result != DS_OK)
+                {
+                    Log(" %s(%d) : error creating sound object (%s)\n", SOURCE, 836, GetDirectSoundError(result));
+                    return ERROR_SOUND_DEVICE;
+                }
+                g_directSoundIsMade = 1;
+                Log("Attempting to use secondary (unknown) driver succesful\n");
+            }
+            else
+            {
+                Log("Using default driver\n");
+                result = DirectSoundCreate(0, &g_directSound, 0);
+                if (result != DS_OK)
+                {
+                    Log(" %s(%d) : error creating sound object (%s)\n", SOURCE, 844, GetDirectSoundError(result));
+                    return ERROR_SOUND_DEVICE;
+                }
+                g_directSoundIsMade = 1;
+                Log("Default driver init failure : No sound\n");
+            }
+        }
+        if (!g_soundLevelIsSet)
+        {
+            // The message below gets 1, not the error.
+            result = g_directSound->SetCooperativeLevel(g_window, DSSCL_EXCLUSIVE) != DS_OK;
+            if (result)
+            {
+                Log(" %s(%d) : error setting the coop level (%s)\n", SOURCE, 855, GetDirectSoundError(result));
+                return ERROR_SOUND_DEVICE;
+            }
+            g_soundLevelIsSet = 1;
+        }
+        if (!g_soundListIsMade)
+        {
+            g_soundBuffers = (SoundBuffer*)LocalAlloc(LPTR, count * sizeof(SoundBuffer));
+            if (!g_soundBuffers)
+                FatalError(" %s(%d) : not enough memory to create sound buffers\n", SOURCE, 863);
+            g_soundListIsMade = 1;
+        }
+        g_soundBufferCount = count;
+        for (int i = 0; i < count; i++)
+        {
+            g_soundBuffers[i].m_isUsed = 0;
+            g_soundBuffers[i].m_priority = 0;
+            g_soundBuffers[i].m_type = SOUND_NORMAL;
+            g_soundBuffers[i].m_owner = -1;
+        }
+        if (mode < 0 || mode >= SOUND_MODE_COUNT)
+            FatalError(" %s(%d) : error illegal sound mode selected\n");
+        if (mode != SOUND_MODE_COUNT && !g_soundModeIsSet)
+        {
+            if (SetSoundFormat(g_soundModes[mode].m_frequency, g_soundModes[mode].m_bits,
+                               g_soundModes[mode].m_blockAlign, g_soundModes[mode].m_isStereo))
+                return ERROR_SOUND_FORMAT;
+            Log("setting sound format %dHz %dbits %s\n", g_soundModes[mode].m_frequency, g_soundModes[mode].m_bits,
+                g_soundModes[mode].m_isStereo ? "STEREO" : "MONO");
+            g_soundModeIsSet = 1;
+        }
+        g_soundEnabled = 1;
+    }
+    return 0;
+}
+
+// FUNCTION: SPEL 0x004961e0
+int SetSoundFrequency(int index, int frequency)
+{
+    if (g_soundEnabled)
+    {
+        if (index < 0 || index > g_soundBufferCount)
+            FatalError(" %s(%d) : sound buffer index illegal %d\n", SOURCE, 1026, index);
+        if (g_soundBuffers[index].m_isUsed)
+        {
+            if ((frequency < 100 || frequency > 100000) && frequency != 0)
+                FatalError(" %s(%d) : attempt at setting buffer %d to illegal sound frequency %dHz\n", SOURCE, 1036,
+                           index, frequency);
+            HRESULT result = g_soundBuffers[index].m_buffer->SetFrequency(frequency);
+            if (result != DS_OK)
+                FatalError(" %s(%d) : sound buffer index illegal %d (%s)\n", SOURCE, 1040, index,
+                           GetDirectSoundError(result));
+        }
+    }
+    return 0;
+}
+
+// FUNCTION: SPEL 0x004962a0
+int GetSoundFrequency(int index)
+{
+    DWORD frequency;
+    if (!g_soundEnabled)
+        return 0;
+    if (index < 0 || index > g_soundBufferCount)
+        FatalError(" %s(%d) : sound buffer index illegal %d\n", SOURCE, 1069, index);
+    if (!g_soundBuffers[index].m_isUsed)
+        return 0;
+    HRESULT result = g_soundBuffers[index].m_buffer->GetFrequency(&frequency);
+    if (result != DS_OK)
+        FatalError(" %s(%d) : sound buffer index illegal %d (%s)\n", SOURCE, 1078, index, GetDirectSoundError(result));
+    return frequency;
+}
+
+// FUNCTION: SPEL 0x00496330
+int SetSoundVolume(int index, int volume)
+{
+    if (g_soundEnabled)
+    {
+        if (index < 0 || index > g_soundBufferCount)
+            FatalError(" %s(%d) : sound buffer index illegal %d\n", SOURCE, 1108, index);
+        if (g_soundBuffers[index].m_isUsed)
+        {
+            if (volume < -10000 || volume > -100)
+                FatalError(" %s(%d) : attempt at setting buffer %d to illegal volume %dDb\n", SOURCE, 1118, index,
+                           volume);
+            HRESULT result = g_soundBuffers[index].m_buffer->SetVolume(volume);
+            if (result != DS_OK)
+                FatalError(" %s(%d) : sound buffer index illegal %d (%s)\n", SOURCE, 1122, index,
+                           GetDirectSoundError(result));
+        }
+    }
+    return 0;
+}
+
+// FUNCTION: SPEL 0x004963f0
+int SetSoundPanning(int index, int pan)
+{
+    if (g_soundEnabled)
+    {
+        if (index < 0 || index > g_soundBufferCount)
+            FatalError(" %s(%d) : sound buffer index illegal %d\n", SOURCE, 1188, index);
+        if (g_soundBuffers[index].m_type == SOUND_3D)
+            FatalError(" %s(%d) : type sound buffer %d index illegal for panning \n", SOURCE, 1193, index);
+        if (g_soundBuffers[index].m_isUsed)
+        {
+            if (pan < -10000 || pan > 10000)
+                FatalError(" %s(%d) : attempt at setting buffer %d to pan %dDb\n", SOURCE, 1203, index, pan);
+            HRESULT result = g_soundBuffers[index].m_buffer->SetPan(pan);
+            if (result != DS_OK)
+                FatalError(" %s(%d) : sound buffer index illegal %d (%s)\n", SOURCE, 1207, index,
+                           GetDirectSoundError(result));
+        }
+    }
+    return 0;
+}
+
+// Fills the buffer from the file. With an offset of -1 it reads from where the file is.
+// FUNCTION: SPEL 0x004964d0
+int ReadSound(int index, FILE* file, int length, int offset)
+{
+    void* data1;
+    void* data2;
+    DWORD size1;
+    DWORD size2;
+    if (offset != -1)
+    {
+        if (SeekFile(file, offset, SEEK_SET))
+            return ERROR_FILE_READ;
+    }
+    HRESULT result =
+        g_soundBuffers[index].m_buffer->Lock(0, length, &data1, &size1, &data2, &size2, DSBLOCK_FROMWRITECURSOR);
+    if (result != DS_OK)
+        FatalError(" %s(%d) : error locking sound buffer (%d) (%s)\n", SOURCE, 1275, index,
+                   GetDirectSoundError(result));
+    if (size1 > 0)
+    {
+        if (fread(data1, size1, 1, file) != 1)
+            return ERROR_FILE_READ;
+    }
+    if (size2 > 0)
+    {
+        if (fread(data2, size2, 1, file) != 1)
+            return ERROR_FILE_READ;
+    }
+    result = g_soundBuffers[index].m_buffer->Unlock(data1, size1, data2, size2);
+    if (result != DS_OK)
+        FatalError(" %s(%d) : error unlocking sound buffer (%d) (%s)\n", SOURCE, 1294, index,
+                   GetDirectSoundError(result));
+    return 0;
+}
+
+// FUNCTION: SPEL 0x00496600
+int LoadSound(const char* path, int index)
+{
+    WaveHeader header;
+    if (g_soundEnabled)
+    {
+        FILE* file = OpenFileForReading(path);
+        if (!file)
+        {
+            Log("[%s]\n", path);
+            return ERROR_FILE_OPEN;
+        }
+        if (fread(&header, sizeof(header), 1, file) != 1)
+        {
+            CloseFile(file);
+            return ERROR_FILE_READ;
+        }
+        int length = header.m_length;
+        int isStereo = header.m_channels > 1;
+        Log("file        : %s\n", path);
+        Log("bufferlength:%d\n", length);
+        Log("samplerate  :%d\n", header.m_frequency);
+        Log("bpps        :%d\n", header.m_bits);
+        Log("align       :%d stereo %d\n", header.m_blockAlign, isStereo);
+        g_soundBuffers[index].m_length = length;
+        if (g_soundBuffers[index].m_type == SOUND_NORMAL)
+        {
+            g_soundBuffers[index].m_buffer = CreateSoundBuffer(length, header.m_frequency, header.m_bits,
+                                                               header.m_blockAlign, isStereo);
+            if (!g_soundBuffers[index].m_buffer)
+                return ERROR_MEMORY;
+        }
+        else
+        {
+            if (CreateSoundBuffer3d(&g_soundBuffers[index].m_buffer, &g_soundBuffers[index].m_buffer3d, length,
+                                    header.m_frequency, header.m_bits, header.m_blockAlign, isStereo))
+                return ERROR_MEMORY;
+        }
+        ReadSound(index, file, length, sizeof(header));
+        CloseFile(file);
+    }
+    return 0;
+}
+
+// Uses a second buffer when the sound is already playing. Returns the index of the sound.
+// FUNCTION: SPEL 0x00496790
+int PlaySoundFile(const char* path, int volume, int flags)
+{
+    if (!g_soundEnabled)
+        return -1;
+    int index = FindSound(path, 0, 0, 0);
+    if (index == -1)
+    {
+        index = FindFreeSound(SOUND_NORMAL);
+        if (index == -1)
+            index = FreeSound(-1);
+        Log("new buffer used %d\n", index);
+        if (LoadSound(path, index))
+            return -1;
+        g_soundBuffers[index].m_isUsed = 1;
+        strcpy(g_soundBuffers[index].m_name, path);
+    }
+    else
+    {
+        int original = index;
+        if (IsSoundPlaying(index))
+        {
+            index = FindSound(path, 0, index + 1, 1);
+            if (index == -1)
+            {
+                index = FindFreeSound(SOUND_NORMAL);
+                if (index == -1)
+                    index = FreeSound(original);
+                if (index == original)
+                    FatalError(" %s(%d) : duplicate buffers\n", SOURCE, 1526);
+                Log("duplicate used %d\n", index);
+                g_soundBuffers[index].m_isUsed = 1;
+                strcpy(g_soundBuffers[index].m_name, path);
+                g_soundBuffers[index].m_buffer = DuplicateSoundBuffer(g_soundBuffers[original].m_buffer);
+            }
+        }
+    }
+    if (flags & SOUND_KEEP)
+    {
+        g_soundBuffers[index].m_priority = 1000000;
+        flags -= SOUND_KEEP;
+    }
+    else
+        g_soundBuffers[index].m_priority = g_soundBufferCount;
+    if (!IsSoundPlaying(index))
+    {
+        SetSoundVolume(index, volume);
+        HRESULT result = g_soundBuffers[index].m_buffer->Play(0, 0, flags);
+        if (result != DS_OK)
+            FatalError(" %s(%d) : error playing sound %d (%s)\n", SOURCE, 1547, index, GetDirectSoundError(result));
+    }
+    Log("playing %s buffer %d\n", path, index);
+    return index;
+}
+
+// The same without playing.
+// FUNCTION: SPEL 0x004969d0
+int LoadSoundFile(const char* path, int flags)
+{
+    if (!g_soundEnabled)
+        return -1;
+    int index = FindSound(path, 0, 0, 0);
+    if (index == -1)
+    {
+        index = FindFreeSound(SOUND_NORMAL);
+        if (index == -1)
+            index = FreeSound(-1);
+        Log("new buffer used %d\n", index);
+        if (LoadSound(path, index))
+            return -1;
+        g_soundBuffers[index].m_isUsed = 1;
+        strcpy(g_soundBuffers[index].m_name, path);
+    }
+    else
+    {
+        int original = index;
+        if (IsSoundPlaying(index))
+        {
+            index = FindSound(path, 0, index + 1, 1);
+            if (index == -1)
+            {
+                index = FindFreeSound(SOUND_NORMAL);
+                if (index == -1)
+                    index = FreeSound(original);
+                if (index == original)
+                    FatalError(" %s(%d) : duplicate buffers\n", SOURCE, 1604);
+                Log("duplicate used %d\n", index);
+                g_soundBuffers[index].m_isUsed = 1;
+                strcpy(g_soundBuffers[index].m_name, path);
+                g_soundBuffers[index].m_buffer = DuplicateSoundBuffer(g_soundBuffers[original].m_buffer);
+            }
+        }
+    }
+    if (flags & SOUND_KEEP)
+        g_soundBuffers[index].m_priority = 1000000;
+    else
+        g_soundBuffers[index].m_priority = g_soundBufferCount;
+    return index;
+}
+
+// FUNCTION: SPEL 0x00496ba0
+void SetSoundOwner(int index, int owner)
+{
+    if (g_soundEnabled)
+    {
+        if (index < 0 || index > g_soundBufferCount)
+            FatalError(" %s(%d) : sound buffer index illegal %d\n", SOURCE, 1642, index);
+        g_soundBuffers[index].m_owner = owner;
+    }
+}
+
+// FUNCTION: SPEL 0x00496bf0
+int GetSoundOwner(int index)
+{
+    if (!g_soundEnabled)
+        return -1;
+    if (index < 0 || index > g_soundBufferCount)
+        FatalError(" %s(%d) : sound buffer index illegal %d\n", SOURCE, 1667, index);
+    return g_soundBuffers[index].m_owner;
 }
