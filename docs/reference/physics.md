@@ -169,7 +169,11 @@ picks the PhysN ratio `[0x517828 + (gear + 6*(g + 10*r))*4]`.
   rate `dt*1.1`, where `k` = 1.1 below 5 m/s, falling linearly to 0.5 at
   75 m/s and over (`0x4e0800..0x4e080c`, slope computed at `0x451340`). Then
   `steer = (right*200 - left*200) * 0.5`, so -100..100. That the input layer
-  ramps each axis linearly at those rates is LIKELY; `0x4b4c70` was not read.
+  ramps each axis linearly at those rates is LIKELY. CONFIRMED: two rates and
+  a flag of 1 go through `CInputManager` (0x4b1930) to `0x4b4c70`, which only
+  stores them in each bound `CInputCommand` at +0x1c, +0x20 and +0x24. That
+  +0x1c is the attack rate and +0x20 the release rate is LIKELY (by the order
+  of the arguments at 0x4567e0); the code that ramps with them was not read.
 - Throttle (0x456400): held = `min(100, (int)(throttle + dt*300))`; released = 0.
 - Brake (0x456440): held = `min(100, (int)(brake + dt*320))`, and it sets the
   brake-light flag `[0x54cfcc]`; released = 0.

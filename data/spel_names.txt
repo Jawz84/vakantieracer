@@ -365,3 +365,4 @@
 004a4300|dso_load|ours|Davi-Script: loads a .dso file
 004a5030|dso_read_list|ours|Davi-Script: reads a list of a .dso file
 004adf90|dso_make_instruction|ours|Davi-Script: creates an instruction from its code
+004b4c70|input_command_set_rates|ours|stores an input command's attack and release rates and a flag
