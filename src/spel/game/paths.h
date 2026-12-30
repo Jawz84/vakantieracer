@@ -27,6 +27,18 @@ struct Path
     int m_object;
 };
 
+// Something that moves along a path.
+struct PathState
+{
+    int m_isRunning;
+    int m_stepCount; // from the time of the path and the time of a frame
+    int m_step;
+    char m_unk0x0c[0x18 - 0x0c];
+    int m_path;
+    char m_unk0x1c[0x20 - 0x1c];
+    int m_isClosed; // 1 when the last point is joined to the first
+};
+
 extern Path g_paths[PATH_COUNT]; // 0x0055b238
 extern int g_pathCount;          // 0x00563438
 
