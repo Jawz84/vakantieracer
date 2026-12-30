@@ -51,6 +51,7 @@ public:
     virtual T* GetLast() const { return &(*m_items)[GetCount() - 1]; }
     virtual T* GetFirst() const { return m_items->begin(); }
 
+    void Add(T item) { m_items->push_back(item); }
     T& operator[](int index) const { return (*m_items)[index]; }
 
 private:
@@ -101,6 +102,9 @@ protected:
 class CHudComposite : public CHudObject
 {
 public:
+    CHudComposite(const std::string& name); // 0x0045e580
+    ~CHudComposite();                       // 0x0045e610
+
     void Draw(const HudTransform& parent);
     CHudObject* Find(const std::string& name);
     const CHudObject* Find(const std::string& name) const;
@@ -111,6 +115,10 @@ public:
     virtual void SetTransform(const HudTransform& parent);
     virtual void SetWidth(float width);
     virtual void SetHeight(float height);
+
+    void Add(CHudObject* object);
+    float GetWidth() const;
+    float GetHeight() const;
 
 protected:
     HudTransform m_transform;

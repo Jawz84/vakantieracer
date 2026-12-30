@@ -80,7 +80,16 @@
 // LIBRARY: SPEL 0x0040dce0
 // ?erase@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QAEAAV12@II@Z
 
+// LIBRARY: SPEL 0x0045c820
+// ??Hstd@@YA?AV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@0@PBDABV10@@Z
+
+// LIBRARY: SPEL 0x00405d10
+// ?max_size@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QBEIXZ
+
 // Every file that includes <string> has a start-up function that sets up std::ctype<wchar_t>::id,
 // and this byte tells whether an earlier one did it already.
 // GLOBAL: SPEL 0x0059bdb4
 // ??_B?1???id@?$ctype@G@std@@$D@@9@51
+
+// LIBRARY: SPEL 0x004b8060
+// ??1?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QAE@XZ
