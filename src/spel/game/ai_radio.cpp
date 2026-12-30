@@ -68,3 +68,82 @@ int CopRadio::FindPlace(int trigger)
     }
     return -1;
 }
+
+// FUNCTION: SPEL 0x00412860
+SampleList::SampleList()
+{
+    m_size = 0;
+    m_count = 0;
+    m_current = 0;
+    m_samples = 0;
+}
+
+// FUNCTION: SPEL 0x00412870
+SampleList::~SampleList()
+{
+    if (m_samples)
+        delete[] m_samples;
+    m_size = 0;
+    m_count = 0;
+    m_current = 0;
+}
+
+// FUNCTION: SPEL 0x004128a0
+bool SampleList::Add(int sample)
+{
+    if (m_count == m_size)
+        return false;
+    if (sample == -1)
+        return false;
+    m_samples[m_count] = sample;
+    m_count++;
+    return true;
+}
+
+// FUNCTION: SPEL 0x004128d0
+bool SampleList::Set(int index, int sample)
+{
+    if (sample == -1 || index < 0 || index >= m_size)
+        return false;
+    if (!IsLoaded(index))
+    {
+        m_samples[index] = sample;
+        m_count++;
+    }
+    return true;
+}
+
+// FUNCTION: SPEL 0x00412940
+bool SampleList::Next(int* sample)
+{
+    if (m_count <= 0)
+    {
+        m_current = -1;
+        return false;
+    }
+    m_current = (m_current + 1) % m_count;
+    if (m_current < 0)
+        return false;
+    int next = m_samples[m_current];
+    if (next < 0)
+        return false;
+    *sample = next;
+    return true;
+}
+
+// FUNCTION: SPEL 0x00412990
+bool SampleList::Create(int size)
+{
+    if (size == 0)
+        return false;
+    if (m_samples)
+        delete[] m_samples;
+    m_samples = new int[size];
+    if (!m_samples)
+        return false;
+    m_size = size;
+    for (int i = 0; i < m_size; i++)
+        m_samples[i] = -1;
+    m_current = rand() % m_size;
+    return true;
+}

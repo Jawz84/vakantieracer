@@ -10,6 +10,11 @@ class SampleList
 public:
     SampleList();
     ~SampleList();
+    bool Add(int sample);
+    bool Set(int index, int sample);
+    bool IsLoaded(int index);
+    bool Next(int* sample);
+    bool Create(int size);
 
 private:
     int m_size;
