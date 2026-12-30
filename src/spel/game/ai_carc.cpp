@@ -18,7 +18,9 @@
 #include "../engine/ifc_main.h"
 #include "../engine/object.h"
 #include "../engine/timing.h"
+#include "../engine/waypoint.h"
 #include "ai.h"
+#include "ai_path.h"
 #include "car_data.h"
 #include "plr_car.h"
 #include "settings.h"
@@ -35,8 +37,6 @@ void PutOnGround(int object);                   // 0x00416d50
 int GetAngleTo(int object, Vector3 position);   // 0x00417d70
 void Accelerate(int record);                    // 0x00417e70
 void SteerWhileSliding(int record);             // 0x00418150
-
-void ControlSpeed(int record, int path); // 0x00401910
 
 // Which way the target is.
 // FUNCTION: SPEL 0x004010c0
@@ -69,6 +69,8 @@ void CalculateStearing(int record, Vector3 position)
         steer = angle * 0.5f;
     g_aiRecords[record].m_steer = steer;
 }
+
+float GetCornerSpeed(int record, float angle); // 0x00401200
 
 // How far an opponent is ahead of the player.
 inline int GetChunksAhead(int record)
@@ -176,6 +178,43 @@ int IsRacerBraking(int record)
     if (g_aiRecords[record].m_unk0x8c != 100.0f)
         return 1;
     return 0;
+}
+
+// Opens the throttle or brakes for the lowest of these speeds: for the corner ahead, for the player
+// far behind, for the traffic on the path, and for the target.
+// FUNCTION: SPEL 0x00401910
+void ControlSpeed(int record, int path)
+{
+    float speed = FLT_MAX;
+    int object = g_aiRecords[record].m_object;
+    int angle = abs(GetAngleTo(object, g_waypoints[LookAhead(object)].m_position));
+    if (angle > 500)
+        angle = 500;
+    float limit = GetCornerSpeed(record, (float)angle);
+    if (limit < speed)
+        speed = limit;
+    limit = GetCatchUpSpeed(record);
+    if (limit < speed)
+        speed = limit;
+    if (speed > g_pathOptions[path].m_speed && g_aiRecords[record].m_stateTime >= 0.0f)
+        speed = g_pathOptions[path].m_speed;
+    if (g_aiRecords[record].m_state == 22 || g_aiRecords[record].m_state == 23)
+        if (speed > g_objects[g_aiRecords[record].m_target].m_speed)
+            speed = g_objects[g_aiRecords[record].m_target].m_speed;
+    if (speed > g_objects[g_aiRecords[record].m_object].m_speed)
+    {
+        g_aiRecords[record].m_unk0x8c += g_timing.GetUnk0x0c() * g_aiRecords[record].m_unk0xb0;
+        if (g_aiRecords[record].m_unk0x8c > 100.0f)
+            g_aiRecords[record].m_unk0x8c = 100.0f;
+        g_aiRecords[record].m_unk0x90 = 0.0f;
+    }
+    else
+    {
+        g_aiRecords[record].m_unk0x90 += g_timing.GetUnk0x0c() * 200.0f;
+        if (g_aiRecords[record].m_unk0x90 > 100.0f)
+            g_aiRecords[record].m_unk0x90 = 100.0f;
+        g_aiRecords[record].m_unk0x8c = 0.0f;
+    }
 }
 
 // FUNCTION: SPEL 0x00401ad0

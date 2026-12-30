@@ -202,6 +202,16 @@ void FastForward(float seconds, float force)
     ExtendTimer(17, seconds);
 }
 
+// FUNCTION: SPEL 0x0043d670
+void UpdateFastForward()
+{
+    if (HasExtraForce() && IsTimerExpired(17))
+    {
+        ClearExtraForce();
+        SetTimerLimit(17, 0);
+    }
+}
+
 // FUNCTION: SPEL 0x0043dbe0
 int HandleType27(int object)
 {

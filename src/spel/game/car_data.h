@@ -20,8 +20,42 @@ struct AiCarData
     float m_steerSpeed;
 };
 
+// A record of PhysN.dat: how the player's car drives. What has three values is for the three
+// levels of an upgrade.
+struct CarData
+{
+    float m_weight;
+    float m_frontShare;
+    float m_rearShare;
+    float m_wheelRadius;
+    float m_frontDistance; // from the centre of gravity to the wheels
+    float m_rearDistance;
+    float m_airSurface;
+    float m_maxSteerAngle;
+    float m_maxBrakeForce;
+    float m_engineA[3];
+    float m_engineB[3];
+    float m_engineC[3];
+    float m_gears[3][6];
+    float m_maxRpm[3];
+    float m_rearTyreA[3];
+    float m_rearTyreB[3];
+    float m_rearTyreC[3];
+    float m_frontTyreA[3];
+    float m_frontTyreB[3];
+    float m_frontTyreC[3];
+    float m_tyreFriction[3];
+};
+
+extern int g_skid;                       // 0x00516e14
 extern AiCarData g_aiCarData[CAR_COUNT]; // 0x00516e28
+extern CarData g_carData[CAR_COUNT];     // 0x005177e0
+extern int g_unk0x00518aa0;
+
+int CountWheelsOnGround(int object); // 0x0041c960
 
 void SetExtraForce(float force); // for the player's car
+void ClearExtraForce();
+bool HasExtraForce();
 
 #endif

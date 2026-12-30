@@ -27,6 +27,9 @@
 void DriveTo(int record, int path, Vector3 position); // 0x00401c10
 int GetWaypointLink(int waypoint, int link);          // 0x004146e0
 int GetLaneTowardTarget(int record);                  // 0x00414a20
+void RollCar(int object);                             // 0x00416a00
+void PitchCar(int object);                            // 0x00416b10
+void PutOnGround(int object);                         // 0x00416d50
 
 // It lies among the data of car_phys.cpp and what follows it, so the file is a guess.
 // GLOBAL: SPEL 0x004f3e10
@@ -166,4 +169,18 @@ int GetObjectAtPosition(int position)
     if (i == g_opponentCount)
         return g_playerObject;
     return g_aiRecords[i].m_object;
+}
+
+// Stands still before the start.
+// FUNCTION: SPEL 0x00410930
+void WaitForStart(int record)
+{
+    g_aiRecords[record].m_unk0x8c = 0.0f;
+    g_aiRecords[record].m_unk0x90 = 0.0f;
+    g_objects[g_aiRecords[record].m_object].m_speed = 0.0f;
+    g_objects[g_aiRecords[record].m_object].m_sideSpeed = 0.0f;
+    g_objects[g_aiRecords[record].m_object].m_turnSpeed = 0.0f;
+    PutOnGround(g_aiRecords[record].m_object);
+    PitchCar(g_aiRecords[record].m_object);
+    RollCar(g_aiRecords[record].m_object);
 }
