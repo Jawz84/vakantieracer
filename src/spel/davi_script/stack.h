@@ -17,11 +17,17 @@ public:
 class ScriptStack
 {
 public:
+    ScriptStack() { m_values.reserve(250); }
+
+    // FUNCTION: SPEL 0x004a10a0
+    ~ScriptStack() { Clear(); }
+
     void Push(const ScriptValue& value);            // 0x004a5350
     ScriptStackValue Pop();                         // 0x004a5560
     int PopInt();                                   // 0x004a5630
     double PopDouble();                             // 0x004a5690
     const void* PopObject();                        // 0x004a56f0
+    std::string PopString();                        // 0x004a5750
     void Clear();                                   // 0x004a57c0
     void Shrink(unsigned int size);                 // 0x004a5830
     void Set(int index, const ScriptValue& value);  // 0x004a58b0

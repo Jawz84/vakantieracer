@@ -41,6 +41,13 @@ const void* ScriptStack::PopObject()
     return value.GetObject();
 }
 
+// FUNCTION: SPEL 0x004a5750
+std::string ScriptStack::PopString()
+{
+    ScriptStackValue value = Pop();
+    return value.GetString();
+}
+
 // FUNCTION: SPEL 0x004a57c0
 void ScriptStack::Clear()
 {

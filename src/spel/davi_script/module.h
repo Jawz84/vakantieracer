@@ -38,9 +38,33 @@ public:
     virtual void Read(std::istream& in, ScriptLinks& links, ScriptSymbol* parent, short index); // 0x004a3e20
     virtual std::ostream& Print(std::ostream& out) const;                                       // 0x004a3d50
 
+    ScriptSymbol* FindMethod(const std::string& name) const; // 0x004a4040
+
 private:
     ScriptSymbolList m_members;
     ScriptSymbolList m_methods;
+};
+
+// VTABLE: SPEL 0x004e11d4
+class ScriptModule : public ScriptSymbol
+{
+public:
+    ScriptModule(std::istream& in); // 0x004a40a0
+    ~ScriptModule();                // 0x004a4210
+
+    virtual void Write(std::ostream& out) const;          // 0x004a42b0
+    virtual std::ostream& Print(std::ostream& out) const; // 0x004a4400
+    void Load(std::istream& in);                          // 0x004a4300
+
+    ScriptClass* FindClass(const std::string& name) const;       // 0x004a4590
+    ScriptFunction* FindFunction(const std::string& name) const; // 0x004a45a0
+
+protected:
+    int m_version;
+    time_t m_compileTime;
+    ScriptSymbolList m_classes;
+    ScriptSymbolList m_functions;
+    ScriptSymbolList m_globals;
 };
 
 #endif

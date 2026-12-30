@@ -122,6 +122,9 @@ class ScriptFunction : public ScriptSymbol, public ScriptCallable
 public:
     virtual std::string GetFullName() const = 0;
     virtual bool IsEventHandler() const; // 0x004a9360
+
+    void CheckArguments(const ScriptArgs& args) const; // 0x004a9370
+    void CheckNoArguments() const;                     // 0x004a95b0
 };
 
 #endif
