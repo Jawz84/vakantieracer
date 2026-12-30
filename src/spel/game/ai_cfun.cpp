@@ -38,6 +38,15 @@ float g_chaseTimeHard = 0.0f;
 // GLOBAL: SPEL 0x0051586c
 int g_giveUpDistance = 0;
 
+// GLOBAL: SPEL 0x00515870
+int g_copsPerPlayerEasy = 0;
+
+// GLOBAL: SPEL 0x00515874
+int g_copsPerPlayerHard = 0;
+
+// GLOBAL: SPEL 0x00515878
+int g_copsPerRacer = 0;
+
 // The speed limits of a road, the last for one without a limit.
 // GLOBAL: SPEL 0x0051587c
 float g_maxSpeeds[4] = {0.0f};
@@ -60,6 +69,9 @@ float g_catchUpSpeed = 0.0f;
 
 // GLOBAL: SPEL 0x005158ac
 float g_slowDownFactor = 0.0f;
+
+// GLOBAL: SPEL 0x005158b0
+float g_speedUpFactor = 0.0f;
 
 int GetWaypointLink(int waypoint, int link); // 0x004146e0
 bool IsPlayerOnWaypoint(int waypoint);       // 0x00414940

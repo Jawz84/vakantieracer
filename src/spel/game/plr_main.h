@@ -4,6 +4,7 @@
 
 #include "ai.h"
 
+extern int g_isFinished;                                // 0x0054d030
 extern int g_playerChunksDriven;                        // 0x0054d04c
 
 void SetUnk0x0054d00c(int value);

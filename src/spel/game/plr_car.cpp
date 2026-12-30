@@ -44,3 +44,6 @@ int g_absLevel = 0;
 
 // GLOBAL: SPEL 0x0054d0b0
 int g_gearboxLevel = 0;
+
+// GLOBAL: SPEL 0x0054d0b4
+int g_injectionLevel = 0;

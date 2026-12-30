@@ -101,6 +101,9 @@ extern float g_stopSpeed;                          // 0x00515860
 extern float g_chaseTimeEasy;                      // 0x00515864
 extern float g_chaseTimeHard;                      // 0x00515868
 extern int g_giveUpDistance;                       // 0x0051586c
+extern int g_copsPerPlayerEasy;                    // 0x00515870
+extern int g_copsPerPlayerHard;                    // 0x00515874
+extern int g_copsPerRacer;                         // 0x00515878
 extern float g_maxSpeeds[4];                       // 0x0051587c
 extern float g_catchUpClose[2];                    // 0x0051588c
 extern float g_catchUpFar[2];                      // 0x00515894
@@ -108,6 +111,7 @@ extern float g_catchUpCloseChunk[2];               // 0x0051589c
 extern float g_catchUpFarChunk;                    // 0x005158a4
 extern float g_catchUpSpeed;                       // 0x005158a8
 extern float g_slowDownFactor;                     // 0x005158ac
+extern float g_speedUpFactor;                      // 0x005158b0
 extern bool g_isFrozenByKey;                       // 0x00516adc
 
 void DriveAiCar(int record);                        // 0x00401c50

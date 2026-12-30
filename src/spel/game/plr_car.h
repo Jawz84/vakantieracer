@@ -15,5 +15,6 @@ extern int g_tyreLevel;      // 0x0054d0a4
 extern int g_turboLevel;     // 0x0054d0a8
 extern int g_absLevel;       // 0x0054d0ac
 extern int g_gearboxLevel;   // 0x0054d0b0
+extern int g_injectionLevel; // 0x0054d0b4
 
 #endif
