@@ -230,6 +230,49 @@ void CParticle::DoDraw()
     DrawMesh(g_meshItems[list->m_items[0]].m_mesh);
 }
 
+// FUNCTION: SPEL 0x004474d0
+CEmitter::CEmitter(int count, D3DMATRIX matrix, Vector3 speed, Vector3* direction)
+{
+    m_age = 0.0f;
+    m_lifeTime = 9.0f;
+    m_unk0x04 = false;
+    m_count = (float)count;
+    m_matrix = matrix;
+    m_unk0x4d.x = 0.0f;
+    m_unk0x4d.y = 0.0f;
+    m_unk0x4d.z = 0.0f;
+    m_speed.x = speed.x;
+    m_speed.y = speed.y;
+    m_speed.z = speed.z;
+    m_direction.x = direction->x;
+    m_direction.y = direction->y;
+    m_direction.z = direction->z;
+    m_unk0x75 = 0.0f;
+    m_unk0x79 = 1.0f;
+    m_unk0x7d = 0.0f;
+    m_unk0x81 = 1.0f;
+    m_unk0x85 = 1.0f;
+    m_unk0x89 = 1.0f;
+    m_unk0x8d = 1.0f;
+    m_radius = 5.0f;
+    m_texture = 0;
+    m_unk0x9d = 0;
+    Vector3 particleSpeed(0.0f, 10.0f, 0.0f);
+    Vector3 particlePosition(0.0f, 0.0f, 0.0f);
+    m_particles = new CParticle(GetRandom(1.0f, 3.0f), GetRandom(0.5f, 2.0f), &particleSpeed, &particlePosition);
+    ShowError(m_particles != 0, "%s (%d) Not enough mem for new Particle", SOURCE, 1045);
+    CParticle* particle = m_particles;
+    for (int i = 1; i < count; i++)
+    {
+        particleSpeed.x = GetRandom(-5.0f, 5.0f);
+        particleSpeed.y = GetRandom(10.0f, 20.0f);
+        particleSpeed.z = GetRandom(-5.0f, 5.0f);
+        particlePosition.x = GetRandom(-m_radius, m_radius);
+        particlePosition.z = GetRandom(-m_radius, m_radius);
+        particle->Add(GetRandom(1.0f, 3.0f), GetRandom(0.5f, 2.0f), &particleSpeed, &particlePosition);
+    }
+}
+
 // FUNCTION: SPEL 0x00447710
 CEmitter::CEmitter(D3DMATRIX matrix, Vector3 speed, Vector3* direction)
 {
@@ -263,6 +306,23 @@ CEmitter::CEmitter(D3DMATRIX matrix, Vector3 speed, Vector3* direction)
 
 // FUNCTION: SPEL 0x004477c0
 CEmitter::~CEmitter() {}
+
+// FUNCTION: SPEL 0x004477d0
+void CEmitter::Add(int count, D3DMATRIX matrix, Vector3 speed)
+{
+    Vector3 direction;
+    direction.x = speed.x;
+    direction.y = speed.y;
+    direction.z = speed.z;
+    NormalizeVector(&direction);
+    CEmitter* next = m_next;
+    m_next = new CEmitter(count, matrix, speed, &direction);
+    ShowError(m_next != 0, "%s (%d) Not enough mem for new Emitter.", SOURCE, 1117);
+    m_next->m_previous = this;
+    m_next->m_next = next;
+    if (next)
+        next->m_previous = m_next;
+}
 
 // FUNCTION: SPEL 0x00447a10
 void CEmitter::RemoveParticles() {}
