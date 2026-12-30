@@ -186,6 +186,9 @@
 // LIBRARY: SPEL 0x0049f4b0
 // ??_Gfacet@locale@std@@UAEPAXI@Z
 
+// LIBRARY: SPEL 0x0049f960
+// ?put@?$basic_ostream@DU?$char_traits@D@std@@@std@@QAEAAV12@D@Z
+
 // LIBRARY: SPEL 0x0049fad0
 // ??1sentry@?$basic_ostream@DU?$char_traits@D@std@@@std@@QAE@XZ
 
@@ -203,6 +206,9 @@
 
 // LIBRARY: SPEL 0x004a1d20
 // ?getloc@ios_base@std@@QBE?AVlocale@2@XZ
+
+// LIBRARY: SPEL 0x004a1d50
+// ?get@?$basic_istream@DU?$char_traits@D@std@@@std@@QAEHXZ
 
 // LIBRARY: SPEL 0x004a1f40
 // ?ipfx@?$basic_istream@DU?$char_traits@D@std@@@std@@QAE_N_N@Z

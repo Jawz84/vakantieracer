@@ -1,0 +1,90 @@
+// The symbols of a script: classes, functions, variables and constants. The names are ours.
+#ifndef DAVI_SCRIPT_SYMBOL_H
+#define DAVI_SCRIPT_SYMBOL_H
+
+#include <string>
+
+#include "args.h"
+#include "links.h"
+#include "stack.h"
+#include "value.h"
+
+// The type of a variable or of the result of a function.
+class ScriptVariableType
+{
+public:
+    ScriptVariableType();                // 0x004a8d90
+    ScriptVariableType(ScriptType base); // 0x004a8da0
+    ~ScriptVariableType() {}
+    void Read(std::istream& in, ScriptLinks& links); // 0x004a8d30
+    void Write(std::ostream& out) const;             // 0x004a8d60
+
+    ScriptSymbol* m_class; // of an object
+    ScriptType m_base;
+};
+
+bool operator==(const ScriptVariableType& left, const ScriptVariableType& right); // 0x004a8950
+std::ostream& operator<<(std::ostream& out, const ScriptVariableType& type);      // 0x004a8dc0
+
+class ScriptItems;
+
+// VTABLE: SPEL 0x004e11c0
+class ScriptSymbol
+{
+public:
+    ScriptSymbol(int tag)
+    {
+        m_tag = tag;
+        m_parent = 0;
+        m_type = SCRIPT_VOID;
+        m_name = "";
+        m_index = -1;
+    }
+
+    // FUNCTION: SPEL 0x004a3ff0
+    ~ScriptSymbol() {}
+
+    // FUNCTION: SPEL 0x004a1140
+    virtual std::string Check() const { return ""; }
+
+    // FUNCTION: SPEL 0x004a1210
+    virtual int Bind(ScriptItems& items) { return 0; }
+
+    virtual void Write(std::ostream& out) const;                                                // 0x004a1660
+    virtual void Read(std::istream& in, ScriptLinks& links, ScriptSymbol* parent, short index); // 0x004a1690
+    virtual std::ostream& Print(std::ostream& out) const;                                       // 0x004a16f0
+
+    // FUNCTION: SPEL 0x004a1120
+    ScriptVariableType GetType() const { return m_type; }
+
+    int m_tag;
+    ScriptSymbol* m_parent;
+    std::string m_name;
+    ScriptVariableType m_type;
+    short m_index;
+};
+
+std::ostream& operator<<(std::ostream& out, const ScriptSymbol& symbol);                             // 0x004a18a0
+
+// Where a running function is.
+struct ScriptFrame
+{
+    ScriptStack* m_stack;
+    int m_base; // of the arguments and variables in the stack
+    int m_next; // instruction
+};
+
+class ScriptCallable
+{
+public:
+    virtual void Call(ScriptStack& stack) = 0;
+};
+
+class ScriptFunction : public ScriptSymbol, public ScriptCallable
+{
+public:
+    virtual std::string GetFullName() const = 0;
+    virtual bool IsEventHandler() const; // 0x004a9360
+};
+
+#endif
