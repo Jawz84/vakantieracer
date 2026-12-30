@@ -119,5 +119,11 @@
 // LIBRARY: SPEL 0x004ba108
 // _DirectInputCreateA@16
 
+// GLOBAL: SPEL 0x004ba0f0
+// c_dfDIKeyboard
+
+// GLOBAL: SPEL 0x004ba180
+// c_dfDIMouse
+
 // GLOBAL: SPEL 0x004e15b8
 // IID_IDirectInputDevice2A

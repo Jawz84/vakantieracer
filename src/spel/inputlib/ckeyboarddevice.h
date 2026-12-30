@@ -17,6 +17,11 @@ public:
     virtual void Update(); // 0x004b44d0
     virtual float GetValue(int command);
 
+    void AddCommands();                                     // 0x004b4270
+    void ReadState();                                       // 0x004b4390
+    int FindKey(const std::string& name);                   // 0x004b4780
+    char GetCharacter(int activeCommand, bool* wasPressed); // 0x004b47e0
+
     int m_keyCount;
     unsigned char m_state[256];
 };
