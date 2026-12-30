@@ -103,6 +103,16 @@ inline int GetItemMesh(int item)
 void PlaceSpareCops(int chunk); // 0x00404a90
 void ApplyRules(int record);    // 0x004060a0
 
+// The police car that chases an object, or -1.
+// FUNCTION: SPEL 0x00403320
+int FindChasingCop(int target)
+{
+    for (int i = OPPONENT_COUNT; i < AI_RECORD_COUNT; i++)
+        if (g_aiRecords[i].m_object != -1 && g_aiRecords[i].m_target == target)
+            return g_aiRecords[i].m_object;
+    return -1;
+}
+
 // FUNCTION: SPEL 0x00403360
 TacticStep::TacticStep()
 {

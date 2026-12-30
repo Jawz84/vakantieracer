@@ -16,6 +16,10 @@ int g_visibleChunks = 0;
 // GLOBAL: SPEL 0x0054cbc6
 int g_unk0x0054cbc6 = 0;
 
+// The messages of ai_main.CPP call it FRAME.
+// GLOBAL: SPEL 0x0054cbce
+int g_frame = 0;
+
 // GLOBAL: SPEL 0x0054cbee
 int g_lapCount = 0;
 

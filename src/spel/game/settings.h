@@ -28,6 +28,7 @@ extern int g_stage;                      // 0x0054cb8a
 extern int g_gameState;                  // 0x0054cb92
 extern int g_visibleChunks;              // 0x0054cba2
 extern int g_unk0x0054cbc6;              // "difficulty" in game.ini
+extern int g_frame;                      // 0x0054cbce
 extern int g_lapCount;                   // 0x0054cbee
 extern int g_alphaBlending;              // 0x0054cc32
 extern int g_tweakMode;                  // 0x0054cc3e

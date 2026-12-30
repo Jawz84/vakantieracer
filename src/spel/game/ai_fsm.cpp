@@ -96,6 +96,23 @@ int SetCopRule(int index, int from, int to, int value, int (*condition)(int reco
     return 1;
 }
 
+// Gives a police car at a road block a record.
+// FUNCTION: SPEL 0x00406210
+void AddRoadBlockCop(int object, int target)
+{
+    for (int i = 0; i < AI_RECORD_COUNT; i++)
+        if (g_aiRecords[i].m_object == -1)
+        {
+            g_aiRecords[i].m_object = object;
+            g_aiRecords[i].m_target = target;
+            g_aiRecords[i].m_state = 26;
+            g_objects[object].m_unk0x68 = UpdateCop;
+            g_objects[object].m_unk0x5c = 0;
+            return;
+        }
+    Log("Could not place roadblock cop %d with target object %d\n", object, target);
+}
+
 // Gives a police car that waits for the player a record. Returns 0 when there is none left, after a
 // look past the end of the table.
 // FUNCTION: SPEL 0x00406600
@@ -137,4 +154,28 @@ void FreeAiRecord(int record)
         }
     g_aiRecords[record].m_object = -1;
     g_aiRecords[record].Reset(-1);
+}
+
+// The record of an object, or -1.
+// FUNCTION: SPEL 0x00406720
+int FindAiRecord(int object)
+{
+    int i;
+    for (i = 0; i < AI_RECORD_COUNT; i++)
+        if (g_aiRecords[i].m_object == object)
+            break;
+    if (i == AI_RECORD_COUNT)
+        return -1;
+    return i;
+}
+
+// Whether a car with a record follows the path. The start-up functions of the next file,
+// ai_main.CPP, begin right after it.
+// FUNCTION: SPEL 0x00406750
+int IsPathInUse(int path)
+{
+    for (int i = 0; i < AI_RECORD_COUNT; i++)
+        if (g_aiRecords[i].m_path == path && g_aiRecords[i].m_object != -1)
+            return 1;
+    return 0;
 }

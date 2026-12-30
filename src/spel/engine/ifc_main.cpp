@@ -14,6 +14,9 @@ int g_chunkCount;
 // GLOBAL: SPEL 0x0056517c
 int* g_chunkOrder;
 
+// GLOBAL: SPEL 0x00565180
+int g_chunkOrderCount;
+
 // The first waypoint of a lane. Side 0 are the lanes along the chunks, side 1 the opposite ones.
 // FUNCTION: SPEL 0x00476db0
 int GetLaneWaypoint(int chunk, int lane, int side)

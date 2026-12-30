@@ -3,6 +3,7 @@
 #define IFC_MAIN_H
 
 extern int* g_chunkOrder;     // 0x0056517c
+extern int g_chunkOrderCount; // 0x00565180
 
 int WrapChunk(int chunk);                                // 0x004773a0
 int ChunkDistance(int a, int b);                         // 0x004773c0
