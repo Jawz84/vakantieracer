@@ -21,6 +21,8 @@ extern int g_screenWidth;  // 0x0050a9c8
 extern int g_screenHeight; // 0x0050a9cc
 extern int g_screenBits;   // 0x0050a9d0
 
+// The color that is not drawn: its number in the palette, and the color itself.
+extern int g_transparentIndex; // 0x0050ab70
 extern int g_transparentColor; // 0x0058b4b8
 
 const int DISPLAY_MODE_COUNT = 20;

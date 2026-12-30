@@ -16,12 +16,22 @@ enum Screen
 
 extern IDirectDrawSurface* g_frontSurface; // 0x0058b474
 extern IDirectDrawSurface* g_backSurface;  // 0x0058b478
+extern int g_canLockFront;                 // 0x0058b484
+extern int g_canLockBack;                  // 0x0058b488
+extern int g_canLockBuffer;                // 0x0058b48c
 extern int g_unk0x0058b4a8;
 
 // After a call to LockSurface or LockScreen the pixels can be read and written, until the surface is unlocked.
 void* LockSurface(IDirectDrawSurface* surface);                                                     // 0x00491c70
+void* LockScreen(int screen);                                                                       // 0x00491ce0
 void* LockSurface(IDirectDrawSurface* surface, int* pitch);                                         // 0x00491dc0
+void UnlockScreen(int screen, void* pixels);                                                        // 0x00491e50
 void UnlockSurface(IDirectDrawSurface* surface, void* pixels);                                      // 0x00491ef0
 void RestoreSurface(IDirectDrawSurface* surface);                                                   // 0x00491f30
+IDirectDrawSurface* CreateSurface(int width, int height);                                           // 0x00491f50
+IDirectDrawSurface* CreateSurface(int width, int height, int capabilities);                         // 0x00491fd0
+IDirectDrawSurface* CreateSurface(int width, int height, int capabilities, DDPIXELFORMAT* format); // 0x00492060
+int CanLockScreen(int screen);                                                                      // 0x00492100
+void ClearSurface(IDirectDrawSurface* surface, int color);                                          // 0x004921c0
 
 #endif

@@ -7,6 +7,7 @@
 
 #include <ddraw.h>
 
+#include "pformat.h"
 #include "surface.h"
 
 #define SOURCE "C:\\libraries\\dxdraw\\Initlib.cpp"
@@ -70,6 +71,10 @@ DisplayMode g_displayModes[DISPLAY_MODE_COUNT] = {
     {800, 600, 24, 0, 0},
     {1024, 768, 24, 0, 0}};
 
+// The number of the color that is not drawn.
+// GLOBAL: SPEL 0x0050ab70
+int g_transparentIndex = 255;
+
 // GLOBAL: SPEL 0x0058b454
 IDirectDraw* g_directDraw = 0;
 
@@ -84,6 +89,15 @@ IDirectDrawSurface* g_frontSurface = 0;
 
 // GLOBAL: SPEL 0x0058b478
 IDirectDrawSurface* g_backSurface = 0;
+
+// GLOBAL: SPEL 0x0058b484
+int g_canLockFront = 0;
+
+// GLOBAL: SPEL 0x0058b488
+int g_canLockBack = 0;
+
+// GLOBAL: SPEL 0x0058b48c
+int g_canLockBuffer = 0;
 
 // GLOBAL: SPEL 0x0058b494
 int g_directDrawIsMade = 0;
@@ -113,7 +127,8 @@ int g_logTarget = 0;
 // GLOBAL: SPEL 0x0058b4b8
 int g_transparentColor = 0;
 
-void FillRectangle(int screen, int left, int top, int right, int bottom, int color); // 0x00492220
+// GLOBAL: SPEL 0x0058b4bc
+int g_convertColors = 0;
 
 // FUNCTION: SPEL 0x00491430
 void SetWindowed(bool isWindowed)
@@ -392,6 +407,49 @@ const char* GetDirectDrawError(int error)
         return "surface was created in different mode";
     default:
         return "unidentified error";
+    }
+}
+
+// FUNCTION: SPEL 0x00492220
+void FillRectangle(int screen, int left, int top, int right, int bottom, int color)
+{
+    DDBLTFX effects;
+    RECT area;
+    HRESULT result;
+    area.left = left;
+    area.right = right;
+    area.top = top;
+    area.bottom = bottom;
+    effects.dwSize = sizeof(effects);
+    if (g_screenBits == 16 || g_screenBits == 24)
+    {
+        if (g_convertColors)
+            effects.dwFillColor = ConvertColor(color, 24);
+        else
+            effects.dwFillColor = color;
+    }
+    else
+        effects.dwFillColor = color;
+    switch (screen)
+    {
+    case SCREEN_FRONT:
+        RestoreSurface(g_frontSurface);
+        result = g_frontSurface->Blt(&area, 0, 0, DDBLT_COLORFILL | DDBLT_WAIT, &effects);
+        if (result != DD_OK)
+            FatalError(" %s(%d) : blitting error (%s).", SOURCE, 1696, GetDirectDrawError(result));
+        break;
+    case SCREEN_BUFFER:
+        RestoreSurface(g_bufferScreen);
+        result = g_bufferScreen->Blt(&area, 0, 0, DDBLT_COLORFILL | DDBLT_WAIT, &effects);
+        if (result != DD_OK)
+            FatalError(" %s(%d) : blitting error (%s).", SOURCE, 1705, GetDirectDrawError(result));
+        break;
+    case SCREEN_BACK:
+        RestoreSurface(g_backSurface);
+        result = g_backSurface->Blt(&area, 0, 0, DDBLT_COLORFILL | DDBLT_WAIT, &effects);
+        if (result != DD_OK)
+            FatalError(" %s(%d) : blitting error (%s).", SOURCE, 1714, GetDirectDrawError(result));
+        break;
     }
 }
 
