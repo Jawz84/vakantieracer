@@ -48,6 +48,9 @@ type
     procedure ShowSettings;
     procedure SaveSettings;
     function FindDoubleKey: Integer;
+  public
+    // Has to be set before the form is shown
+    property Controls: TControls read FControls write FControls;
   end;
 
 implementation
