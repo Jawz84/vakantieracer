@@ -35,6 +35,7 @@ type
     procedure GoBack; virtual;
     procedure Leave; virtual;
     procedure Enter; virtual;
+    property OnEnterScreen: TNotifyEvent read FOnEnterScreen write FOnEnterScreen;
   end;
 
 implementation
