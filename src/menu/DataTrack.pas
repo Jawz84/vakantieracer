@@ -5,11 +5,9 @@ unit DataTrack;
 interface
 
 uses
-  SysUtils, Classes, BaseData, IniStuff;
+  SysUtils, Classes, BaseData, IniStuff, DataSettings;
 
 type
-  TQualifyIndex = 0..2;
-
   TTrack = class(TDataObject)
   private
     FName: TDataName;
@@ -26,12 +24,18 @@ type
     FIndexInGame: Integer;
     FBitmap: TDataName;
     FNrLaps: Integer;
-    FQualifyPositions: array[TQualifyIndex] of Integer;
+    FQualifyPositions: array[TDifficulty] of Integer;
+    function GetQualifyPosition(Index: TDifficulty): Integer;
   public
     function DumpToString: string; override;
     procedure LoadFromIniFile(Index: Integer; Ini: TSafeIniFile);
+    property Name: TDataName read FName;
+    property TrackType: string read FTrackType;
+    property Story: string read FStory;
+    property IntroWav: string read FIntroWav;
     property IndexInGame: Integer read FIndexInGame;
     property NrLaps: Integer read FNrLaps;
+    property QualifyPositions[Index: TDifficulty]: Integer read GetQualifyPosition;
   end;
 
 implementation
@@ -46,7 +50,7 @@ var
 begin
   S := 'Name : ' + FName + #10;
   S := S + 'zero-b. index : ' + IntToStr(FIndexInGame) + #10;
-  S := S + 'zero-based qual.pos for easy setting : ' + IntToStr(FQualifyPositions[0]) + #10;
+  S := S + 'zero-based qual.pos for easy setting : ' + IntToStr(FQualifyPositions[dfEasy]) + #10;
   Result := S;
 end;
 
@@ -55,7 +59,7 @@ procedure TTrack.LoadFromIniFile(Index: Integer; Ini: TSafeIniFile);
 var
   Section, Line: string;
   List: TStringList;
-  I: TQualifyIndex;
+  I: TDifficulty;
 begin
   Debug.InProc(ClassName + '.' + 'LoadFromIniFile', []);
   Section := 'track' + IntToStr(Index);
@@ -75,10 +79,17 @@ begin
   FIndexInGame := Ini.ReadInteger(Section, 'indexingame', 0);
   List := TStringList.Create;
   Line := Ini.ReadList(Section, 'qualifyposition', List);
-  for I := 0 to 2 do
-    FQualifyPositions[I] := StrToInt(List[I]);
+  for I := dfEasy to dfHard do
+    FQualifyPositions[I] := StrToInt(List[Ord(I)]);
   List.Free;
   Debug.ExitProc;
+end;
+
+// FUNCTION: MENU 0x0046e12c
+// KEEP: TTrack(nil).QualifyPositions[dfEasy];
+function TTrack.GetQualifyPosition(Index: TDifficulty): Integer;
+begin
+  Result := FQualifyPositions[Index];
 end;
 
 end.
