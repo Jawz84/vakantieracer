@@ -1,0 +1,142 @@
+// The parts of the HUD: a tree of composites with elements in them. The names are ours. The program
+// calls the two kinds Composite and Element in its messages.
+#ifndef HUD_OBJECT_H
+#define HUD_OBJECT_H
+
+#include <string>
+#include <vector>
+
+#include "../engine/vector.h"
+
+class CHudComposite;
+class CHudElement;
+
+// The sizes of these classes are odd, so they are packed.
+#pragma pack(push, 1)
+
+// Where the parent of an object is.
+struct HudTransform
+{
+    Vector3 m_position;
+    float m_screenWidth;
+    float m_width;
+    float m_height;
+    Vector3 m_scale;
+    Vector3 m_rotation;
+};
+
+struct HudColor
+{
+    HudColor(int value) : m_value(value) {}
+
+    int m_value;
+};
+
+// A list that makes its vector itself.
+// VTABLE: SPEL 0x004e0930
+// class CHudList<CHudObject *>
+template <class T>
+class CHudList
+{
+public:
+    CHudList() { m_items = new std::vector<T>; }
+    ~CHudList()
+    {
+        delete m_items;
+        m_items = 0;
+    }
+
+    virtual int GetCount() const { return m_items->size(); }
+    virtual void Clear() { m_items->erase(m_items->begin(), m_items->end()); }
+    virtual T* GetLast() const { return &(*m_items)[GetCount() - 1]; }
+    virtual T* GetFirst() const { return m_items->begin(); }
+
+    T& operator[](int index) const { return (*m_items)[index]; }
+
+private:
+    std::vector<T>* m_items;
+};
+
+// VTABLE: SPEL 0x004e08cc
+class CHudObject
+{
+public:
+    CHudObject(const std::string& name, bool isVisible); // 0x0045e1d0
+
+    virtual void Draw(const HudTransform& parent) = 0;
+    virtual ~CHudObject() {}
+    virtual CHudObject* Find(const std::string& name);             // 0x0045e460
+    virtual const CHudObject* Find(const std::string& name) const; // 0x0045e420
+    virtual CHudElement* AsElement();                              // 0x0045e4b0
+    virtual const CHudElement* AsElement() const;                  // 0x0045e4c0
+    virtual CHudComposite* AsComposite();                          // 0x0045e4d0
+    virtual const CHudComposite* AsComposite() const;              // 0x0045e4e0
+    virtual void SetScale(const Vector3& scale);                   // 0x0045e3c0
+    virtual void SetColor(const HudColor& color);                  // 0x0045e510
+    virtual void Print() const = 0;
+
+    bool IsVisible() const;                             // 0x0045e350
+    const std::string& GetName() const;                 // 0x0045e360
+    const Vector3& GetPosition() const;                 // 0x0045e370
+    const Vector3& GetScale() const;                    // 0x0045e380
+    const Vector3& GetRotation() const;                 // 0x0045e390
+    void SetPosition(const Vector3& position);          // 0x0045e3a0
+    void SetRotation(const Vector3& rotation);          // 0x0045e3e0
+    void SetVisible(bool isVisible);                    // 0x0045e400
+    void SetOnDraw(void (*onDraw)(CHudObject* object)); // 0x0045e410
+    void DrawObject(const HudTransform& parent);        // 0x0045e4f0
+    const HudColor& GetColor() const;                   // 0x0045e530
+
+protected:
+    Vector3 m_position;
+    Vector3 m_scale;
+    Vector3 m_rotation;
+    HudColor m_color;
+    bool m_isVisible;
+    void (*m_onDraw)(CHudObject* object);
+    std::string m_name;
+};
+
+// VTABLE: SPEL 0x004e08f8
+class CHudComposite : public CHudObject
+{
+public:
+    void Draw(const HudTransform& parent);
+    CHudObject* Find(const std::string& name);
+    const CHudObject* Find(const std::string& name) const;
+    CHudComposite* AsComposite();
+    const CHudComposite* AsComposite() const;
+    void SetColor(const HudColor& color);
+    void Print() const;
+    virtual void SetTransform(const HudTransform& parent);
+    virtual void SetWidth(float width);
+    virtual void SetHeight(float height);
+
+protected:
+    HudTransform m_transform;
+    CHudList<CHudObject*> m_children;
+    float m_width;
+    float m_height;
+};
+
+// One object of the engine.
+// VTABLE: SPEL 0x004e0948
+class CHudElement : public CHudObject
+{
+public:
+    void Draw(const HudTransform& parent);
+    CHudElement* AsElement();
+    const CHudElement* AsElement() const;
+    void SetScale(const Vector3& scale);
+    void SetColor(const HudColor& color);
+    void Print() const;
+
+protected:
+    int m_object; // -1 without one
+};
+
+#pragma pack(pop)
+
+void SetHudColored(bool isColored); // 0x0045e540
+
+#endif
