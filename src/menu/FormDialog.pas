@@ -25,6 +25,9 @@ type
     procedure WMNCHitTest(var Message: TWMNCHitTest); message WM_NCHITTEST;
   end;
 
+const
+  OkButton: TDialogButtons = [dbOk];
+
 function ShowMenuDialog(Text, Title: string; Buttons: TDialogButtons; Options: TDialogOptions): TModalResult;
 
 implementation
