@@ -1,6 +1,8 @@
 // The menus to tweak the cars while the game runs: the player's car (PHYSn.DAT) and those of the
 // computer (CARSn.DAT). Original file: RED\Game\prog\car_twk.cpp. The ones before 0x00421f70 lie
 // between car_trailer.cpp and it, so for these the file is a guess. The names are ours.
+//
+// FatalError gets the path and the line of the original source, so they are written out here.
 #include <iostream>
 
 // GLOBAL: SPEL 0x00519c3d
@@ -12,14 +14,23 @@
 #include <windows.h>
 #include <stdio.h>
 
+#include "../davisupportlib/format.h"
 #include "../dxdraw/font.h"
 #include "../dxdraw/inifile.h"
+#include "../dxdraw/initlib.h"
 #include "car_data.h"
 #include "plr_car.h"
+#include "settings.h"
+
+#define SOURCE "D:\\Work\\RED\\Game\\prog\\car_twk.cpp"
 
 // The car that F12 copies the player's car to.
 // GLOBAL: SPEL 0x004f4a54
 int g_copyCar = 9;
+
+// The computer's car that is being tweaked.
+// GLOBAL: SPEL 0x00519c40
+int g_tweakedCar = 0;
 
 // FUNCTION: SPEL 0x00420d20
 void ClearMenu()
@@ -409,4 +420,446 @@ void PrintSettingsMenu()
     PrintText(0, 20, 120, "- Copy current to car(F12!!]");
     PrintText(0, 200, 120, "%d", g_copyCar);
     PrintText(0, 0, 160, "Escape to leave menu");
+}
+
+// FUNCTION: SPEL 0x00421be0
+void SettingsMenu()
+{
+    int y = 40;
+    int item = 0;
+    ClearLines();
+    PrintSettingsMenu();
+    PrintText(0, 0, y, ">");
+    while (!IsKeyDown(VK_ESCAPE))
+    {
+        if (IsKeyDown(VK_UP))
+        {
+            PrintText(0, 0, y, "  ");
+            y -= 20;
+            item--;
+            if (y < 40)
+            {
+                y = 100;
+                item = 3;
+            }
+            PrintText(0, 0, y, ">");
+            WaitForRelease(VK_UP);
+        }
+        if (IsKeyDown(VK_DOWN))
+        {
+            PrintText(0, 0, y, "  ");
+            y += 20;
+            item++;
+            if (y > 100)
+            {
+                y = 40;
+                item = 0;
+            }
+            PrintText(0, 0, y, ">");
+            WaitForRelease(VK_DOWN);
+        }
+        if (IsKeyDown(VK_SPACE))
+        {
+            switch (item)
+            {
+            case 0:
+                g_engineLevel = (g_engineLevel + 1) % 3;
+                PrintText(0, 200, 40, "%d", g_engineLevel);
+                break;
+            case 1:
+                g_gearboxLevel = (g_gearboxLevel + 1) % 3;
+                PrintText(0, 200, 60, "%d", g_gearboxLevel);
+                break;
+            case 2:
+                g_tyreLevel = (g_tyreLevel + 1) % 3;
+                PrintText(0, 200, 80, "%d", g_tyreLevel);
+                break;
+            }
+            WaitForRelease(VK_SPACE);
+        }
+        if (IsKeyDown(VK_LEFT))
+        {
+            g_playerCar--;
+            if (g_playerCar < 0)
+                g_playerCar = 0;
+            WaitForRelease(VK_LEFT);
+            PrintText(0, 200, 100, "%d", g_playerCar);
+        }
+        if (IsKeyDown(VK_RIGHT))
+        {
+            g_playerCar++;
+            if (g_playerCar > 10)
+                g_playerCar = 10;
+            WaitForRelease(VK_RIGHT);
+            PrintText(0, 200, 100, "%d", g_playerCar);
+        }
+        if (IsKeyDown(VK_NEXT))
+        {
+            g_copyCar--;
+            if (g_copyCar < 0)
+                g_copyCar = 0;
+            WaitForRelease(VK_NEXT);
+            PrintText(0, 200, 120, "%d", g_copyCar);
+        }
+        if (IsKeyDown(VK_PRIOR))
+        {
+            g_copyCar++;
+            if (g_copyCar > 10)
+                g_copyCar = 10;
+            WaitForRelease(VK_PRIOR);
+            PrintText(0, 200, 120, "%d", g_copyCar);
+        }
+        if (IsKeyDown(VK_F12))
+            g_carData[g_copyCar] = g_carData[g_playerCar];
+    }
+    WaitForRelease(VK_ESCAPE);
+}
+
+// FUNCTION: SPEL 0x00421ec0
+void PrintPlayerMenu()
+{
+    ClearLines();
+    PrintText(0, 0, 0, "Physics Tweak Menu");
+    PrintText(0, 20, 40, "- Save and leave");
+    PrintText(0, 20, 60, "- Just leave");
+    PrintText(0, 20, 80, "- Tweak settings");
+    PrintText(0, 20, 100, "- Car characteristics");
+    PrintText(0, 20, 120, "- Engine characteristics");
+    PrintText(0, 20, 140, "- Front tire characteristics");
+    PrintText(0, 20, 160, "- Rear tire characteristics");
+    PrintText(0, 20, 180, "- Suspension characteristics");
+}
+
+// The menu of the player's car. The suspension has no menu.
+// FUNCTION: SPEL 0x00421f70
+void TweakPlayer()
+{
+    std::string fileName;
+    PrintPlayerMenu();
+    while (IsKeyDown('C') || IsKeyDown(VK_CONTROL) || IsKeyDown(VK_SPACE))
+        ;
+    int item;
+    while ((item = ChooseItem(8)) > 1)
+    {
+        switch (item)
+        {
+        case 2:
+            SettingsMenu();
+            break;
+        case 3:
+            CarMenu();
+            break;
+        case 4:
+            EngineMenu();
+            break;
+        case 5:
+            FrontTyreMenu();
+            break;
+        case 6:
+            RearTyreMenu();
+            break;
+        }
+        PrintPlayerMenu();
+    }
+    if (item == 0)
+    {
+        fileName = FormatString("PHYS%d.DAT", g_league);
+        FILE* file = fopen(fileName.c_str(), "wb");
+        if (!file)
+            FatalError("(%s):%d Could not save %s file", SOURCE, 740, fileName.c_str());
+        fwrite(g_carData, sizeof(CarData), CAR_COUNT, file);
+        fclose(file);
+    }
+}
+
+// FUNCTION: SPEL 0x00422140
+void ChooseRacer()
+{
+    ClearLines();
+    PrintText(0, 0, 0, "Select Racer");
+    PrintText(0, 0, 40, "Current racer: %d", g_tweakedCar + 1);
+    while (!IsKeyDown(VK_ESCAPE))
+    {
+        if (IsKeyDown(VK_ADD))
+        {
+            if (g_tweakedCar < CAR_COUNT - 1)
+                g_tweakedCar++;
+            PrintText(0, 0, 40, "Current racer: %d   ", g_tweakedCar + 1);
+            WaitForRelease(VK_ADD);
+        }
+        if (IsKeyDown(VK_SUBTRACT))
+        {
+            if (g_tweakedCar > 0)
+                g_tweakedCar--;
+            PrintText(0, 0, 40, "Current racer: %d   ", g_tweakedCar + 1);
+            WaitForRelease(VK_SUBTRACT);
+        }
+    }
+    WaitForRelease(VK_ESCAPE);
+}
+
+// FUNCTION: SPEL 0x00422210
+void TweakSteerSpeed()
+{
+    ClearLines();
+    TweakValue(&g_aiCarData[g_tweakedCar].m_steerSpeed, 0.5f, 0.5f, "Steer Speed",
+               "Current steer speed");
+}
+
+// FUNCTION: SPEL 0x00422250
+void TweakFriction()
+{
+    ClearLines();
+    TweakValue(&g_aiCarData[g_tweakedCar].m_friction, 0.5f, 0.5f, "Friction",
+               "Current friction");
+}
+
+// FUNCTION: SPEL 0x00422290
+void TweakBrakePower()
+{
+    ClearLines();
+    TweakValue(&g_aiCarData[g_tweakedCar].m_brakePower, 0.05f, 0.05f, "Brake power",
+               "Current brake power");
+}
+
+// FUNCTION: SPEL 0x004222d0
+void TweakGearUp()
+{
+    ClearLines();
+    TweakValue(&g_aiCarData[g_tweakedCar].m_gearUp, 0.1f, 0.1f, "Gear up moment",
+               "Current value");
+}
+
+// FUNCTION: SPEL 0x00422310
+void TweakGearDown()
+{
+    ClearLines();
+    TweakValue(&g_aiCarData[g_tweakedCar].m_gearDown, 0.1f, 0.1f, "Gear down moment",
+               "Current value");
+}
+
+// FUNCTION: SPEL 0x00422350
+void PrintSpeedMenu()
+{
+    ClearLines();
+    PrintText(0, 0, 0, "Racer Speed Tweak Menu");
+    PrintText(0, 20, 40, "Max speed gear 1: %f", g_aiCarData[g_tweakedCar].m_maxSpeed[0]);
+    PrintText(0, 20, 60, "Max speed gear 2: %f", g_aiCarData[g_tweakedCar].m_maxSpeed[1]);
+    PrintText(0, 20, 80, "Max speed gear 3: %f", g_aiCarData[g_tweakedCar].m_maxSpeed[2]);
+    PrintText(0, 20, 100, "Max speed gear 4: %f", g_aiCarData[g_tweakedCar].m_maxSpeed[3]);
+    PrintText(0, 20, 120, "Max speed gear 5: %f", g_aiCarData[g_tweakedCar].m_maxSpeed[4]);
+    PrintText(0, 20, 140, "Max speed gear 6: %f", g_aiCarData[g_tweakedCar].m_maxSpeed[5]);
+}
+
+// FUNCTION: SPEL 0x00422470
+void SpeedMenu()
+{
+    int item = 0;
+    PrintSpeedMenu();
+    PrintText(0, 0, 40, ">");
+    while (!IsKeyDown(VK_ESCAPE))
+    {
+        if (IsKeyDown(VK_ADD))
+        {
+            g_aiCarData[g_tweakedCar].m_maxSpeed[item] += 1.0f;
+            PrintText(0, 20, item * 20 + 40, "Max speed gear %d: %f", item + 1,
+                      g_aiCarData[g_tweakedCar].m_maxSpeed[item]);
+            WaitForRelease(VK_ADD);
+        }
+        if (IsKeyDown(VK_SUBTRACT))
+        {
+            g_aiCarData[g_tweakedCar].m_maxSpeed[item] -= 1.0f;
+            PrintText(0, 20, item * 20 + 40, "Max speed gear %d: %f", item + 1,
+                      g_aiCarData[g_tweakedCar].m_maxSpeed[item]);
+            WaitForRelease(VK_SUBTRACT);
+        }
+        if (IsKeyDown(VK_LEFT))
+        {
+            g_aiCarData[g_tweakedCar].m_maxSpeed[item] -= 10.0f;
+            PrintText(0, 20, item * 20 + 40, "Max speed gear %d: %f", item + 1,
+                      g_aiCarData[g_tweakedCar].m_maxSpeed[item]);
+            WaitForRelease(VK_LEFT);
+        }
+        if (IsKeyDown(VK_RIGHT))
+        {
+            g_aiCarData[g_tweakedCar].m_maxSpeed[item] += 10.0f;
+            PrintText(0, 20, item * 20 + 40, "Max speed gear %d: %f", item + 1,
+                      g_aiCarData[g_tweakedCar].m_maxSpeed[item]);
+            WaitForRelease(VK_RIGHT);
+        }
+        if (IsKeyDown(VK_UP))
+        {
+            PrintText(0, 0, item * 20 + 40, "  ");
+            if (item == 0)
+                item = 5;
+            else
+                item--;
+            PrintText(0, 0, item * 20 + 40, ">");
+            WaitForRelease(VK_UP);
+        }
+        if (IsKeyDown(VK_DOWN))
+        {
+            PrintText(0, 0, item * 20 + 40, "  ");
+            if (item == 5)
+                item = 0;
+            else
+                item++;
+            PrintText(0, 0, item * 20 + 40, ">");
+            WaitForRelease(VK_DOWN);
+        }
+    }
+    WaitForRelease(VK_ESCAPE);
+}
+
+// FUNCTION: SPEL 0x004226d0
+void PrintAccelerationMenu()
+{
+    ClearLines();
+    PrintText(0, 0, 0, "Racer Acceleration Menu");
+    PrintText(0, 20, 40, "Acceleration gear 1: %f", g_aiCarData[g_tweakedCar].m_acceleration[0]);
+    PrintText(0, 20, 60, "Acceleration gear 2: %f", g_aiCarData[g_tweakedCar].m_acceleration[1]);
+    PrintText(0, 20, 80, "Acceleration gear 3: %f", g_aiCarData[g_tweakedCar].m_acceleration[2]);
+    PrintText(0, 20, 100, "Acceleration gear 4: %f", g_aiCarData[g_tweakedCar].m_acceleration[3]);
+    PrintText(0, 20, 120, "Acceleration gear 5: %f", g_aiCarData[g_tweakedCar].m_acceleration[4]);
+    PrintText(0, 20, 140, "Acceleration gear 6: %f", g_aiCarData[g_tweakedCar].m_acceleration[5]);
+}
+
+// FUNCTION: SPEL 0x004227f0
+void AccelerationMenu()
+{
+    int item = 0;
+    PrintAccelerationMenu();
+    PrintText(0, 0, 40, ">");
+    while (!IsKeyDown(VK_ESCAPE))
+    {
+        if (IsKeyDown(VK_ADD))
+        {
+            g_aiCarData[g_tweakedCar].m_acceleration[item] += 0.01f;
+            PrintText(0, 20, item * 20 + 40, "Acceleration gear %d: %f", item + 1,
+                      g_aiCarData[g_tweakedCar].m_acceleration[item]);
+            WaitForRelease(VK_ADD);
+        }
+        if (IsKeyDown(VK_SUBTRACT))
+        {
+            g_aiCarData[g_tweakedCar].m_acceleration[item] -= 0.01f;
+            PrintText(0, 20, item * 20 + 40, "Acceleration gear %d: %f", item + 1,
+                      g_aiCarData[g_tweakedCar].m_acceleration[item]);
+            WaitForRelease(VK_SUBTRACT);
+        }
+        if (IsKeyDown(VK_UP))
+        {
+            PrintText(0, 0, item * 20 + 40, "  ");
+            if (item == 0)
+                item = 5;
+            else
+                item--;
+            PrintText(0, 0, item * 20 + 40, ">");
+            WaitForRelease(VK_UP);
+        }
+        if (IsKeyDown(VK_DOWN))
+        {
+            PrintText(0, 0, item * 20 + 40, "  ");
+            if (item == 5)
+                item = 0;
+            else
+                item++;
+            PrintText(0, 0, item * 20 + 40, ">");
+            WaitForRelease(VK_DOWN);
+        }
+    }
+    WaitForRelease(VK_ESCAPE);
+}
+
+// FUNCTION: SPEL 0x004229a0
+void IncreaseSpeed()
+{
+    for (int car = 0; car < CAR_COUNT; car++)
+        for (int gear = 0; gear < 6; gear++)
+            g_aiCarData[car].m_maxSpeed[gear] *= 1.05f;
+}
+
+// FUNCTION: SPEL 0x004229d0
+void DecreaseSpeed()
+{
+    for (int car = 0; car < CAR_COUNT; car++)
+        for (int gear = 0; gear < 6; gear++)
+            g_aiCarData[car].m_maxSpeed[gear] *= 0.95f;
+}
+
+// FUNCTION: SPEL 0x00422a00
+void PrintRacerMenu()
+{
+    ClearLines();
+    PrintText(0, 0, 0, "Racer Tweak Menu");
+    PrintText(0, 20, 40, "Select racer");
+    PrintText(0, 20, 60, "Steer speed");
+    PrintText(0, 20, 80, "Friction power");
+    PrintText(0, 20, 100, "Brake power");
+    PrintText(0, 20, 120, "Gear up value");
+    PrintText(0, 20, 140, "Gear down value");
+    PrintText(0, 20, 160, "Maximum speed per gear");
+    PrintText(0, 20, 180, "Acceleration per gear");
+    PrintText(0, 20, 200, "Increase speed 5%");
+    PrintText(0, 20, 220, "Decrease speed 5%");
+    PrintText(0, 20, 240, "Resume game");
+    PrintText(0, 20, 260, "Save and resume game");
+}
+
+// The menu of the computer's cars.
+// FUNCTION: SPEL 0x00422b00
+void TweakRacers()
+{
+    std::string fileName;
+    PrintRacerMenu();
+    while (IsKeyDown('R') || IsKeyDown(VK_CONTROL) || IsKeyDown(VK_SPACE))
+        ;
+    int item;
+    while ((item = ChooseItem(12)) < 11)
+    {
+        switch (item)
+        {
+        case 0:
+            ChooseRacer();
+            break;
+        case 1:
+            TweakSteerSpeed();
+            break;
+        case 2:
+            TweakFriction();
+            break;
+        case 3:
+            TweakBrakePower();
+            break;
+        case 4:
+            TweakGearUp();
+            break;
+        case 5:
+            TweakGearDown();
+            break;
+        case 6:
+            SpeedMenu();
+            break;
+        case 7:
+            AccelerationMenu();
+            break;
+        case 8:
+            IncreaseSpeed();
+            break;
+        case 9:
+            DecreaseSpeed();
+            break;
+        case 10:
+            return;
+        }
+        PrintRacerMenu();
+    }
+    if (item == 11)
+    {
+        fileName = FormatString("CARS%d.DAT", g_league);
+        FILE* file = fopen(fileName.c_str(), "wb");
+        if (!file)
+            FatalError("(%s):%d Could not save %s file", SOURCE, 1199, fileName.c_str());
+        fwrite(g_aiCarData, sizeof(AiCarData), CAR_COUNT, file);
+        fclose(file);
+    }
 }
