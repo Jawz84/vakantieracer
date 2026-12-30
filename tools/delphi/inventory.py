@@ -227,13 +227,16 @@ def find_functions(menu, borland, units):
                 t = int(ins.op_str, 16)
                 if t % 4 == 0 and menu.start <= t < menu.end and walk(menu, t, limit(t)):
                     follow([t])
-    # Now what is only pointed to. Strings lie behind -1 and their length, class data behind a pointer.
+    # Now what is only pointed to. Strings lie behind -1 and their length, class data behind a pointer. A PChar
+    # constant has no header: its text starts right at the address, and 'P' looks like push eax (MainForm).
     for t in sorted(set(menu.pointers.values())):
         if not menu.start <= t < menu.end or t % 4 or t in found or t in borland or in_library(t):
             continue
         if any(a < t < a + found[a] for a in found if t - 20000 < a < t) or t in menu.pointers:
             continue
         if menu.bytes(t - 8, 4) == b'\xff\xff\xff\xff' or not re.match(rb'[\x50-\x57\xff\x33\x8b\x83\xc3\xb0-\xbf\xe8\xe9]', menu.bytes(t, 1)):
+            continue
+        if re.match(rb'[\x20-\x7e]{4,}\x00', menu.bytes(t, 64)):
             continue
         routine = walk(menu, t, limit(t))
         if routine and all(menu.start <= c < menu.end for c in routine[3]):
