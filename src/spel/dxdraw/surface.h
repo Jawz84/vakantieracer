@@ -7,6 +7,13 @@
 
 #include <ddraw.h>
 
+enum Screen
+{
+    SCREEN_FRONT,
+    SCREEN_BACK,
+    SCREEN_BUFFER
+};
+
 extern IDirectDrawSurface* g_frontSurface; // 0x0058b474
 extern IDirectDrawSurface* g_backSurface;  // 0x0058b478
 extern int g_unk0x0058b4a8;

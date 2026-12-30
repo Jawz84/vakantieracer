@@ -8,5 +8,6 @@ void read_ini_string_setting(const char* section, const char* key, char* text, i
 int get_ini_arguments_online(const char* line, const char* separators);                   // 0x00492f50
 int get_ini_argument_value(int index);                                                    // 0x004930b0
 void get_ini_argument_string(int index, char* text, int size);                            // 0x00493100
+int IsKeyDown(int key);                                                                   // 0x00493150
 
 #endif
