@@ -7,6 +7,20 @@
 
 #define SOURCE "D:\\Work\\RED\\Game\\prog\\Hud_Manager.cpp"
 
+// The comparison needs this stub: a function that calls it also calls others that are not written yet.
+// STUB: SPEL 0x00466800
+CHudElement* CHudManager::AddElement(CHudComposite* parent, const std::string& name)
+{
+    return 0;
+}
+
+// The comparison needs this stub: a function that calls it also calls others that are not written yet.
+// STUB: SPEL 0x004675e0
+CHudFont* CHudManager::FindFont(const std::string& name)
+{
+    return 0;
+}
+
 // Creates an overlay string of a type (0 fixed, 1 proportional) and adds it to a composite.
 // FUNCTION: SPEL 0x00467ad0
 CHudString* CHudManager::AddString(CHudComposite* composite, const std::string& name, int length,

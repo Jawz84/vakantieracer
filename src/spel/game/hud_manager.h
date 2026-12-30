@@ -10,8 +10,14 @@
 class CHudManager
 {
 public:
+    // 0x004667d0
+    CHudElement* AddElement(CHudComposite* parent, const std::string& animation, const std::string& name);
+    CHudElement* AddElement(CHudComposite* parent, const std::string& name);     // 0x00466800
     void AddToComposite(CHudComposite* composite, CHudString* string);           // 0x00466d00
     CHudObject* Find(const std::string& name);                                   // 0x00467240
+    CHudComposite* FindComposite(const std::string& name);                       // 0x00467410
+    CHudFont* FindFont(const std::string& name);                                 // 0x004675e0
+    CHudFont* AddFont(const std::string& name);                                  // 0x004677b0
     CHudString* AddString(CHudComposite* composite, const std::string& name, int length, CHudFont* font,
                           int type);                                             // 0x00467ad0
     CHudString* FindString(const std::string& name);                             // 0x004681c0

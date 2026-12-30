@@ -44,6 +44,24 @@ float CHudFont::GetDistance() const
     return m_distance;
 }
 
+// FUNCTION: SPEL 0x00460b70
+void CHudFont::SetCharacter(char character, int animation, float width)
+{
+    if (width < 0.0f)
+    {
+        std::string message = "Negative value " + FloatToString(width) + " for character ";
+        message += character;
+        HUD_THROW(103, message);
+    }
+
+    if (width < m_characters[character].m_width)
+        RecalculateMaxWidth();
+    else
+        m_maxWidth = m_maxWidth > width ? m_maxWidth : width;
+    m_characters[character].m_animation = animation;
+    m_characters[character].m_width = width;
+}
+
 // FUNCTION: SPEL 0x00460e70
 void CHudFont::SetDistance(float distance)
 {

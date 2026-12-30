@@ -5,6 +5,12 @@
 #include <stdio.h>
 #include <windows.h>
 
+// GLOBAL: SPEL 0x0050a9c8
+int g_screenWidth = 640;
+
+// GLOBAL: SPEL 0x0050a9cc
+int g_screenHeight = 480;
+
 // GLOBAL: SPEL 0x0058b46c
 HWND g_window = 0;
 

@@ -31,7 +31,9 @@ private:
 // _TI2?AVCHudException@@
 
 std::string IntToString(int value);                                            // 0x00469a60
+std::string FloatToString(float value);                                        // 0x00469b60
 float ReadIniFloat(const std::string& section, const std::string& key);        // 0x00469cf0
+std::string GetIniArgument(int index);                                         // 0x00469da0
 std::string ReadIniString(const std::string& section, const std::string& key); // 0x00469e90
 
 // These throw a CHudException.
