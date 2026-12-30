@@ -113,6 +113,9 @@ int g_lapRecord = 0;
 // GLOBAL: SPEL 0x0054cbe2
 int g_raceRecord = 0;
 
+// GLOBAL: SPEL 0x0054cbe6
+int g_lastLapTime = 0;
+
 // GLOBAL: SPEL 0x0054cbea
 int g_lap = 0;
 

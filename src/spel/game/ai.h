@@ -126,6 +126,7 @@ int FindTraffic(int object);                        // 0x0040b990
 int GetWaypointDirection(int object, int waypoint); // 0x0040f500
 void SetSiren(int object, int on);                  // 0x00414db0
 int IsOnOwnSide(int object);                        // 0x00419750
+void StartOpponentTimers();                        // 0x0041d5a0
 
 void SetFreezeWanted(bool isFreezeWanted);
 bool AreRacersFrozen();

@@ -52,6 +52,7 @@ extern int g_waitForVerticalBlank;       // 0x0054cbd6
 extern int g_direction;                  // 0x0054cbda: of the stage
 extern int g_lapRecord;                  // 0x0054cbde
 extern int g_raceRecord;                 // 0x0054cbe2
+extern int g_lastLapTime;                // 0x0054cbe6
 extern int g_lap;                        // 0x0054cbea: how many laps the player has driven
 extern int g_lapCount;                   // 0x0054cbee
 extern int g_textureFilter;              // 0x0054cbf2

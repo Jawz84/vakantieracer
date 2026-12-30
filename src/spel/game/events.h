@@ -27,6 +27,7 @@ int UpdateIntro();        // 0x00429f60
 void EndIntro();          // 0x00429f70
 
 void FUN_00428ef0();
+int FUN_00428f00();
 void FUN_004290a0();
 
 #endif
