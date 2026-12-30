@@ -5,6 +5,7 @@
 class Timing
 {
 public:
+    float GetUnk0x08(); // 0x004777e0
     float GetUnk0x0c();
 
     char m_unk0x00[0xc];
