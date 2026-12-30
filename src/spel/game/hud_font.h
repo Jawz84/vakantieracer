@@ -17,6 +17,7 @@ public:
     float GetDistance() const;
     void SetDistance(float distance);
     void CopyCapitals();
+    const std::string& GetName() const { return m_name; }
 
 private:
     struct Character
