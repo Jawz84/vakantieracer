@@ -27,6 +27,7 @@ type
 
 const
   OkButton: TDialogButtons = [dbOk];
+  YesNoButtons: TDialogButtons = [dbYes, dbNo];
 
 function ShowMenuDialog(Text, Title: string; Buttons: TDialogButtons; Options: TDialogOptions): TModalResult;
 
