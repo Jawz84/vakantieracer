@@ -301,6 +301,8 @@
 00456440|input_brake|ours|the brake, which grows while the key is held
 004566c0|input_keyboard|ours|steering, throttle and brake from the keyboard
 00456b60|input_analog|ours|steering, throttle and brake from a joystick or wheel
+00466010|hud_exception_create|ours|creates a CHudException with its message
+00467ad0|hud_add_string|ours|creates a fixed or proportional overlay string and adds it to a composite
 004709e0|format_string|ours|formats a text (up to 1024 characters) into a std::string
 00473120|object_create|ours|creates an object in the engine
 00473370|object_set_body|ours|gives an object its mass and bounce
