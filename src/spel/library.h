@@ -360,6 +360,12 @@
 // LIBRARY: SPEL 0x004aa580
 // ??6?$basic_ostream@DU?$char_traits@D@std@@@std@@QAEAAV01@PBX@Z
 
+// LIBRARY: SPEL 0x004be8de
+// ?setiosflags@std@@YA?AU?$_Smanip@H@1@H@Z
+
+// LIBRARY: SPEL 0x004be90b
+// ?setw@std@@YA?AU?$_Smanip@H@1@H@Z
+
 // VTABLE: SPEL 0x004e166c
 // class std::basic_ios<char, struct std::char_traits<char>>
 

@@ -32,6 +32,7 @@ public:
     ScriptVariableType();                // 0x004a8d90
     ScriptVariableType(ScriptType base); // 0x004a8da0
     ~ScriptVariableType() {}
+    std::string GetName() const;                     // 0x004a8b90
     void Read(std::istream& in, ScriptLinks& links); // 0x004a8d30
     void Write(std::ostream& out) const;             // 0x004a8d60
 
@@ -41,6 +42,7 @@ public:
 
 bool operator==(const ScriptVariableType& left, const ScriptVariableType& right); // 0x004a8950
 std::ostream& operator<<(std::ostream& out, const ScriptVariableType& type);      // 0x004a8dc0
+std::string GetTypeName(ScriptType type);                                         // 0x004a8a20
 
 class ScriptItems;
 
@@ -73,6 +75,9 @@ public:
     // FUNCTION: SPEL 0x004a1120
     ScriptVariableType GetType() const { return m_type; }
 
+    // FUNCTION: SPEL 0x004a9230
+    std::string GetName() const { return m_name; }
+
     bool IsFunction() const;     // 0x004a17a0
 
     int m_tag;
@@ -95,6 +100,15 @@ struct ScriptFrame
     ScriptStack* m_stack;
     int m_base; // of the arguments and variables in the stack
     int m_next; // instruction
+};
+
+class ScriptVariable : public ScriptSymbol
+{
+public:
+    virtual void Pop(ScriptFrame& frame) = 0;
+    virtual void Set(ScriptFrame& frame, const ScriptValue& value) = 0;
+    virtual void Push(ScriptFrame& frame) = 0;
+    virtual void Update(int operation, ScriptFrame& frame, const ScriptValue& value) = 0;
 };
 
 class ScriptCallable

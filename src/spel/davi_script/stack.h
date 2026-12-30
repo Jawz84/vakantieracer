@@ -29,6 +29,7 @@ public:
     ScriptStackValue GetTop() const;                // 0x004a59c0
     void PushArguments(const ScriptArgs& args);     // 0x004a5a90
     void Log(int count) const;                      // 0x004a5b10
+    void Calculate(ScriptType type, int operation); // 0x004a5f00
 
 private:
     std::vector<ScriptStackValue> m_values;
