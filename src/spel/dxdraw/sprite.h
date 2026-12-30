@@ -4,6 +4,14 @@
 
 struct IDirectDrawSurface;
 
+// How the pixels of an image are stored.
+enum ImageType
+{
+    IMAGE_LOAD = 1, // added to the type: read the images at once
+    IMAGE_SURFACE = 2,
+    IMAGE_MEMORY = 4
+};
+
 struct Image
 {
     void* m_pixels;
