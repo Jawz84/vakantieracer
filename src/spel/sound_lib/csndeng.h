@@ -12,9 +12,13 @@ const int MAX_SOUND_GROUPS = 32;
 class CSndEngine
 {
 public:
+    CSndEngine();
     virtual ~CSndEngine();
+    bool Init(int maxSources, int maxTypes, int bufferCount, bool isOpen);
+    void Exit();
     void Dump();
     int GetGroup(const char* name);
+    void SetGroupVolume(int groups, int volume);
     void GetListener(D3DMATRIX* matrix, D3DVECTOR* velocity);
     void SetListener(const D3DMATRIX* matrix, const D3DVECTOR* velocity);
 

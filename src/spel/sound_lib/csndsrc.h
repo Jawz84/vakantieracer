@@ -16,8 +16,45 @@ class CSndEngine;
 class CSndSource
 {
 public:
+    CSndSource();
+    CSndSource(CSndEngine* engine, const CSndType& type, int id);
+    ~CSndSource();
     void Dump();
+    void Clear();
+    void Create(CSndEngine* engine, const CSndType& type, int id);
+    void SetVolume(int volume);
+    int ToDecibels(int volume);
+    void UpdateVolume();
+    void SetPitch(int pitch);
+    void SetPanning(int panning);
+    void Start(int loop);
+    void Play(int loop);
+    void Stop();
+    int GetStatus();
+    int IsPlaying();
+    int GetTotalVolume();
+    int GetDopplerPitch(D3DVECTOR listenerVelocity, D3DVECTOR velocity, D3DVECTOR direction);
+    int GetPanning(const D3DVECTOR& direction, const D3DVECTOR& front);
+    int GetDistanceVolume(float distance);
     void GetListener(D3DVECTOR* position, D3DVECTOR* front, D3DVECTOR* velocity);
+    void Update(D3DVECTOR position, D3DVECTOR velocity, int loop);
+
+    CSndEngine* GetEngine()
+    {
+        Check(m_engine != 0, "%s (%d) Sound engine not yet attached to sound source.", ".\\csndsrc.h", 205);
+        return m_engine;
+    }
+    void SetId(int id)
+    {
+        Check(id != -1, "%s (%d) Illegal value for Sound source id!", ".\\csndsrc.h", 226);
+        m_id = id;
+    }
+    void SetPreMasterVolume(int volume)
+    {
+        CheckRange(volume, 0, 100, ".\\csndsrc.h", 278);
+        m_preMasterVolume = volume;
+        UpdateVolume();
+    }
 
     CSndType m_type;
     int m_sndBuffer; // -1 without one

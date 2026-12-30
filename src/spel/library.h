@@ -106,6 +106,9 @@
 // GLOBAL: SPEL 0x0059bdb4
 // ??_B?1???id@?$ctype@G@std@@$D@@9@51
 
+// LIBRARY: SPEL 0x00405960
+// ??_F?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QAEXXZ
+
 // LIBRARY: SPEL 0x004b8060
 // ??1?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QAE@XZ
 
