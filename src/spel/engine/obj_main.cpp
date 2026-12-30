@@ -2,7 +2,5 @@
 #include "object.h"
 
 // GLOBAL: SPEL 0x00563d80
-Object* g_objects = 0;
-
-// GLOBAL: SPEL 0x0058abf0
-ObjectType* g_objectTypes = 0;
+// g_objectArray
+T_ARRAY<Object> g_objectArray("main_objects", "c_obj_main");
