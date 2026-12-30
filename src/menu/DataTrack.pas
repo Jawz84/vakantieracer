@@ -32,6 +32,8 @@ type
     property Name: TDataName read FName;
     property TrackType: string read FTrackType;
     property Story: string read FStory;
+    property LoseText: string read FLoseText;
+    property QualifyText: string read FQualifyText;
     property IntroWav: string read FIntroWav;
     property IndexInGame: Integer read FIndexInGame;
     property NrLaps: Integer read FNrLaps;
