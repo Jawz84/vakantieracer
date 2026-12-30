@@ -4,11 +4,20 @@
 // GLOBAL: SPEL 0x0054b914
 StageRecord g_stages[MAX_STAGES] = {0};
 
+// GLOBAL: SPEL 0x0054cb82
+int g_resolution = 0;
+
+// GLOBAL: SPEL 0x0054cb86
+int g_isPaletteMode = 0;
+
 // GLOBAL: SPEL 0x0054cb8a
 int g_stage = 0;
 
 // GLOBAL: SPEL 0x0054cb92
 int g_gameState = 0;
+
+// GLOBAL: SPEL 0x0054cb96
+int g_background = 0;
 
 // GLOBAL: SPEL 0x0054cba2
 int g_visibleChunks = 0;

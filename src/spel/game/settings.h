@@ -24,8 +24,11 @@ struct StageRecord
 #pragma pack(pop)
 
 extern StageRecord g_stages[MAX_STAGES]; // 0x0054b914
+extern int g_resolution;                 // 0x0054cb82
+extern int g_isPaletteMode;              // 0x0054cb86: 256 colors
 extern int g_stage;                      // 0x0054cb8a
 extern int g_gameState;                  // 0x0054cb92
+extern int g_background;                 // 0x0054cb96
 extern int g_visibleChunks;              // 0x0054cba2
 extern int g_unk0x0054cba6;              // the object type of a shadow
 extern int g_textureCopy;                // 0x0054cbba

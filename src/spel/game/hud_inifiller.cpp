@@ -11,6 +11,8 @@
 // What the INI file can have.
 // GLOBAL: SPEL 0x004e0a38
 static const char* const SEPARATOR = ";";
+// GLOBAL: SPEL 0x004e0a48
+static const char* const SECTION_COMPOSITES = "Composites";
 // GLOBAL: SPEL 0x004e0a4c
 static const char* const SECTION_ELEMENTS = "Elements";
 // GLOBAL: SPEL 0x004e0a50
@@ -82,11 +84,32 @@ static float g_anglesPerDegree = ANGLES / DEGREES;
 
 static int GetStringType(const std::string& text);
 static int GetTextAlignment(const std::string& text);
+static int GetHorizontalAlignment(const std::string& text);
+static int GetVerticalAlignment(const std::string& text);
 
 // FUNCTION: SPEL 0x00461030
 CHudIniFiller::CHudIniFiller(CHudManager* manager, const std::string& fileName)
     : CHudFiller(manager), m_fileName(fileName), m_screenWidth(640.0f), m_screenHeight(480.0f)
 {
+}
+
+// FUNCTION: SPEL 0x00461240
+void CHudIniFiller::FillComposites()
+{
+    int count = read_ini_value_setting(SECTION_COMPOSITES, KEY_COUNT);
+    for (int i = 0; i < count; i++)
+    {
+        std::string name = ReadIniString(SECTION_COMPOSITES, IntToString(i));
+        if (!name.empty())
+        {
+            CHudComposite* parent = FindParent(name);
+            CHudComposite* composite = m_manager->AddComposite(parent, name);
+            FillCompositePosition(composite);
+            FillObject(composite);
+        }
+        else
+            HUD_THROW(207, "Overlay heading " + IntToString(i) + " not found");
+    }
 }
 
 // FUNCTION: SPEL 0x004615c0
@@ -167,6 +190,59 @@ void CHudIniFiller::FillElementPosition(CHudElement* element)
     position.y = (1.0f - pixelHeight * position.y) * (1.33333333f / ((float)g_screenWidth / g_screenHeight));
     position.z = position.z * size * 0.003125f;
     element->SetPosition(position);
+}
+
+// FUNCTION: SPEL 0x00462330
+void CHudIniFiller::FillCompositePosition(CHudComposite* composite)
+{
+    Vector3 position(0.0f, 0.0f, 0.0f);
+    FillSize(composite);
+    if (!ReadVector(composite->GetName(), KEY_POSITION, &position))
+        return;
+
+    int horizontal = 0;
+    int vertical = 0;
+    std::string alignment = ReadIniString(composite->GetName(), KEY_ALIGNMENT);
+    if (get_ini_arguments_online(alignment.c_str(), "&") == 2)
+    {
+        std::string horizontalName = GetIniArgument(0);
+        horizontal = GetHorizontalAlignment(horizontalName);
+        std::string verticalName = GetIniArgument(1);
+        vertical = GetVerticalAlignment(verticalName);
+    }
+
+    position.x = position.x / m_screenWidth * 2.0f - 1.0f;
+    switch (horizontal)
+    {
+    case 0:
+        position.x += composite->GetWidth();
+        break;
+    case 1:
+        break;
+    case 2:
+        position.x -= composite->GetWidth();
+        break;
+    default:
+        HUD_THROW(444, "Unreachable code reached");
+    }
+
+    position.y = 1.0f - position.y / m_screenHeight * 2.0f;
+    switch (vertical)
+    {
+    case 0:
+        position.y -= composite->GetHeight();
+        break;
+    case 1:
+        break;
+    case 2:
+        position.y += composite->GetHeight();
+        break;
+    default:
+        HUD_THROW(463, "Unreachable code reached");
+    }
+
+    position.z = position.z / m_screenWidth;
+    composite->SetPosition(position);
 }
 
 // FUNCTION: SPEL 0x00462b40
@@ -348,4 +424,28 @@ static int GetTextAlignment(const std::string& text)
     if (!_stricmp(text.c_str(), ALIGNMENT_RIGHT))
         return 2;
     HUD_THROW(1089, "Undefined alignment : " + text);
+}
+
+// FUNCTION: SPEL 0x00465a00
+static int GetHorizontalAlignment(const std::string& text)
+{
+    if (!_stricmp(text.c_str(), "LEFT"))
+        return 0;
+    if (!_stricmp(text.c_str(), "CENTER"))
+        return 1;
+    if (!_stricmp(text.c_str(), "RIGHT"))
+        return 2;
+    HUD_THROW(1113, "Wrong horizontal alignment " + text);
+}
+
+// FUNCTION: SPEL 0x00465cb0
+static int GetVerticalAlignment(const std::string& text)
+{
+    if (!_stricmp(text.c_str(), "TOP"))
+        return 0;
+    if (!_stricmp(text.c_str(), "CENTER"))
+        return 1;
+    if (!_stricmp(text.c_str(), "BOTTOM"))
+        return 2;
+    HUD_THROW(1134, "Wrong vertical alignment " + text);
 }
