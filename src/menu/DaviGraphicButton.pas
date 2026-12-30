@@ -12,7 +12,7 @@ type
   TDrawTextEvent = procedure(aSender: TObject; aCanvas: TCanvas; aCaption: string; const aRect: TRect) of object;
 
   TDaviGraphicButton = class(TButton)
-  private
+  protected
     FCanvas: TCanvas;
     FIsFocused: Boolean;
     FDefinition: TDaviGraphicDef;
@@ -28,6 +28,7 @@ type
     FOldShowHint: TShowHintEvent;
     FWordWrap: Boolean;
     procedure SetState(Value: TDaviGraphicState);
+  private
     function GetGraphicRect: TRect;
     procedure SetDefinition(Value: TDaviGraphicDef);
     procedure SetDisabledFontColor(Value: TColor);
