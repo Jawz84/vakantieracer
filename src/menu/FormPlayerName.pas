@@ -26,6 +26,9 @@ type
     Picture: string;
   end;
 
+var
+  frmPlayerName: TfrmPlayerName;
+
 implementation
 
 uses
