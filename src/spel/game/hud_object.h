@@ -131,6 +131,8 @@ public:
     void SetColor(const HudColor& color);
     void Print() const;
 
+    void SetObject(int object);
+
 protected:
     int m_object; // -1 without one
 };
