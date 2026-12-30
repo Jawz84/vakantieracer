@@ -1,0 +1,66 @@
+// The list of the cars, from an INI file. Original file: RED\Game\prog\car_data.cpp. The names are
+// ours.
+#include <string.h>
+
+#include "../dxdraw/initlib.h"
+#include "vehicles.h"
+
+#define SOURCE "D:\\Work\\RED\\Game\\prog\\car_data.cpp"
+
+// GLOBAL: SPEL 0x00516e00
+Vehicles g_vehicles;
+
+// The mass is an int, so "%.2f" does not write it.
+// FUNCTION: SPEL 0x00415060
+void Vehicles::Print()
+{
+    Log("Number of vehicles: %d\n", GetCount());
+    int count = GetCount();
+    for (int i = 0; i < count; i++)
+    {
+        Log("Vehicle %d\n", i);
+        Log("RefName %s\n", (*m_items)[i].m_name.c_str());
+        Log("AnimName %s\n", (*m_items)[i].m_model.c_str());
+        Log("DriverName%s\n", (*m_items)[i].m_driver.c_str());
+        Log("SoundType %s\n", (*m_items)[i].m_sound.c_str());
+        Log("Mass %.2f\n", (*m_items)[i].m_mass);
+        Log("CarType %d\n", (*m_items)[i].m_type);
+        Log("Price%d\n", (*m_items)[i].m_price);
+    }
+}
+
+// SYNTHETIC: SPEL 0x00415910
+// $CRT_CPP_Initializer
+
+// The number of the car with this name, or -1.
+// FUNCTION: SPEL 0x00415850
+int Vehicles::Find(const std::string& name)
+{
+    int count = GetCount();
+    for (int i = 0; i < count; i++)
+        if (strcmpi((*m_items)[i].m_name.c_str(), name.c_str()) == 0)
+            return i;
+    return -1;
+}
+
+// FUNCTION: SPEL 0x004158c0
+Vehicle& Vehicles::Get(const std::string& name)
+{
+    int index = Find(name);
+    if (index == -1)
+        FatalError("%s (%d) Cannot find vehicle named %s in vehicle data list!", SOURCE, 193, name.c_str());
+    return (*m_items)[index];
+}
+
+// SYNTHETIC: SPEL 0x00415a50
+// Vehicle::~Vehicle
+
+// Template code of <vector> for the cars.
+// TEMPLATE: SPEL 0x00415cd0
+// ?insert@?$vector@UVehicle@@V?$allocator@UVehicle@@@std@@@std@@QAEXPAUVehicle@@IABU3@@Z
+
+// TEMPLATE: SPEL 0x00416080
+// ?_Construct@std@@YAXPAUVehicle@@ABU2@@Z
+
+// SYNTHETIC: SPEL 0x00416170
+// Vehicle::operator=

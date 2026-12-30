@@ -89,7 +89,11 @@ struct Object
     unsigned int m_color;
     int m_isOpposite; // 1 on the lanes against the chunks
     int m_unk0x50; // of a bonus: whether it is active
-    float m_fadeOutTime;
+    union
+    {
+        float m_fadeOutTime; // of a bonus
+        float m_gravity;     // of an object that was hit
+    };
     int m_unk0x58; // 1 while it moves
     int m_unk0x5c;
     int m_isHit;
@@ -122,8 +126,8 @@ struct Object
     float m_forceZ;
     float m_torque;
     int m_unk0xd8;
-    int m_unk0xdc;
-    int m_unk0xe0;
+    int m_unk0xdc; // its mesh when that can be damaged, or -1
+    int m_unk0xe0; // a copy of that mesh
 };
 
 extern T_ARRAY<Object> g_objectArray; // 0x00563d80
