@@ -25,7 +25,8 @@ implementation
 uses
   Windows, Messages, SysUtils, Forms, CoolBug, MenuData, MenuStrings, MenuSoundUtils, FormQuickRace, FormCharacter;
 
-// Bug of the original: nothing handles the message that is posted when the film does not play.
+// Bug of the original: nothing handles the message that is posted when the film does not play. In FormIntro
+// the same message closes the screen.
 // FUNCTION: MENU 0x00489b6c
 procedure TfrmWinRace.FormShow(Sender: TObject);
 var
