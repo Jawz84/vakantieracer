@@ -21,6 +21,7 @@ struct ObjectType
     void Draw();
 
     Vector3& GetAngles() { return *(Vector3*)&m_pitch; }
+    void Turn(const Vector3& turn) { GetAngles() += turn; }
 
     int m_kind; // 1 one mesh, 2 a mesh from a list
     int m_list;

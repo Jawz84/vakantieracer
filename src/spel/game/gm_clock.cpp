@@ -5,20 +5,11 @@
 #include <windows.h>
 
 #include "../dxdraw/initlib.h"
+#include "gm_clock.h"
 
 #define SOURCE "D:\\Work\\RED\\Game\\prog\\gm_clock.cpp"
 
-const int TIMER_COUNT = 18;
 const int NOT_STARTED = -1;
-
-struct Timer
-{
-    int m_limit;
-    int m_start; // the time it started, or NOT_STARTED
-    int m_countsDown;
-    int m_created;
-    int m_pausedAt; // the time of the pause, or 0
-};
 
 // GLOBAL: SPEL 0x0054b768
 Timer g_timers[TIMER_COUNT];

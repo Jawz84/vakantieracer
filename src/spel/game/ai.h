@@ -8,6 +8,7 @@
 const int OPPONENT_COUNT = 6;
 const int AI_RECORD_COUNT = 30; // the opponents, then 24 police cars
 const int TRAFFIC_COUNT = 50;
+const int DAMAGE_REGION_COUNT = 8;
 
 struct TacticStep
 {
@@ -22,18 +23,36 @@ struct AiRecord
     int m_step;
     float m_unk0x0c;
     TacticStep* m_tactic;
-    char m_unk0x14[0x40 - 0x14];
+    int m_unk0x14; // 1 or 2 when it has to gain or to lose places
+    int m_targetPositions[10]; // for each tenth of the race
     int m_target;
-    char m_unk0x44[0x58 - 0x44];
+    int m_lapCount;
+    int m_unk0x48;
+    int m_path;
+    int m_lanePreference; // 1 for the right, 2 for the left, 0 for none
+    int m_unk0x54;
     float m_unk0x58;
     float m_stateTime;
     float m_unk0x60;
-    char m_unk0x64[0x6c - 0x64];
+    char m_unk0x64[0x68 - 0x64];
+    float m_unk0x68;
     int m_character; // bits: 8 irritating, 0x10 aggressive, 0x20 pushing
-    char m_unk0x70[0x8c - 0x70];
-    float m_unk0x8c;
-    float m_unk0x90;
-    char m_unk0x94[0xbc - 0x94];
+    int m_waypoint; // that it drives to
+    int m_chunk;
+    int m_previousChunk;
+    int m_lapTrigger; // the last one of the triggers 14 and 15
+    float m_maxSpeed; // from the last speed trigger
+    int m_car; // its record in g_aiCarData
+    float m_steer; // from -100 to 100
+    float m_unk0x8c; // the throttle, up to 100
+    float m_unk0x90; // the brake
+    int m_unk0x94; // 1 while the step HANDBRAKE turns the car
+    int m_gear;
+    char m_unk0x9c[0xac - 0x9c];
+    int m_isStopped; // it has braked until it stood still
+    float m_unk0xb0; // how fast the throttle opens
+    float m_skill;
+    char m_unk0xb8[0xbc - 0xb8];
 };
 
 // How an opponent is doing in the race.
@@ -43,7 +62,10 @@ struct Racer
     int m_unk0x04;
     int m_position; // 0 is the first
     int m_object;
-    char m_unk0x10[0x58 - 0x10];
+    int m_isFinished;
+    char m_unk0x14[0x18 - 0x14];
+    float m_damageValues[DAMAGE_REGION_COUNT];
+    int m_damageMeshes[DAMAGE_REGION_COUNT];
 };
 
 struct TrafficRecord
@@ -54,12 +76,15 @@ struct TrafficRecord
     int m_object;
     int m_state;
     int m_unk0x08;
-    int m_unk0x0c;
-    int m_unk0x10;
-    char m_unk0x14[0x20 - 0x14];
+    int m_chunk;
+    int m_flags; // of its type
+    int m_point; // of the path that it follows
+    int m_path;
+    int m_side; // 1 on the lanes against the chunks, -1 on a path
     float m_timer;
-    int m_unk0x24;
-    char m_unk0x28[0x34 - 0x28];
+    float m_wantedSpeed;
+    float m_steer; // from -100 to 100
+    char m_unk0x2c[0x34 - 0x2c];
 };
 
 extern AiRecord g_aiRecords[AI_RECORD_COUNT];      // 0x005141c0
@@ -67,6 +92,10 @@ extern TrafficRecord g_trafficCars[TRAFFIC_COUNT]; // 0x005158c0
 extern Racer g_racers[OPPONENT_COUNT];             // 0x004f3e10
 extern int g_opponentCount;                        // 0x005166c8
 extern int g_playerPosition;                       // 0x0054d03c
+extern float g_stopSpeed;                          // 0x00515860
+extern float g_chaseTimeEasy;                      // 0x00515864
+extern float g_chaseTimeHard;                      // 0x00515868
+extern int g_giveUpDistance;                       // 0x0051586c
 
 int GetBearing(int object, Vector3 position);       // 0x00401e20
 int GetChunkDifference(int a, int b);               // 0x00404280
@@ -75,5 +104,7 @@ int FindTraffic(int object);                        // 0x0040b990
 int GetWaypointDirection(int object, int waypoint); // 0x0040f500
 void SetSiren(int object, int on);                  // 0x00414db0
 int IsOnOwnSide(int object);                        // 0x00419750
+
+void SetFreezeWanted(bool isFreezeWanted);
 
 #endif

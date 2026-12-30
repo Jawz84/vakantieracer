@@ -85,6 +85,7 @@ struct Object
     void AddForce(Vector3 force, Vector3 at);
 
     Vector3& GetVelocity() { return *(Vector3*)&m_sideSpeed; }
+    Vector3& GetTurnSpeed() { return *(Vector3*)&m_pitchSpeed; }
 
     std::string m_name;
     int m_unk0x10;

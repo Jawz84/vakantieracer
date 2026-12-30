@@ -25,7 +25,7 @@
 
 #define SOURCE "D:\\Work\\RED\\Game\\prog\\ai_cfun.cpp"
 
-// The next four come from intel.ini.
+// The settings of the AI, from intel.ini.
 // GLOBAL: SPEL 0x00515860
 float g_stopSpeed = 0.0f;
 
