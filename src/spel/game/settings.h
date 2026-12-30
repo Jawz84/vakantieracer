@@ -32,6 +32,7 @@ extern int g_music;                      // 0x0054cb7e: the piece that is played
 extern int g_resolution;                 // 0x0054cb82
 extern int g_isPaletteMode;              // 0x0054cb86: 256 colors
 extern int g_stage;                      // 0x0054cb8a
+extern int g_unk0x0054cb8e;
 extern int g_gameState;                  // 0x0054cb92
 extern int g_background;                 // 0x0054cb96
 extern int g_resizeTextures;             // 0x0054cb9a
@@ -40,6 +41,7 @@ extern int g_visibleChunks;              // 0x0054cba2
 extern int g_unk0x0054cba6;              // the object type of a shadow
 extern int g_sound3d;                    // 0x0054cbaa
 extern int g_fuelPrice;                  // 0x0054cbae
+extern int g_unk0x0054cbb2;
 extern int g_textureCopy;                // 0x0054cbba
 extern int g_collisionsOff;              // 0x0054cbbe
 extern int g_unk0x0054cbc2;

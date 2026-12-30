@@ -19,6 +19,7 @@ int UpdateArrest();       // 0x004287b0
 void EndArrest();         // 0x00428820
 void InitFinish();        // 0x00428920
 int UpdateFinish();       // 0x00428a30
+void EndFinish();         // 0x00428af0
 void InitGameOver();      // 0x00429800
 void EndGameOver();       // 0x00429a30
 void InitIntro();         // 0x00429f50

@@ -12,14 +12,19 @@
 
 #include "../dxdraw/inifile.h"
 #include "../engine/object.h"
+#include "ai.h"
 #include "events.h"
 #include "gm_clock.h"
+#include "plr_car.h"
 #include "plr_main.h"
 #include "settings.h"
 
 // The last second for which TIME_TICK was played.
 // GLOBAL: SPEL 0x0054cc6c
 int g_lastTick = 0;
+
+// GLOBAL: SPEL 0x0054d034
+int g_unk0x0054d034 = 0;
 
 // Ends the race when the time to the next checkpoint is over.
 // FUNCTION: SPEL 0x00438df0
@@ -107,4 +112,37 @@ void AdaptVisibleChunks()
         if (1.0f / g_timing.GetUnk0x0c() < 10.0f && g_visibleChunks > minimum)
             g_visibleChunks--;
     }
+}
+
+// Shows the damage that the cars had after the last race.
+// FUNCTION: SPEL 0x00439390
+void ShowDamage()
+{
+    int object = g_playerObject;
+    for (int i = 0; i < DAMAGE_REGION_COUNT; i++)
+        if (g_playerDamageMeshes[i] != -1)
+            g_objects[object].SetDamageMesh(i, g_playerDamageMeshes[i]);
+
+    if (g_hasOpponents)
+    {
+        for (int i = 0; i < g_opponentCount; i++)
+        {
+            int object = g_racers[i].m_object;
+            for (int j = 0; j < DAMAGE_REGION_COUNT; j++)
+                if (g_racers[i].m_damageMeshes[j] != -1)
+                    g_objects[object].SetDamageMesh(j, g_racers[i].m_damageMeshes[j]);
+        }
+    }
+}
+
+// FUNCTION: SPEL 0x00439440
+void StartRace()
+{
+    SetGameState(1);
+    ResetPlayer();
+    g_unk0x0054cb8e = 1;
+    g_isFinished = 0;
+    g_unk0x0054cbb2 = 0;
+    g_unk0x0054d034 = 0;
+    ShowDamage();
 }

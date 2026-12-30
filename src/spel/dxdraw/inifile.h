@@ -3,6 +3,7 @@
 #define INIFILE_H
 
 void set_ini_filename(const char* name);                                                  // 0x00492d50
+void write_ini_string_setting(const char* section, const char* key, const char* value);   // 0x00492e20
 void write_ini_value_setting(const char* section, const char* key, int value);            // 0x00492e60
 unsigned int read_ini_value_setting(const char* section, const char* key);                // 0x00492ec0
 void read_ini_string_setting(const char* section, const char* key, char* text, int size); // 0x00492f00

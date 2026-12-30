@@ -19,6 +19,7 @@
 #include "../dxdraw/inifile.h"
 #include "../dxdraw/initlib.h"
 #include "ai.h"
+#include "events.h"
 #include "gm_config.h"
 #include "plr_car.h"
 #include "plr_main.h"
@@ -51,6 +52,9 @@ int g_isPaletteMode = 0;
 // GLOBAL: SPEL 0x0054cb8a
 int g_stage = 0;
 
+// GLOBAL: SPEL 0x0054cb8e
+int g_unk0x0054cb8e = 0;
+
 // GLOBAL: SPEL 0x0054cb92
 int g_gameState = 0;
 
@@ -74,6 +78,9 @@ int g_sound3d = 0;
 
 // GLOBAL: SPEL 0x0054cbae
 int g_fuelPrice = 0;
+
+// GLOBAL: SPEL 0x0054cbb2
+int g_unk0x0054cbb2 = 0;
 
 // GLOBAL: SPEL 0x0054cbba
 int g_textureCopy = 0;
@@ -208,6 +215,9 @@ char g_waitScreens[MAX_STAGES][13];
 // of the triggers, so the file is a guess.
 // GLOBAL: SPEL 0x004feee4
 int g_checkpointSpeed = 50;
+
+void write_player_info();
+void WriteRacers(); // 0x00437600
 
 // This one and the next lie between gm_clock.cpp and Gm_ini.cpp, so the file is a guess.
 // FUNCTION: SPEL 0x00435a20
@@ -585,6 +595,61 @@ void load_track_info()
     }
 }
 
+// The last message of a region prints a whole number with %f.
+// FUNCTION: SPEL 0x00437050
+void load_player_info()
+{
+    char key[32];
+    char text[200];
+    int i;
+
+    Log("Entry load_player_info\n");
+    set_ini_filename(g_configFiles.Find("Game Settings")->c_str());
+    SetMoney(read_ini_value_setting("PLAYER", "money"));
+    SetFinishPosition(0);
+    SetTimeBonus(0);
+    SetUnk0x0054d00c(read_ini_value_setting("PLAYER", "turbo_amount"));
+    Log("set_game_playercar\n");
+    g_playerCar = read_ini_value_setting("PLAYER", "CAR");
+    if (g_playerCar < 0 || g_playerCar > 10)
+        FatalError("(set_player_info) %s(%d) : Invalid car %d", SOURCE, 764, g_playerCar);
+    g_isCop = read_ini_value_setting("PLAYER", "copland");
+    g_playerPosition = g_opponentCount;
+    if (g_playerPosition < 0)
+        g_playerPosition = 0;
+    if (g_playerPosition > g_opponentCount)
+        g_playerPosition = g_opponentCount;
+    if (!g_hasOpponents)
+        g_playerPosition = 0;
+    SetUnk0x0054cff8(read_ini_value_setting("PLAYER", "DAMAGE"));
+
+    sprintf(key, "DAMAGE_MESH");
+    read_ini_string_setting("PLAYER", key, text, 199);
+    Log("Buffer read: %s.\n", text);
+    if (strlen(text) == 0)
+        FatalError("(load_player_info) %s(%d) : No valid ini settings for damage", SOURCE, 804);
+    if (get_ini_arguments_online(text, NULL) != DAMAGE_REGION_COUNT)
+        FatalError("(load_player_info) %s(%d) : Invalid number of arguments for player damage", SOURCE, 811);
+    for (i = 0; i < DAMAGE_REGION_COUNT; i++)
+    {
+        g_playerDamageMeshes[i] = get_ini_argument_value(i);
+        Log("Region %d: value %d.\n", i, get_ini_argument_value(i));
+    }
+
+    sprintf(key, "DAMAGE_VALUE");
+    read_ini_string_setting("PLAYER", key, text, 199);
+    Log("Buffer read: %s.\n", text);
+    if (strlen(text) == 0)
+        FatalError("(load_player_info) %s(%d) : No valid ini settings for damage", SOURCE, 825);
+    if (get_ini_arguments_online(text, NULL) != DAMAGE_REGION_COUNT)
+        FatalError("(load_player_info) %s(%d) : Invalid number of arguments for player damage", SOURCE, 832);
+    for (i = 0; i < DAMAGE_REGION_COUNT; i++)
+    {
+        g_playerDamageValues[i] = get_ini_argument_value(i);
+        Log("Region %d: value %f.\n", i, get_ini_argument_value(i));
+    }
+}
+
 // FUNCTION: SPEL 0x004372e0
 void load_etappe_info()
 {
@@ -647,5 +712,52 @@ void WriteRecords()
             wsprintf(key, "TIME_CHECK_E%d_C%d_L%d", g_stage, i, g_league);
             write_ini_value_setting("BEST TIMES", key, g_recordTimeChecks[i]);
         }
+    }
+}
+
+// This one and the next lie between Gm_ini.cpp and gm_init.cpp, so the file is a guess.
+// FUNCTION: SPEL 0x004375f0
+void WriteResults()
+{
+    write_player_info();
+    WriteRacers();
+    WriteRecords();
+}
+
+// FUNCTION: SPEL 0x004377a0
+void write_player_info()
+{
+    char key[32];
+    char text[1024];
+
+    Log("Entry write_player_info\n");
+    set_ini_filename(g_configFiles.Find("Game Settings")->c_str());
+    write_ini_value_setting("PLAYER", "finished", g_isFinished);
+    for (int i = 0; i < g_lap; i++)
+    {
+        sprintf(key, "lap_%d_time", i + 1);
+        write_ini_value_setting("PLAYER", key, g_lapTimes[i]);
+    }
+    write_ini_value_setting("PLAYER", "lapcount", g_lap);
+    SetTimeBonus(g_timeLeft / g_checkpointSpeed);
+    if (g_isFinished)
+    {
+        write_ini_value_setting("PLAYER", "money", GetMoney());
+        write_ini_value_setting("PLAYER", "turbo_amount", GetUnk0x0054d00c());
+        write_ini_value_setting("PLAYER", "radarbonus", GetFinishPosition());
+        write_ini_value_setting("PLAYER", "checkpoint_money", GetTimeBonus());
+        write_ini_value_setting("PLAYER", "damage", GetUnk0x0054cff8());
+        write_ini_value_setting("PLAYER", "tracktime", g_raceTime);
+        write_ini_value_setting("PLAYER", "position", g_playerPosition);
+        sprintf(key, "DAMAGE_MESH");
+        sprintf(text, "%d,%d,%d,%d,%d,%d,%d,%d", g_playerDamageMeshes[0], g_playerDamageMeshes[1],
+                g_playerDamageMeshes[2], g_playerDamageMeshes[3], g_playerDamageMeshes[4], g_playerDamageMeshes[5],
+                g_playerDamageMeshes[6], g_playerDamageMeshes[7]);
+        write_ini_string_setting("PLAYER", key, text);
+        sprintf(key, "DAMAGE_VALUE");
+        sprintf(text, "%f,%f,%f,%f,%f,%f,%f,%f", g_playerDamageValues[0], g_playerDamageValues[1],
+                g_playerDamageValues[2], g_playerDamageValues[3], g_playerDamageValues[4], g_playerDamageValues[5],
+                g_playerDamageValues[6], g_playerDamageValues[7]);
+        write_ini_string_setting("PLAYER", key, text);
     }
 }

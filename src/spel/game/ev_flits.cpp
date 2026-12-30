@@ -9,6 +9,7 @@
 #include "cm_main.h"
 #include "events.h"
 #include "plr_car.h"
+#include "plr_main.h"
 #include "settings.h"
 
 // GLOBAL: SPEL 0x004f6840
@@ -19,6 +20,8 @@ int g_isFinishTextShown = 0;
 
 // GLOBAL: SPEL 0x00563a2c
 int g_finishText = 0;
+
+extern int g_camerasKnockedDown; // 0x0054d338
 
 void ShowResults(int results); // 0x0042cae0
 
@@ -56,6 +59,14 @@ int UpdateFinish()
     while (IsKeyDown(VK_ESCAPE) || IsKeyDown(VK_RETURN) || IsKeyDown(VK_SPACE))
         ;
     return 1;
+}
+
+// FUNCTION: SPEL 0x00428af0
+void EndFinish()
+{
+    SetFinishPosition(g_camerasKnockedDown);
+    g_isFinished = 1;
+    SetGameState(4);
 }
 
 // Goes from one shade to another. The check never does anything: a byte is not above 255.
