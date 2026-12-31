@@ -177,6 +177,13 @@ void AlphaObjects::Draw()
     m_count = 0;
 }
 
+// name guessed
+// FUNCTION: SPEL 0x00472f60
+void DeleteObjectArray()
+{
+    g_objectArray.Delete();
+}
+
 // FUNCTION: SPEL 0x00472fe0
 int GetTriangleCount()
 {

@@ -156,6 +156,173 @@ void Chunk::LoadPlanes(FILE* file)
     g_planes.FreeAll();
 }
 
+// Adds the planes of a chunk to the four meshes of the road, two triangles for each plane, and works out the normal
+// and the distance of every triangle.
+//
+// With i < roadCount in the loops two terms of the distances change places, so the count comes first.
+// FUNCTION: SPEL 0x00478c00
+void Chunk::AddPlanes(int* roads, int roadCount, int* lands, int landCount, int* extras, int extraCount, int* rails,
+                      int railCount)
+{
+    int i;
+    int j;
+    int count;
+    int first;
+    int vertices[4];
+    D3DLVERTEX vertex;
+    Vector3 a;
+    Vector3 b;
+    short corner0;
+    short corner1;
+    short corner2;
+
+    m_firstRoadIndex = g_loadedRoad->GetRoadIndexCount();
+    count = 0;
+    for (i = 0; roadCount > i; i++)
+    {
+        int plane = roads[i];
+        for (j = 0; j < 4; j++)
+        {
+            vertex = g_planes[plane].m_vertices[j];
+            vertices[j] = g_loadedRoad->AddRoadVertex(&vertex);
+        }
+        for (j = 0; j < 2; j++)
+        {
+            corner2 = g_planes[plane].m_triangles[j][2];
+            corner1 = g_planes[plane].m_triangles[j][1];
+            corner0 = g_planes[plane].m_triangles[j][0];
+            first = g_loadedRoad->AddRoadTriangle(vertices[corner0], vertices[corner1], vertices[corner2]) - 3;
+            a.x = g_loadedRoad->GetRoadVertex(first, 1)->x - g_loadedRoad->GetRoadVertex(first, 0)->x;
+            a.y = g_loadedRoad->GetRoadVertex(first, 1)->y - g_loadedRoad->GetRoadVertex(first, 0)->y;
+            a.z = g_loadedRoad->GetRoadVertex(first, 1)->z - g_loadedRoad->GetRoadVertex(first, 0)->z;
+            b.x = g_loadedRoad->GetRoadVertex(first, 2)->x - g_loadedRoad->GetRoadVertex(first, 0)->x;
+            b.y = g_loadedRoad->GetRoadVertex(first, 2)->y - g_loadedRoad->GetRoadVertex(first, 0)->y;
+            b.z = g_loadedRoad->GetRoadVertex(first, 2)->z - g_loadedRoad->GetRoadVertex(first, 0)->z;
+            m_roadPlanes.m_normals[count].x = a.y * b.z - a.z * b.y;
+            m_roadPlanes.m_normals[count].y = a.z * b.x - a.x * b.z;
+            m_roadPlanes.m_normals[count].z = a.x * b.y - a.y * b.x;
+            m_roadPlanes.m_normals[count] =
+                m_roadPlanes.m_normals[count] / Magnitude(m_roadPlanes.m_normals[count]);
+            m_roadPlanes.m_distances[count] =
+                g_loadedRoad->GetRoadVertex(first, 0)->x * m_roadPlanes.m_normals[count].x +
+                g_loadedRoad->GetRoadVertex(first, 0)->y * m_roadPlanes.m_normals[count].y +
+                g_loadedRoad->GetRoadVertex(first, 0)->z * m_roadPlanes.m_normals[count].z;
+            count++;
+        }
+    }
+    m_lastRoadIndex = g_loadedRoad->GetRoadIndexCount();
+
+    m_firstLandIndex = g_loadedRoad->GetLandIndexCount();
+    Log("Start:%d\n", m_firstLandIndex);
+    count = 0;
+    for (i = 0; landCount > i; i++)
+    {
+        int plane = lands[i];
+        for (j = 0; j < 4; j++)
+        {
+            vertex = g_planes[plane].m_vertices[j];
+            vertices[j] = g_loadedRoad->AddLandVertex(&vertex);
+        }
+        for (j = 0; j < 2; j++)
+        {
+            corner2 = g_planes[plane].m_triangles[j][2];
+            corner1 = g_planes[plane].m_triangles[j][1];
+            corner0 = g_planes[plane].m_triangles[j][0];
+            first = g_loadedRoad->AddLandTriangle(vertices[corner0], vertices[corner1], vertices[corner2]) - 3;
+            a.x = g_loadedRoad->GetLandVertex(first, 1)->x - g_loadedRoad->GetLandVertex(first, 0)->x;
+            a.y = g_loadedRoad->GetLandVertex(first, 1)->y - g_loadedRoad->GetLandVertex(first, 0)->y;
+            a.z = g_loadedRoad->GetLandVertex(first, 1)->z - g_loadedRoad->GetLandVertex(first, 0)->z;
+            b.x = g_loadedRoad->GetLandVertex(first, 2)->x - g_loadedRoad->GetLandVertex(first, 0)->x;
+            b.y = g_loadedRoad->GetLandVertex(first, 2)->y - g_loadedRoad->GetLandVertex(first, 0)->y;
+            b.z = g_loadedRoad->GetLandVertex(first, 2)->z - g_loadedRoad->GetLandVertex(first, 0)->z;
+            m_landPlanes.m_normals[count].x = a.y * b.z - a.z * b.y;
+            m_landPlanes.m_normals[count].y = a.z * b.x - a.x * b.z;
+            m_landPlanes.m_normals[count].z = a.x * b.y - a.y * b.x;
+            m_landPlanes.m_normals[count] =
+                m_landPlanes.m_normals[count] / Magnitude(m_landPlanes.m_normals[count]);
+            m_landPlanes.m_distances[count] =
+                g_loadedRoad->GetLandVertex(first, 0)->x * m_landPlanes.m_normals[count].x +
+                g_loadedRoad->GetLandVertex(first, 0)->y * m_landPlanes.m_normals[count].y +
+                g_loadedRoad->GetLandVertex(first, 0)->z * m_landPlanes.m_normals[count].z;
+            count++;
+        }
+    }
+    m_lastLandIndex = g_loadedRoad->GetLandIndexCount();
+    Log("End:%d\n", m_lastLandIndex);
+
+    m_firstRailIndex = g_loadedRoad->GetRailIndexCount();
+    count = 0;
+    for (i = 0; railCount > i; i++)
+    {
+        int plane = rails[i];
+        for (j = 0; j < 4; j++)
+        {
+            vertex = g_planes[plane].m_vertices[j];
+            vertices[j] = g_loadedRoad->AddRailVertex(&vertex);
+        }
+        for (j = 0; j < 2; j++)
+        {
+            corner2 = g_planes[plane].m_triangles[j][2];
+            corner1 = g_planes[plane].m_triangles[j][1];
+            corner0 = g_planes[plane].m_triangles[j][0];
+            first = g_loadedRoad->AddRailTriangle(vertices[corner0], vertices[corner1], vertices[corner2]) - 3;
+            a.x = g_loadedRoad->GetRailVertex(first, 1)->x - g_loadedRoad->GetRailVertex(first, 0)->x;
+            a.y = g_loadedRoad->GetRailVertex(first, 1)->y - g_loadedRoad->GetRailVertex(first, 0)->y;
+            a.z = g_loadedRoad->GetRailVertex(first, 1)->z - g_loadedRoad->GetRailVertex(first, 0)->z;
+            b.x = g_loadedRoad->GetRailVertex(first, 2)->x - g_loadedRoad->GetRailVertex(first, 0)->x;
+            b.y = g_loadedRoad->GetRailVertex(first, 2)->y - g_loadedRoad->GetRailVertex(first, 0)->y;
+            b.z = g_loadedRoad->GetRailVertex(first, 2)->z - g_loadedRoad->GetRailVertex(first, 0)->z;
+            m_railPlanes.m_normals[count].x = a.y * b.z - a.z * b.y;
+            m_railPlanes.m_normals[count].y = a.z * b.x - a.x * b.z;
+            m_railPlanes.m_normals[count].z = a.x * b.y - a.y * b.x;
+            m_railPlanes.m_normals[count] =
+                m_railPlanes.m_normals[count] / Magnitude(m_railPlanes.m_normals[count]);
+            m_railPlanes.m_distances[count] =
+                g_loadedRoad->GetRailVertex(first, 0)->x * m_railPlanes.m_normals[count].x +
+                g_loadedRoad->GetRailVertex(first, 0)->y * m_railPlanes.m_normals[count].y +
+                g_loadedRoad->GetRailVertex(first, 0)->z * m_railPlanes.m_normals[count].z;
+            count++;
+        }
+    }
+    m_lastRailIndex = g_loadedRoad->GetRailIndexCount();
+
+    m_firstExtraIndex = g_loadedRoad->GetExtraIndexCount();
+    count = 0;
+    for (i = 0; extraCount > i; i++)
+    {
+        int plane = extras[i];
+        for (j = 0; j < 4; j++)
+        {
+            vertex = g_planes[plane].m_vertices[j];
+            vertices[j] = g_loadedRoad->AddExtraVertex(&vertex);
+        }
+        for (j = 0; j < 2; j++)
+        {
+            corner2 = g_planes[plane].m_triangles[j][2];
+            corner1 = g_planes[plane].m_triangles[j][1];
+            corner0 = g_planes[plane].m_triangles[j][0];
+            first = g_loadedRoad->AddExtraTriangle(vertices[corner0], vertices[corner1], vertices[corner2]) - 3;
+            a.x = g_loadedRoad->GetRecord(first, 1)->x - g_loadedRoad->GetRecord(first, 0)->x;
+            a.y = g_loadedRoad->GetRecord(first, 1)->y - g_loadedRoad->GetRecord(first, 0)->y;
+            a.z = g_loadedRoad->GetRecord(first, 1)->z - g_loadedRoad->GetRecord(first, 0)->z;
+            b.x = g_loadedRoad->GetRecord(first, 2)->x - g_loadedRoad->GetRecord(first, 0)->x;
+            b.y = g_loadedRoad->GetRecord(first, 2)->y - g_loadedRoad->GetRecord(first, 0)->y;
+            b.z = g_loadedRoad->GetRecord(first, 2)->z - g_loadedRoad->GetRecord(first, 0)->z;
+            m_extraPlanes.m_normals[count].x = a.y * b.z - a.z * b.y;
+            m_extraPlanes.m_normals[count].y = a.z * b.x - a.x * b.z;
+            m_extraPlanes.m_normals[count].z = a.x * b.y - a.y * b.x;
+            m_extraPlanes.m_normals[count] =
+                m_extraPlanes.m_normals[count] / Magnitude(m_extraPlanes.m_normals[count]);
+            m_extraPlanes.m_distances[count] =
+                g_loadedRoad->GetRecord(first, 0)->x * m_extraPlanes.m_normals[count].x +
+                g_loadedRoad->GetRecord(first, 0)->y * m_extraPlanes.m_normals[count].y +
+                g_loadedRoad->GetRecord(first, 0)->z * m_extraPlanes.m_normals[count].z;
+            count++;
+        }
+    }
+    m_lastExtraIndex = g_loadedRoad->GetExtraIndexCount();
+}
+
 // The comparison needs a stub for this one: Road::LoadChunks calls both this and CalcMatrix.
 // STUB: SPEL 0x00479970
 void Chunk::SetDirection(Vector3* previous, Vector3* next)

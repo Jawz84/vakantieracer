@@ -25,13 +25,13 @@ public:
 
     void Allocate(int roadCount, int landCount, int railCount, int extraCount);
     int GetRoadIndexCount();
-    void AddRoadTriangle(unsigned short a, unsigned short b, unsigned short c);
+    int AddRoadTriangle(int a, int b, int c);
     int GetLandIndexCount();
-    void AddLandTriangle(unsigned short a, unsigned short b, unsigned short c);
+    int AddLandTriangle(int a, int b, int c);
     int GetRailIndexCount();
-    void AddRailTriangle(unsigned short a, unsigned short b, unsigned short c);
+    int AddRailTriangle(int a, int b, int c);
     int GetExtraIndexCount();
-    void AddExtraTriangle(unsigned short a, unsigned short b, unsigned short c);
+    int AddExtraTriangle(int a, int b, int c);
     D3DLVERTEX* GetLandVertex(int first, int index);
     int AddLandVertex(D3DLVERTEX* vertex);
     D3DLVERTEX* GetRoadVertex(int first, int index);
