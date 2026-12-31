@@ -203,6 +203,12 @@ void AllocateObjects(int count)
     g_objectArray.Allocate(count);
 }
 
+// FUNCTION: SPEL 0x004730a0
+void DeleteObjects()
+{
+    g_objectArray.Delete();
+}
+
 // FUNCTION: SPEL 0x00473120
 int CreateObjectFromList(Vector3 position, Vector3 angle, int list, int item, int (*unk0x68)(int), int (*unk0x70)(int),
                          int state, int sample)

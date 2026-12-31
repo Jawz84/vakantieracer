@@ -19,7 +19,7 @@
 FILE* OpenFileForReading(const char* name); // 0x004935d0
 void CloseFile(FILE* file);                 // 0x00493740
 void SetLog(int target, int enabled);       // 0x00491450
-void FUN_0042e2c0();                        // 0x0042e2c0
+void ShowNextStep();                        // 0x0042e2c0
 void PlaceObject(int unknown1, const char* name, const char* path, Vector3 angle, Vector3 position, int chunk,
                  int unknown2, int unknown3); // 0x0043f1f0
 
@@ -216,14 +216,14 @@ void Road::Load(const char* name)
     char orderPath[256];
     sprintf(path, "%s.%s", name, "cmp");
     LoadRails(path);
-    FUN_0042e2c0();
+    ShowNextStep();
     sprintf(path, "%s.%s", name, "dmp");
     LoadWaypoints(path);
-    FUN_0042e2c0();
+    ShowNextStep();
     sprintf(path, "%s.%s", name, "pmp");
     sprintf(orderPath, "%s.%s", name, "rmp");
     LoadChunks(path, orderPath);
-    FUN_0042e2c0();
+    ShowNextStep();
     sprintf(path, "%s.%s", name, "omp");
     LoadObjects(path);
 }
@@ -266,7 +266,7 @@ void Road::LoadChunks(const char* path, const char* orderPath)
         m_chunks.New();
         m_chunks[i] = LoadChunk(file, orderFile);
     }
-    FUN_0042e2c0();
+    ShowNextStep();
     Vector3 previous;
     Vector3 next;
     for (i = 0; i < count - 1; i++)
@@ -288,7 +288,7 @@ void Road::LoadChunks(const char* path, const char* orderPath)
     g_chunks[m_chunks[i]].m_side = g_chunks[m_chunks[i - 1]].m_side;
     g_chunks[m_chunks[i]].m_normal = g_chunks[m_chunks[i - 1]].m_normal;
     g_chunks[m_chunks[i]].m_direction = g_chunks[m_chunks[i - 1]].m_direction;
-    FUN_0042e2c0();
+    ShowNextStep();
     CloseFile(file);
     CloseFile(orderFile);
 }

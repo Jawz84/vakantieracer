@@ -9,6 +9,7 @@
 #include "d3dutils.h"
 #include "ifc_main.h"
 #include "math3d.h"
+#include "obj_main.h"
 #include "object.h"
 #include "rd_drmap.h"
 #include "rd_main.h"
@@ -133,6 +134,12 @@ void LoadStage(const char* name)
         FatalError("(rceng_load_etappe) engine not initialised");
     Log(" loading etappe: %s\n", name);
     g_road.Load(name);
+}
+
+// FUNCTION: SPEL 0x00476b70
+void ReleaseObjects()
+{
+    DeleteObjects();
 }
 
 // FUNCTION: SPEL 0x00476b80
