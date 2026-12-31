@@ -10,6 +10,7 @@
 #include <float.h>
 #include <stdlib.h>
 
+#include "../dxdraw/font.h"
 #include "../dxdraw/initlib.h"
 #include "../engine/ifc_main.h"
 #include "../engine/object.h"
@@ -61,6 +62,77 @@ int FindFreeWay()
     if (i == WAY_COUNT)
         return -1;
     return i;
+}
+
+// The waypoint of the chunk that is closest to the given one: on the left (0), on the right (1) or on
+// both sides (-1). The range only makes it look at the same waypoints more often.
+// FUNCTION: SPEL 0x00413630
+int FindClosestWaypoint(int waypoint, int side, int chunk, int range)
+{
+    int closest = -1;
+    Vector3 other;
+    float distance;
+    float closestDistance = 3.4e38f;
+    if (side != 1 && side != 0 && side != -1)
+        FatalError("%s(%d): Illegal side %d.\n", SOURCE, 141, side);
+    Vector3 position = g_waypoints[waypoint].m_position;
+    Log("Chunk = %d, Position = (%f,%f,%f).\n", chunk, position.x, position.y, position.z);
+    if (side == 1 || side == -1)
+    {
+        Log("%d waypoints on the RIGHT.\n", g_chunks[chunk].m_oppositeLaneCount);
+        for (int i = -range; i < range; i++)
+        {
+            WrapChunk(chunk + i);
+            for (int j = 0; j < g_chunks[chunk].m_oppositeLaneCount; j++)
+            {
+                Log("Checking index %d.\n", j);
+                int index = g_chunks[chunk].m_oppositeLanes[j];
+                Log("Waypoint %d found.\n", index);
+                other = g_waypoints[index].m_position;
+                Log("WP Position = (%f,%f,%f).\n", other.x, other.y, other.z);
+                Vector3 difference = other - position;
+                Log("Difference = (%f,%f,%f).\n", difference.x, difference.y, difference.z);
+                distance = Magnitude(difference);
+                Log("Distance = %f.\n", distance);
+                Log("Closest = %f.\n", closestDistance);
+                if (distance < closestDistance)
+                {
+                    closest = index;
+                    closestDistance = distance;
+                    Log("Setting closest wp index to %d, and distance to %f.\n", index, distance);
+                }
+            }
+        }
+    }
+    if (side == 0 || side == -1)
+    {
+        Log("%d waypoints on the LEFT.\n", g_chunks[chunk].m_laneCount);
+        for (int i = -range; i < range; i++)
+        {
+            WrapChunk(chunk + i);
+            for (int j = 0; j < g_chunks[chunk].m_laneCount; j++)
+            {
+                Log("Checking index %d.\n", j);
+                int index = g_chunks[chunk].m_lanes[j];
+                Log("Waypoint %d found.\n", index);
+                other = g_waypoints[index].m_position;
+                Log("WP Position = (%f,%f,%f).\n", other.x, other.y, other.z);
+                Vector3 difference = other - position;
+                Log("Difference = (%f,%f,%f).\n", difference.x, difference.y, difference.z);
+                distance = Magnitude(difference);
+                Log("Distance = %f.\n", distance);
+                Log("Closest = %f.\n", closestDistance);
+                if (distance < closestDistance)
+                {
+                    closest = index;
+                    closestDistance = distance;
+                    Log("Setting closest wp index to %d, and distance to %f.\n", index, distance);
+                }
+            }
+        }
+    }
+    Log("Return WP index %d.\n", closest);
+    return closest;
 }
 
 // FUNCTION: SPEL 0x00413af0
@@ -127,6 +199,120 @@ int GetWayUnk0x08(int index)
     if (index >= WAY_COUNT && index < 0)
         return -1;
     return g_wayRecords[index].m_waypoint;
+}
+
+// Follows a link of a waypoint like GetWaypointLink, for a way that can go against its side of the road.
+// Where it looks for the waypoint that leads to this one, it gives this one back.
+// FUNCTION: SPEL 0x00413c40
+int GetWayLink(int index, int waypoint, int link)
+{
+    int chunk;
+    int i;
+    if (g_wayRecords[index].m_direction == 1 && g_wayRecords[index].m_unk0x10 == 1)
+    {
+        switch (link)
+        {
+        case 0:
+            return g_waypoints[waypoint].m_unk0x18;
+        case 1:
+            return g_waypoints[waypoint].m_unk0x14;
+        case 2:
+            return g_waypoints[waypoint].m_unk0x1c;
+        case 3:
+            return g_waypoints[waypoint].m_behind;
+        }
+        return -1;
+    }
+    if (g_wayRecords[index].m_direction == -1 && g_wayRecords[index].m_unk0x10 == -1)
+    {
+        chunk = WrapChunk(g_wayRecords[index].m_chunk + 1);
+        switch (link)
+        {
+        case 0:
+            for (i = 0; i < g_chunks[chunk].m_laneCount; i++)
+            {
+                int next = g_waypoints[g_chunks[chunk].m_lanes[i]].m_unk0x18;
+                if (next == waypoint)
+                    return next;
+            }
+            return -1;
+        case 1:
+            return g_waypoints[waypoint].m_behind;
+        case 2:
+            if (g_waypoints[waypoint].m_flags & 8)
+            {
+                PrintText(0, 10, 50, "%d: SIDESWITCH FROM LEFT SIDE BACKWARD TO RIGHT SIDE FORWARD", 0);
+                int closest = FindClosestWaypoint(waypoint, 1, g_wayRecords[index].m_chunk, 10);
+                return g_waypoints[closest].m_unk0x14;
+            }
+            for (i = 0; i < g_chunks[chunk].m_laneCount; i++)
+            {
+                int next = g_waypoints[g_chunks[chunk].m_lanes[i]].m_unk0x1c;
+                if (next == waypoint)
+                    return next;
+            }
+            return -1;
+        case 3:
+            return g_waypoints[waypoint].m_unk0x14;
+        }
+        return -1;
+    }
+    if (g_wayRecords[index].m_direction == 1 && g_wayRecords[index].m_unk0x10 == -1)
+    {
+        chunk = WrapChunk(g_wayRecords[index].m_chunk - 1);
+        switch (link)
+        {
+        case 0:
+            for (i = 0; i < g_chunks[chunk].m_oppositeLaneCount; i++)
+            {
+                int next = g_waypoints[g_chunks[chunk].m_oppositeLanes[i]].m_unk0x18;
+                if (next == waypoint)
+                    return next;
+            }
+            return -1;
+        case 1:
+            return g_waypoints[waypoint].m_behind;
+        case 2:
+            if (g_waypoints[waypoint].m_flags & 8)
+            {
+                PrintText(0, 10, 50, "%d: SIDESWITCH FROM RIGHT SIDE BACKWARD TO LEFT SIDE FORWARD", 0);
+                int closest = FindClosestWaypoint(waypoint, 0, g_wayRecords[index].m_chunk, 10);
+                return g_waypoints[closest].m_unk0x14;
+            }
+            for (i = 0; i < g_chunks[chunk].m_oppositeLaneCount; i++)
+            {
+                int next = g_waypoints[g_chunks[chunk].m_oppositeLanes[i]].m_unk0x1c;
+                if (next == waypoint)
+                    return next;
+            }
+            return -1;
+        case 3:
+            return g_waypoints[waypoint].m_unk0x14;
+        }
+        return -1;
+    }
+    if (g_wayRecords[index].m_direction == -1 && g_wayRecords[index].m_unk0x10 == 1)
+    {
+        switch (link)
+        {
+        case 0:
+            if (g_waypoints[waypoint].m_flags & 8)
+            {
+                PrintText(0, 10, 50, "%d: SIDESWITCH FROM RIGHT SIDE FORWARD TO LEFT SIDE BACKWARD", 0);
+                int closest = FindClosestWaypoint(waypoint, 1, g_wayRecords[index].m_chunk, 10);
+                return g_waypoints[closest].m_behind;
+            }
+            return g_waypoints[waypoint].m_unk0x18;
+        case 1:
+            return g_waypoints[waypoint].m_unk0x14;
+        case 2:
+            return g_waypoints[waypoint].m_unk0x1c;
+        case 3:
+            return g_waypoints[waypoint].m_behind;
+        }
+        return -1;
+    }
+    return -1;
 }
 
 // FUNCTION: SPEL 0x00414000
