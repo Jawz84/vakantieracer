@@ -324,10 +324,12 @@ void Chunk::AddPlanes(int* roads, int roadCount, int* lands, int landCount, int*
 }
 
 // The comparison needs a stub for this one: Road::LoadChunks calls both this and CalcMatrix.
+#pragma auto_inline(off) // else the compiler copies the empty stub into its callers
 // STUB: SPEL 0x00479970
 void Chunk::SetDirection(Vector3* previous, Vector3* next)
 {
 }
+#pragma auto_inline(on)
 
 inline int GetQuadrant(D3DLVERTEX* vertex, Vector3* point)
 {
