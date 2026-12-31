@@ -132,6 +132,12 @@ struct Object
         m_turnSpeed -= time * m_turnSpeed * factor;
     }
 
+    void TurnUp(float acceleration)
+    {
+        float time = g_timing.GetUnk0x0c();
+        m_pitchSpeed += time * acceleration;
+    }
+
     std::string m_name;
     ScriptFunction* m_frameScript;
     int m_hasBody;
