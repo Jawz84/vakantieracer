@@ -8,6 +8,7 @@ extern Vector3 g_colorWhite; // 0x0058add8
 
 D3DMATRIX GetProjectionMatrix(float nearPlane, float farPlane, float angle);
 D3DMATRIX GetViewMatrix(const Vector3& from, const Vector3& at, const Vector3& worldUp, float roll);
+D3DMATRIX GetScreenViewMatrix(const Vector3& from, const Vector3& at, const Vector3& worldUp);
 D3DMATRIX RotateX(float angle);
 D3DMATRIX RotateY(float angle);
 D3DMATRIX RotateZ(float angle);

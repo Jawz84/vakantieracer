@@ -8,6 +8,7 @@
 
 #include "../dxdraw/initlib.h"
 #include "../t_array.h"
+#include "material.h"
 
 #define D3DEV_SOURCE DX3D_DIRECTORY "d3dev.inl"
 
