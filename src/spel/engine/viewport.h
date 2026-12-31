@@ -8,7 +8,16 @@
 class Viewport
 {
 public:
+    Viewport();             // 0x0048e6e0
     void Clear(int planes); // 0x0048e820
+
+    void Select()
+    {
+        int error = g_d3dDevice.m_device->SetCurrentViewport(m_viewport);
+        if (error)
+            FatalError(" %s(%d) :D3DError Setting viewport : %s\n", DX3D_DIRECTORY "viewport.inl", 70,
+                       GetDirect3DError(error));
+    }
 
     D3DVIEWPORT2 m_data;
     IDirect3DViewport2* m_viewport;
