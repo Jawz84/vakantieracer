@@ -42,6 +42,7 @@ extern float g_mainTexturePartWidth;  // 0x0058af18
 extern float g_mainTexturePartHeight; // 0x0058af1c
 
 int LoadTexture(const char* name);       // 0x00487680
+int LoadMemoryTexture(const char* name); // 0x00487a30
 int AddToMainTexture(const char* name);  // 0x00487d40
 void ReloadTexture(int texture);         // 0x004889b0
 

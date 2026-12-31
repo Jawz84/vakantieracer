@@ -72,6 +72,7 @@ public:
             FatalError(" %s(%d) : device was not initialised\n", DX3D_DIRECTORY "d3dev.h", 184);
     }
 
+    void SetWorld(D3DMATRIX world);
     void SetView(D3DMATRIX view);
     void SetTexture(int texture);
     void SetMaterial(int material);
@@ -79,6 +80,8 @@ public:
     void SetShadeMode(int mode);
     void SetFillMode(int mode);
     void SetTextureBlend(int blend);
+    void EnableAlphaBlend();
+    void DisableAlphaBlend();
 
     D3DMATRIX m_projection;
     D3DMATRIX m_view;
@@ -122,12 +125,41 @@ inline IDirect3DDevice2* GetDevice()
     return g_d3dDevice.m_device;
 }
 
+inline void D3dDevice::SetWorld(D3DMATRIX world)
+{
+#ifdef ARRAY_CHECKS
+    CheckInitialized(D3DEV_SOURCE, 17);
+#endif
+    m_world = world;
+    int error = m_device->SetTransform(D3DTRANSFORMSTATE_WORLD, &m_world);
+    if (error)
+        FatalError(" %s(%d) : *FOG* error setting transform state <%s>\n", D3DEV_SOURCE, 20, GetDirect3DError(error));
+}
+
 inline void D3dDevice::SetView(D3DMATRIX view)
 {
     m_view = view;
     int error = m_device->SetTransform(D3DTRANSFORMSTATE_VIEW, &m_view);
     if (error)
         FatalError(" %s(%d) : *FOG* error setting transform state <%s>\n", D3DEV_SOURCE, 54, GetDirect3DError(error));
+}
+
+inline void D3dDevice::EnableAlphaBlend()
+{
+    if (!m_isAlphaBlendOn)
+    {
+        m_isAlphaBlendOn = 1;
+        m_device->SetRenderState(D3DRENDERSTATE_ALPHABLENDENABLE, 1);
+    }
+}
+
+inline void D3dDevice::DisableAlphaBlend()
+{
+    if (m_isAlphaBlendOn)
+    {
+        m_isAlphaBlendOn = 0;
+        m_device->SetRenderState(D3DRENDERSTATE_ALPHABLENDENABLE, 0);
+    }
 }
 
 inline void D3dDevice::SetTexture(int texture)

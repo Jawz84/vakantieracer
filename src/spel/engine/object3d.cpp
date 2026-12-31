@@ -4,6 +4,7 @@
 // FatalError gets the path and the line of the original source, so they are written out here.
 #define ARRAY_CHECKS
 
+#include "d3dev.h"
 #include "d3dutils.h"
 #include "draworder.h"
 #include "math3d.h"
@@ -29,6 +30,10 @@ T_ARRAY<MeshItem> g_meshItemArray("frame3d_ptr", "frame3d_t");
 // g_meshListArray
 T_ARRAY<MeshList> g_meshListArray("anims3d_ptr", "anim3d_t");
 
+// Nothing reads it.
+// GLOBAL: SPEL 0x0058ac3c
+int g_drawnObjectCount;
+
 // FUNCTION: SPEL 0x004819d0
 void SetRotationOrder(int order)
 {
@@ -51,6 +56,13 @@ void DeleteObjectType(int type)
     g_objectTypeArray.GetData(type, SOURCE, 66).m_mesh = -1;
     g_objectTypeArray.GetData(type, SOURCE, 67).m_texture = -1;
     g_objectTypeArray.Free(type);
+}
+
+// FUNCTION: SPEL 0x00481cd0
+void DeleteObjectTypes()
+{
+    g_objectTypeArray.Delete();
+    DeleteDrawOrder();
 }
 
 // FUNCTION: SPEL 0x00481d60
@@ -191,9 +203,29 @@ void ObjectType::UpdateMatrix()
     ScaleMatrix(m_matrix, m_scale);
 }
 
-// STUB: SPEL 0x00482f90
+// FUNCTION: SPEL 0x00482f90
 void ObjectType::Draw()
 {
+    Update();
+    int texture;
+    if (m_texture == -1)
+        texture = g_meshItemArray.GetData(g_meshListArray.GetData(m_list, SOURCE, 400).m_items[m_index], SOURCE, 400)
+                      .m_texture;
+    else
+        texture = m_texture;
+    int mesh;
+    if (m_mesh == -1)
+        mesh = g_meshItemArray.GetData(g_meshListArray.GetData(m_list, SOURCE, 407).m_items[m_index], SOURCE, 407)
+                   .m_mesh;
+    else
+        mesh = m_mesh;
+    g_d3dDevice.SetWorld(m_matrix);
+    g_drawnObjectCount++;
+    if (m_shadeMode)
+        g_d3dDevice.EnableAlphaBlend();
+    else
+        g_d3dDevice.DisableAlphaBlend();
+    DrawMesh(mesh, texture);
 }
 
 // TEMPLATE: SPEL 0x00483310
