@@ -24,6 +24,9 @@ public:
     Road();
 
     void Allocate(int roadCount, int landCount, int railCount, int extraCount);
+    D3DLVERTEX* GetLandVertex(int first, int index);
+    D3DLVERTEX* GetRoadVertex(int first, int index);
+    D3DLVERTEX* GetRailVertex(int first, int index);
     D3DLVERTEX* GetRecord(int first, int index); // like GetLandVertex, for the extra ones
     void Load(const char* name);
     void Draw(int chunk, int range);
@@ -46,6 +49,7 @@ public:
 #pragma pack(pop)
 
 extern Road g_road;        // 0x00565178
+extern Road* g_loadedRoad; // 0x00565b5c
 
 // The first number of the .rmp file. It is -1 when the corners in there have a color.
 extern int g_roadFormat; // 0x00565b60

@@ -5,6 +5,9 @@
 
 #include "waypoint.h"
 
+// GLOBAL: SPEL 0x00565b5c
+Road* g_loadedRoad;
+
 // GLOBAL: SPEL 0x00565b60
 int g_roadFormat;
 

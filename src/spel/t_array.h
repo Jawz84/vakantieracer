@@ -174,6 +174,16 @@ public:
         return -1;
     }
 
+    void FreeAll()
+    {
+        if (m_state == 0)
+            FatalError(" %s(%d) : T_ARRAY::free_all %s[%d] of type %s not initialized\n", ARRAY_SOURCE, 230, m_name,
+                       m_count, m_type);
+        for (int i = 0; i < m_count; i++)
+            m_used[i] = 0;
+        m_free = 0;
+    }
+
     char IsUsed(int index)
     {
         if (index < 0 || index >= m_count)

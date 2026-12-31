@@ -36,6 +36,8 @@ struct TrianglePlanes
     float m_distances[COUNT];
 };
 
+struct Triangle;
+
 struct Chunk
 {
     Chunk();
@@ -43,9 +45,18 @@ struct Chunk
 
     void Load(FILE* file);
     float GetHeight(float x, float z);
+    void CalcMatrix();
+    void LoadPlanes(FILE* file);
+    void AddPlanes(int* roads, int roadCount, int* lands, int landCount, int* extras, int extraCount, int* rails,
+                   int railCount); // 0x00478c00
     void FindTriangle(Vector3 position, int* index, int* kind, int* triangle);
+    float GetTriangleHeight(Vector3 position, int kind, int triangle);
     unsigned int GetColor(int kind, int index);
     int GetTriangleCount(int kind);
+    bool GetTriangle(int triangle, int kind, Triangle* result);
+
+    Vector3* GetNormal(int kind, int triangle);
+    float GetDistance(int kind, int triangle);
 
     // The part of the four meshes of the road that belongs to this chunk.
     int m_firstRoadIndex;
@@ -87,5 +98,9 @@ extern T_ARRAY<Chunk> g_chunkArray;       // 0x00565ae8
 #define g_waypointCount g_waypointArray.m_count
 #define g_chunks g_chunkArray.m_items
 #define g_chunkCount g_chunkArray.m_count
+
+void AllocateChunks(int count);
+int LoadChunk(FILE* file, FILE* planeFile);
+void FindGroundTriangle(int* chunk, int range, Vector3 position, int* index, int* kind, int* triangle);
 
 #endif
