@@ -71,6 +71,41 @@ struct Object
         memset(m_subObjects, 0, sizeof(m_subObjects));
     }
 
+    void Create(int index, Vector3 position, Vector3 angle, int mesh, int texture, int (*unk0x68)(int), void (*unk0x70)(),
+                int state, int sample);
+    void CreateFromList(int index, Vector3 position, Vector3 angle, int list, int item, int (*unk0x68)(int), void (*unk0x70)(),
+                        int state, int sample);
+    void SetColor(unsigned int color);
+    void SetVertexColor(unsigned int color);
+    unsigned int GetVertexColor();
+    void SetSubObjectColor(unsigned int color);
+    int GetSubObject(int index);
+    int GetDamageLevelCount();
+    int GetMesh();
+    void AddForce(Vector3 force, Vector3 at);
+
+    Vector3& GetVelocity() { return *(Vector3*)&m_sideSpeed; }
+    Vector3& GetTurnSpeed() { return *(Vector3*)&m_pitchSpeed; }
+
+    // Take a part of a speed away, in proportion to the time of the frame.
+    void SlowDown(float factor)
+    {
+        float time = g_timing.GetUnk0x0c();
+        m_speed -= time * m_speed * factor;
+    }
+
+    void SlowSideways(float factor)
+    {
+        float time = g_timing.GetUnk0x0c();
+        m_sideSpeed -= time * m_sideSpeed * factor;
+    }
+
+    void SlowTurn(float factor)
+    {
+        float time = g_timing.GetUnk0x0c();
+        m_turnSpeed -= time * m_turnSpeed * factor;
+    }
+
     std::string m_name;
     int m_unk0x10;
     int m_hasBody;
@@ -130,7 +165,29 @@ struct Object
     int m_unk0xe0; // a copy of that mesh
 };
 
+// The shape of an object.
+struct Mesh
+{
+    char m_unk0x00[0x10];
+    Vector3 m_corners[8]; // of the box around it: 0 is the lowest of each, 6 the highest
+    float m_unk0x70;
+    float m_radius;
+    char m_unk0x78[0x80 - 0x78];
+    D3DLVERTEX* m_vertices;
+    int m_vertexCount;
+    char m_unk0x88[0x9c - 0x88];
+    int m_indexCount;
+    char m_unk0xa0[0xbc - 0xa0];
+};
+
+int DoObjectsTouch(int object, int other); // 0x0047cc30
+
+// Gives an object its mass and bounce.
+void SetObjectBody(int index, Vector3 velocity, float turnSpeed, float mass, float restitution, float width,
+                   float length);
+
 extern T_ARRAY<Object> g_objectArray; // 0x00563d80
+extern Mesh* g_meshes;                // 0x0058af28
 
 // An operator of the array instead of this does not give the code of the original.
 #define g_objects g_objectArray.m_items

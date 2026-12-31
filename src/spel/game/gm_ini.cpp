@@ -1,14 +1,29 @@
 // What the race was started with, from game.ini. Original file: RED\Game\prog\Gm_ini.cpp.
 #include "settings.h"
 
+// GLOBAL: SPEL 0x0054b914
+StageRecord g_stages[MAX_STAGES] = {0};
+
+// GLOBAL: SPEL 0x0054cb8a
+int g_stage = 0;
+
 // GLOBAL: SPEL 0x0054cb92
 int g_gameState = 0;
 
 // GLOBAL: SPEL 0x0054cbc6
 int g_unk0x0054cbc6 = 0;
 
+// GLOBAL: SPEL 0x0054cbee
+int g_lapCount = 0;
+
 // GLOBAL: SPEL 0x0054cc32
 int g_alphaBlending = 0;
 
+// GLOBAL: SPEL 0x0054cc3e
+int g_tweakMode = 0;
+
 // GLOBAL: SPEL 0x0054cc42
 int g_isBritish = 0;
+
+// GLOBAL: SPEL 0x0054cc46
+int g_league = 0;

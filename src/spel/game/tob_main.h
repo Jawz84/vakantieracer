@@ -1,0 +1,7 @@
+// The objects beside and on the road, and the bonuses. Defined in tob_main.cpp; the names are ours.
+#ifndef TOB_MAIN_H
+#define TOB_MAIN_H
+
+extern bool g_isBonusInvulnerable; // 0x0054d334
+
+#endif

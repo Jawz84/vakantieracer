@@ -1,0 +1,852 @@
+// The objects beside and on the road. Original file: RED\Game\prog\tob_main.cpp. Everything up to
+// 0x0043eec0 and from 0x0043fca0 on lies in files whose names are not known; it is here because the
+// table of this file with the functions for each type of object uses it. The names are ours.
+//
+// The number in a name is the type, the row of the table at 0x004fe390. It has two functions for a
+// type: the handler, and one for a collision, which here only returns 1.
+#include <iostream>
+
+// GLOBAL: SPEL 0x0054d33d
+// _Ios_init
+
+// GLOBAL: SPEL 0x0054d33c
+// _Wios_init
+
+#include "../dxdraw/initlib.h"
+#include "../engine/ifc_main.h"
+#include "../engine/math3d.h"
+#include "../engine/object.h"
+#include "../engine/timing.h"
+#include "../engine/waypoint.h"
+#include "ai.h"
+#include "anm_type.h"
+#include "car_data.h"
+#include "events.h"
+#include "gm_clock.h"
+#include "particles.h"
+#include "plr_car.h"
+#include "plr_main.h"
+#include "snd_main.h"
+#include "tob_main.h"
+
+int TouchesPlayer(int object, int* other);
+int IsNear(int object, int other, float distance);
+int HitObject(int object, float mass, float distance);
+int FlyObject(int object, int, float height);
+int RollObject(int object, int angle);
+void RemoveSpeedCamera(int object);
+void UpdateTrafficLights();
+void UpdateType6();
+void UpdateType8();
+
+// GLOBAL: SPEL 0x0054d334
+bool g_isBonusInvulnerable = false;
+
+// The speed cameras that the player has knocked down.
+// GLOBAL: SPEL 0x0054d338
+int g_camerasKnockedDown = 0;
+
+// GLOBAL: SPEL 0x0054d340
+int g_unk0x0054d340 = 0;
+
+// GLOBAL: SPEL 0x0054d344
+int g_unk0x0054d344 = 0;
+
+// 0 red, 3 green, 2 amber. The colors are a guess from the order and the times. It is 0xffff
+// until InitTrafficLights.
+// GLOBAL: SPEL 0x004feaac
+int g_trafficLight = 0xffff;
+
+// FUNCTION: SPEL 0x0043cf70
+int HandleType23(int object)
+{
+    int other = g_playerObject;
+    switch (g_objects[object].m_state)
+    {
+    case 0:
+        if (TouchesPlayer(object, &other))
+        {
+            FUN_004448a0(object, g_playerObject);
+            g_objects[object].m_state = 1;
+        }
+        break;
+    case 1:
+        if (!TouchesPlayer(object, &other))
+            g_objects[object].m_state = 0;
+        break;
+    }
+    return 1;
+}
+
+// FUNCTION: SPEL 0x0043d000
+int CollideType23(int)
+{
+    return 1;
+}
+
+// Nothing calls these ten. They look like what a bonus gives, and what ends it.
+// FUNCTION: SPEL 0x0043d040
+void GiveMoney()
+{
+    AddMoney(1000);
+}
+
+// FUNCTION: SPEL 0x0043d050
+void EndMoney()
+{
+}
+
+// FUNCTION: SPEL 0x0043d060
+void GiveRepair()
+{
+    SubtractUnk0x0054cff8(30);
+}
+
+// FUNCTION: SPEL 0x0043d070
+void EndRepair()
+{
+}
+
+// FUNCTION: SPEL 0x0043d080
+void GiveUnk0x0054d00c()
+{
+    AddUnk0x0054d00c(10);
+}
+
+// FUNCTION: SPEL 0x0043d090
+void EndUnk0x0054d00c()
+{
+}
+
+// FUNCTION: SPEL 0x0043d0a0
+void GiveTime()
+{
+    SetTimerLimit(0, GetTimer(0) + 10000);
+}
+
+// FUNCTION: SPEL 0x0043d0c0
+void EndTime()
+{
+}
+
+// FUNCTION: SPEL 0x0043d0d0
+void GiveUnk0x0054d010()
+{
+    AddUnk0x0054d010(10);
+}
+
+// FUNCTION: SPEL 0x0043d0e0
+void EndUnk0x0054d010()
+{
+}
+
+// FUNCTION: SPEL 0x0043d260
+void TurnBonus(int object)
+{
+    g_objectTypes[g_objects[object].m_type].Turn(g_objects[object].GetTurnSpeed());
+}
+
+// FUNCTION: SPEL 0x0043d4e0
+int CollideType25(int)
+{
+    return 1;
+}
+
+inline void ExtendTimer(int index, float seconds)
+{
+    float limit = g_timers[CheckTimerIndex(index)].m_limit + seconds * 1000.0f;
+    if (limit <= 0.0f)
+        limit = 0.0f;
+    CreateTimer(index, (int)limit, 1);
+    ResetTimer(index);
+}
+
+// FUNCTION: SPEL 0x0043d4f0
+void MakeInvulnerable(float seconds)
+{
+    g_isBonusInvulnerable = true;
+    ExtendTimer(15, seconds);
+}
+
+// FUNCTION: SPEL 0x0043d550
+void UpdateInvulnerable()
+{
+    if (g_isBonusInvulnerable == true && IsTimerExpired(15))
+    {
+        g_isBonusInvulnerable = false;
+        SetTimerLimit(15, 0);
+    }
+}
+
+// FUNCTION: SPEL 0x0043d580
+void FreezeRacers(float seconds)
+{
+    SetFreezeWanted(true);
+    ExtendTimer(16, seconds);
+}
+
+// FUNCTION: SPEL 0x0043d610
+void FastForward(float seconds, float force)
+{
+    SetExtraForce(force);
+    ExtendTimer(17, seconds);
+}
+
+// FUNCTION: SPEL 0x0043dbe0
+int HandleType27(int object)
+{
+    int other = g_playerObject;
+    if (!g_objects[object].m_state && TouchesPlayer(object, &other))
+        FUN_004449e0(g_playerObject, g_playerObject);
+    return 1;
+}
+
+// FUNCTION: SPEL 0x0043dc30
+int CollideType27(int)
+{
+    return 1;
+}
+
+// A speed camera that is knocked down no longer works, and counts for a bonus.
+// FUNCTION: SPEL 0x0043dc70
+int HandleSpeedCamera(int object)
+{
+    switch (g_objects[object].m_state)
+    {
+    case 0:
+        if (HitObject(object, 8.0f, 0.0f))
+        {
+            RemoveSpeedCamera(object);
+            PlayObjectSound(object, 0);
+            g_message = 51;
+            g_camerasKnockedDown++;
+        }
+        break;
+    case 1:
+        FlyObject(object, 1024, 4.0f);
+        break;
+    case 3:
+        RollObject(object, 1024);
+        break;
+    }
+    return 1;
+}
+
+// FUNCTION: SPEL 0x0043dd10
+void RemoveSpeedCamera(int object)
+{
+    int chunk = g_objects[object].m_chunk;
+    if (chunk < 0 || chunk > g_chunkCount)
+        chunk = g_objects[g_playerObject].m_chunk;
+    for (int i = 0; i < 20; i++)
+    {
+        int index = WrapChunk(chunk + i);
+        int trigger = g_chunks[g_chunkOrder[index]].m_triggers[0];
+        int oppositeTrigger = g_chunks[g_chunkOrder[index]].m_triggers[1];
+        if (trigger == 1)
+            g_chunks[g_chunkOrder[index]].m_triggers[0] = 0;
+        if (oppositeTrigger == 1)
+            g_chunks[g_chunkOrder[index]].m_triggers[1] = 0;
+    }
+}
+
+inline int IsHit(int object, int* other, float distance)
+{
+    if (distance == 0.0f)
+        return TouchesPlayer(object, other);
+    return IsNear(object, *other, distance);
+}
+
+// Lets an object fly away when the player's car, or what hangs behind it, hits it. Without a
+// distance the two have to touch.
+// FUNCTION: SPEL 0x0043e240
+int HitObject(int object, float mass, float distance)
+{
+    int other = g_playerObject;
+    if (mass == 0.0f)
+        FatalError("(object_flyup_check_collision) massa is zero\n");
+
+    int isHit = IsHit(object, &other, distance);
+    if (!isHit && g_objects[other].m_unk0x40 != -1)
+    {
+        other = g_objects[other].m_unk0x40;
+        isHit = IsHit(object, &other, distance);
+    }
+    if (isHit)
+    {
+        Vector3 speed;
+        speed.x = g_objects[other].m_sideSpeed * 3.0f;
+        speed.z = g_objects[other].m_speed * 3.0f;
+        speed.x /= mass;
+        speed.z /= mass;
+        int angle = (int)g_objectTypes[g_objects[other].m_type].m_angle;
+        g_objects[object].m_sideSpeed = Cosine(angle) * speed.x - Sine(angle) * speed.z;
+        g_objects[object].m_speed = Cosine(angle) * speed.z + Sine(angle) * speed.x;
+        g_objects[object].m_unk0xb4 = (speed.z + speed.x) * 0.25f;
+        g_objects[object].m_sideSpeed *= rand() % 256 / 512.0f + 0.75f;
+        g_objects[object].m_unk0xb4 *= rand() % 256 / 512.0f + 0.75f;
+        g_objects[object].m_speed *= rand() % 256 / 512.0f + 0.75f;
+
+        angle = -(int)g_objectTypes[g_objects[object].m_type].m_angle;
+        g_objects[object].m_pitchSpeed = Cosine(angle) * g_objects[object].m_sideSpeed
+                                         - Sine(angle) * g_objects[object].m_speed;
+        g_objects[object].m_rollSpeed = Sine(angle) * g_objects[object].m_sideSpeed
+                                        + Cosine(angle) * g_objects[object].m_speed;
+        g_objects[object].m_gravity = -45.0f;
+        g_objects[object].m_state = 1;
+        return 1;
+    }
+    return 0;
+}
+
+inline Vector3 GetDrag(int object, float factor)
+{
+    return -g_objects[object].GetVelocity() * factor;
+}
+
+// Moves an object that was hit, until it lies on the road. Here m_fadeOutTime is the acceleration of
+// the fall, which HitObject sets to -45.
+// FUNCTION: SPEL 0x0043e540
+int FlyObject(int object, int, float height)
+{
+    int isDown = 0;
+    Vector3 drag = GetDrag(object, 0.6f);
+    g_objects[object].m_sideSpeed += g_timing.GetUnk0x0c() * drag.x;
+    g_objects[object].m_speed += g_timing.GetUnk0x0c() * drag.z;
+    float& upSpeed = g_objects[object].m_unk0xb4;
+    upSpeed += g_timing.GetUnk0x0c() * g_objects[object].m_gravity;
+    g_objectTypes[g_objects[object].m_type].m_position += g_objects[object].GetVelocity();
+    UpdateChunk(object);
+
+    float ground = g_chunks[g_chunkOrder[g_objects[object].m_chunk]].GetHeight(
+        g_objectTypes[g_objects[object].m_type].m_position.x, g_objectTypes[g_objects[object].m_type].m_position.z);
+    int mesh = g_objects[object].GetMesh();
+    float distance = g_objectTypes[g_objects[object].m_type].m_position.y - ground;
+    if (distance * distance < g_meshes[mesh].m_radius * g_meshes[mesh].m_radius)
+    {
+        g_objects[object].m_unk0xb4 *= -0.7f;
+        g_objects[object].m_pitchSpeed *= -1.0f;
+        g_objects[object].m_rollSpeed *= -1.0f;
+        g_objectTypes[g_objects[object].m_type].m_position.y = ground + height;
+        if (g_objects[object].m_unk0xb4 < height)
+        {
+            g_objectTypes[g_objects[object].m_type].m_position.y = ground + height;
+            g_objects[object].m_state = 3;
+        }
+        isDown = 1;
+    }
+    float& pitch = g_objectTypes[g_objects[object].m_type].m_pitch;
+    pitch += g_timing.GetUnk0x0c() * g_objects[object].m_rollSpeed * 80.0f;
+    float& roll = g_objectTypes[g_objects[object].m_type].m_roll;
+    roll -= g_timing.GetUnk0x0c() * g_objects[object].m_pitchSpeed * 80.0f;
+    g_objectTypes[g_objects[object].m_type].UpdateMatrix();
+    return isDown;
+}
+
+// Lets an object that came down fall over, until it lies at the angle.
+// FUNCTION: SPEL 0x0043e890
+int RollObject(int object, int angle)
+{
+    Vector3 drag = GetDrag(object, 0.8f);
+    g_objects[object].m_sideSpeed += g_timing.GetUnk0x0c() * drag.x;
+    g_objects[object].m_speed += g_timing.GetUnk0x0c() * drag.z;
+    g_objectTypes[g_objects[object].m_type].m_position.x += g_objects[object].m_sideSpeed;
+    g_objectTypes[g_objects[object].m_type].m_position.z += g_objects[object].m_speed;
+    g_objects[object].m_pitchSpeed *= 1.15f;
+    g_objects[object].m_rollSpeed *= 1.15f;
+    float& pitch = g_objectTypes[g_objects[object].m_type].m_pitch;
+    pitch += g_timing.GetUnk0x0c() * g_objects[object].m_rollSpeed * 50.0f;
+    float& roll = g_objectTypes[g_objects[object].m_type].m_roll;
+    roll -= g_timing.GetUnk0x0c() * g_objects[object].m_pitchSpeed * 50.0f;
+    g_objectTypes[g_objects[object].m_type].UpdateMatrix();
+
+    if (g_objectTypes[g_objects[object].m_type].m_pitch > angle || g_objectTypes[g_objects[object].m_type].m_roll > angle
+        || g_objectTypes[g_objects[object].m_type].m_pitch < -angle
+        || g_objectTypes[g_objects[object].m_type].m_roll < -angle)
+    {
+        if (g_objectTypes[g_objects[object].m_type].m_pitch > angle)
+        {
+            g_objectTypes[g_objects[object].m_type].m_pitch = angle;
+            g_objectTypes[g_objects[object].m_type].m_roll = 0.0f;
+        }
+        if (g_objectTypes[g_objects[object].m_type].m_pitch < -angle)
+        {
+            g_objectTypes[g_objects[object].m_type].m_pitch = -angle;
+            g_objectTypes[g_objects[object].m_type].m_roll = 0.0f;
+        }
+        if (g_objectTypes[g_objects[object].m_type].m_roll > angle)
+        {
+            g_objectTypes[g_objects[object].m_type].m_pitch = 0.0f;
+            g_objectTypes[g_objects[object].m_type].m_roll = angle;
+        }
+        if (g_objectTypes[g_objects[object].m_type].m_roll < -angle)
+        {
+            g_objectTypes[g_objects[object].m_type].m_pitch = 0.0f;
+            g_objectTypes[g_objects[object].m_type].m_roll = -angle;
+        }
+        g_objects[object].m_state = 2;
+        return 1;
+    }
+    return 0;
+}
+
+// FUNCTION: SPEL 0x0043ec60
+int HandleType18(int object)
+{
+    switch (g_objects[object].m_state)
+    {
+    case 0:
+        if (HitObject(object, 8.0f, 1.0f))
+            PlayObjectSound(object, 0);
+        break;
+    case 1:
+        FlyObject(object, 1024, 4.0f);
+        break;
+    case 3:
+        RollObject(object, 1024);
+        break;
+    }
+    return 1;
+}
+
+// FUNCTION: SPEL 0x0043ece0
+int CollideType18(int)
+{
+    return 1;
+}
+
+// FUNCTION: SPEL 0x0043ed20
+int HandleType24(int object)
+{
+    int other = g_playerObject;
+    switch (g_objects[object].m_state)
+    {
+    case 0:
+        if (TouchesPlayer(object, &other))
+        {
+            FUN_00444620(g_playerObject, g_playerObject);
+            g_objects[object].m_state = 1;
+        }
+        break;
+    case 1:
+        if (!TouchesPlayer(object, &other))
+            g_objects[object].m_state = 0;
+        break;
+    }
+    return 1;
+}
+
+// FUNCTION: SPEL 0x0043edb0
+int CollideType24(int)
+{
+    return 1;
+}
+
+// FUNCTION: SPEL 0x0043edf0
+int HandleType20(int object)
+{
+    g_objects[object].GetVelocity() *= 0.9f;
+    g_objects[object].m_turnSpeed *= 0.9f;
+    int other = g_playerObject;
+    switch (g_objects[object].m_state)
+    {
+    case 0:
+        if (TouchesPlayer(object, &other))
+        {
+            FUN_004446c0(object, object);
+            g_objects[object].m_state = 1;
+        }
+        break;
+    case 1:
+        if (!TouchesPlayer(object, &other))
+            g_objects[object].m_state = 0;
+        break;
+    }
+    return 1;
+}
+
+// FUNCTION: SPEL 0x0043eec0
+int CollideType20(int)
+{
+    return 1;
+}
+
+// Whether the player's car, or what hangs behind it, touches the object.
+// FUNCTION: SPEL 0x0043efc0
+int TouchesPlayer(int object, int* other)
+{
+    if (DoObjectsTouch(object, g_playerObject))
+    {
+        *other = g_playerObject;
+        return 1;
+    }
+    if (g_objects[g_playerObject].m_unk0x40 != -1 && DoObjectsTouch(object, g_objects[g_playerObject].m_unk0x40))
+    {
+        *other = g_objects[g_playerObject].m_unk0x40;
+        return 1;
+    }
+    return 0;
+}
+
+// FUNCTION: SPEL 0x0043f040
+int IsNear(int object, int other, float distance)
+{
+    g_objects[object].GetMesh();
+    int mesh = g_objects[other].GetMesh();
+    Vector3& otherPosition = g_objectTypes[g_objects[other].m_type].m_position;
+    Vector3& position = g_objectTypes[g_objects[object].m_type].m_position;
+    float x = position.x - otherPosition.x;
+    float z = position.z - otherPosition.z;
+    float reach = g_meshes[mesh].m_radius;
+    reach += distance;
+    if (x * x + z * z < reach * reach)
+        return 1;
+    return 0;
+}
+
+// FUNCTION: SPEL 0x0043f100
+int HandleType1(int object)
+{
+    Log("Handle object %d with type play sample\n", object);
+    PlayObjectSound(object, 1);
+    return 1;
+}
+
+// FUNCTION: SPEL 0x0043f130
+int HandleType10(int object)
+{
+    g_objects[object].GetVelocity() *= 0.9f;
+    g_objects[object].m_turnSpeed *= 0.9f;
+    return 1;
+}
+
+// FUNCTION: SPEL 0x0043f1a0
+int HandleAnimation(int object)
+{
+    g_animTypes.Update(object);
+    return 1;
+}
+
+// FUNCTION: SPEL 0x0043f1c0
+int HandleStartLights(int object)
+{
+    if (g_startLights == 1 && g_animTypes.Update(object))
+        g_startLights = 0;
+    return 1;
+}
+
+// FUNCTION: SPEL 0x0043f970
+void SetObjectSource(int object, int type)
+{
+    Log("Adding object %d with type play sample!\n", type);
+    if (type != -1)
+    {
+        int sample = g_sndEngine.m_sources.Add(type);
+        g_objects[object].m_sample = sample;
+        g_objects[object].m_unk0x64 = 1;
+    }
+}
+
+// FUNCTION: SPEL 0x0043f9c0
+void MakeBody0(int object, Vector3 velocity)
+{
+    SetObjectBody(object, velocity, 0.0f, 0.0f, 0.1f, 4.0f, 1.0f);
+    AddMovingObject(object);
+}
+
+// FUNCTION: SPEL 0x0043fa10
+void MakeBody13000(int object, Vector3 velocity)
+{
+    SetObjectBody(object, velocity, 0.0f, 13000.0f, 0.2f, 4.0f, 1.0f);
+    AddMovingObject(object);
+}
+
+// FUNCTION: SPEL 0x0043fa60
+void MakeBody1300(int object, Vector3 velocity)
+{
+    SetObjectBody(object, velocity, 0.0f, 1300.0f, 0.2f, 4.0f, 1.0f);
+    AddMovingObject(object);
+}
+
+// FUNCTION: SPEL 0x0043fab0
+void MakeBody400(int object, Vector3 velocity)
+{
+    SetObjectBody(object, velocity, 0.0f, 400.0f, 0.2f, 4.0f, 1.0f);
+    AddMovingObject(object);
+}
+
+// Nothing calls this one.
+// FUNCTION: SPEL 0x0043fb00
+void MakeBody100(int object, Vector3 velocity)
+{
+    SetObjectBody(object, velocity, 0.0f, 100.0f, 0.2f, 4.0f, 1.0f);
+    AddMovingObject(object);
+}
+
+// FUNCTION: SPEL 0x0043fb50
+void MakeBody300(int object, Vector3 velocity)
+{
+    SetObjectBody(object, velocity, 0.0f, 300.0f, 0.2f, 4.0f, 1.0f);
+    AddMovingObject(object);
+}
+
+// FUNCTION: SPEL 0x0043fba0
+void MakeBody300Too(int object, Vector3 velocity)
+{
+    SetObjectBody(object, velocity, 0.0f, 300.0f, 0.2f, 4.0f, 1.0f);
+    AddMovingObject(object);
+}
+
+// FUNCTION: SPEL 0x0043fbf0
+void init_ot_animation(int object)
+{
+    Log("init_ot_animation\n");
+    g_animTypes.AddObject(object);
+    g_objects[object].m_unk0x64 = 1;
+}
+
+// FUNCTION: SPEL 0x0043fc30
+void init_ot_start_anim(int object)
+{
+    Log("init_ot_start_anim\n");
+    g_animTypes.AddObject(object);
+    g_objects[object].m_unk0x64 = 1;
+    g_startLights = 0;
+}
+
+// FUNCTION: SPEL 0x0043fca0
+int HandleType21(int object)
+{
+    g_objects[object].GetVelocity() *= 0.95f;
+    g_objects[object].m_turnSpeed *= 0.95f;
+    return 1;
+}
+
+// FUNCTION: SPEL 0x0043fd10
+int CollideType21(int)
+{
+    return 1;
+}
+
+// FUNCTION: SPEL 0x0043fde0
+int CollideType22(int)
+{
+    return 1;
+}
+
+// FUNCTION: SPEL 0x0043fe20
+int HandleType2(int object)
+{
+    switch (g_objects[object].m_state)
+    {
+    case 0:
+        if (HitObject(object, 4.0f, 0.0f))
+            PlayObjectSound(object, 0);
+        break;
+    case 1:
+        FlyObject(object, 1024, 2.0f);
+        break;
+    case 3:
+        RollObject(object, 1024);
+        break;
+    }
+    return 1;
+}
+
+// FUNCTION: SPEL 0x0043fed0
+int HandleTrafficLight(int object)
+{
+    switch (g_trafficLight)
+    {
+    case 3:
+        g_objectTypes[g_objects[object].m_type].m_index = 0;
+        break;
+    case 2:
+        g_objectTypes[g_objects[object].m_type].m_index = 1;
+        break;
+    case 0:
+        g_objectTypes[g_objects[object].m_type].m_index = 2;
+        break;
+    }
+    UpdateTrafficLights();
+    return 1;
+}
+
+// FUNCTION: SPEL 0x0043ff90
+void UpdateTrafficLights()
+{
+    if (IsTimerExpired(1))
+    {
+        switch (g_trafficLight)
+        {
+        case 3:
+            SetTimerLimit(1, 500);
+            g_trafficLight = 2;
+            break;
+        case 2:
+            SetTimerLimit(1, 5000);
+            g_trafficLight = 0;
+            break;
+        case 0:
+            SetTimerLimit(1, 5000);
+            g_trafficLight = 3;
+            break;
+        }
+    }
+}
+
+// FUNCTION: SPEL 0x00440000
+void InitTrafficLights()
+{
+    CreateTimer(1, 5000, 1);
+    ResetTimer(1);
+    g_trafficLight = 0;
+}
+
+// FUNCTION: SPEL 0x00440060
+int HandleType19(int object)
+{
+    g_objects[object].GetVelocity() *= 0.9f;
+    g_objects[object].m_turnSpeed *= 0.9f;
+    int other = g_playerObject;
+    switch (g_objects[object].m_state)
+    {
+    case 0:
+        if (TouchesPlayer(object, &other))
+        {
+            FUN_00444800(object, object);
+            g_objects[object].m_state = 1;
+        }
+        break;
+    case 1:
+        if (!TouchesPlayer(object, &other))
+            g_objects[object].m_state = 0;
+        break;
+    }
+    return 1;
+}
+
+// FUNCTION: SPEL 0x00440130
+int CollideType19(int)
+{
+    return 1;
+}
+
+// FUNCTION: SPEL 0x00440170
+int HandleType26(int object)
+{
+    int other = g_playerObject;
+    if (!g_objects[object].m_state && TouchesPlayer(object, &other))
+        FUN_00444d30(g_playerObject, g_playerObject);
+    return 1;
+}
+
+// FUNCTION: SPEL 0x004401c0
+int CollideType26(int)
+{
+    return 1;
+}
+
+// Both cases show the same picture, so the object does not blink.
+// FUNCTION: SPEL 0x00440200
+int HandleType6(int object)
+{
+    switch (g_unk0x0054d340)
+    {
+    case 0:
+        g_objectTypes[g_objects[object].m_type].m_index = 0;
+        break;
+    case 1:
+        g_objectTypes[g_objects[object].m_type].m_index = 0;
+        break;
+    }
+    UpdateType6();
+    return 1;
+}
+
+// FUNCTION: SPEL 0x00440250
+void UpdateType6()
+{
+    if (IsTimerExpired(5))
+    {
+        if (!g_unk0x0054d340)
+        {
+            g_unk0x0054d340 = 1;
+            SetTimerLimit(5, 1000);
+        }
+        else
+        {
+            g_unk0x0054d340 = 0;
+            SetTimerLimit(5, 500);
+        }
+    }
+}
+
+// FUNCTION: SPEL 0x004402a0
+void InitType6()
+{
+    CreateTimer(5, 500, 1);
+    ResetTimer(5);
+}
+
+// FUNCTION: SPEL 0x004402f0
+int HandleType8(int object)
+{
+    g_objects[object].GetVelocity() *= 0.95f;
+    g_objects[object].m_turnSpeed *= 0.95f;
+    switch (g_unk0x0054d344)
+    {
+    case 1:
+        g_objectTypes[g_objects[object].m_type].m_index = 0;
+        break;
+    case 0:
+        g_objectTypes[g_objects[object].m_type].m_index = 1;
+        break;
+    }
+    UpdateType8();
+    return 1;
+}
+
+// FUNCTION: SPEL 0x004403b0
+void UpdateType8()
+{
+    if (IsTimerExpired(7))
+    {
+        if (!g_unk0x0054d344)
+        {
+            g_unk0x0054d344 = 1;
+            SetTimerLimit(7, 1000);
+        }
+        else
+        {
+            g_unk0x0054d344 = 0;
+            SetTimerLimit(7, 500);
+        }
+    }
+}
+
+// FUNCTION: SPEL 0x00440400
+void InitType8()
+{
+    CreateTimer(7, 500, 1);
+    ResetTimer(7);
+}
+
+// FUNCTION: SPEL 0x00440450
+int HandleType3(int object)
+{
+    switch (g_objects[object].m_state)
+    {
+    case 0:
+        if (HitObject(object, 4.2f, 0.0f))
+            PlayObjectSound(object, 0);
+        break;
+    case 1:
+        FlyObject(object, 1024, 2.0f);
+        break;
+    case 3:
+        RollObject(object, 1024);
+        break;
+    }
+    return 1;
+}

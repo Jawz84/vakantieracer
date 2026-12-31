@@ -42,6 +42,7 @@ private:
     void AddCharacter(const std::string& text, char character, CHudFont* font);
     void FillStrings();
     void AddString(const std::string& name);
+    int CreateCharacter(float x, float y, float width, float height, const std::string& texture);
 
     std::string m_fileName;
     float m_screenWidth;

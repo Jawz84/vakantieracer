@@ -3,9 +3,34 @@
 #ifndef SETTINGS_H
 #define SETTINGS_H
 
+const int MAX_STAGES = 30;
+
+// The members lie at odd addresses, so the record is packed.
+#pragma pack(push, 1)
+struct StageRecord
+{
+    int m_isCity; // 0 is a road from start to finish, 1 a circuit
+    char m_mapName[14];
+    char m_textures[4][14];
+    char m_lowSky[14];
+    char m_highSky[14];
+    char m_name[30];
+    char m_music;
+    short m_ambientRed;
+    short m_ambientGreen;
+    short m_ambientBlue;
+    int m_timer;
+};
+#pragma pack(pop)
+
+extern StageRecord g_stages[MAX_STAGES]; // 0x0054b914
+extern int g_stage;                      // 0x0054cb8a
 extern int g_gameState;                  // 0x0054cb92
 extern int g_unk0x0054cbc6;              // "difficulty" in game.ini
+extern int g_lapCount;                   // 0x0054cbee
 extern int g_alphaBlending;              // 0x0054cc32
+extern int g_tweakMode;                  // 0x0054cc3e
 extern int g_isBritish;                  // 0x0054cc42: the cars keep left
+extern int g_league;                     // 0x0054cc46: 0 to 2
 
 #endif

@@ -77,9 +77,10 @@ int ClearWays()
     return 1;
 }
 
-// Gives the car a way of its own. -2 when it has one already, -1 when all are taken.
+// Gives the car a way of its own. -2 when it has one already, -1 when all are taken. The callers give
+// four more arguments, which are not used.
 // FUNCTION: SPEL 0x00413b20
-int AddWay(int object)
+int AddWay(int object, int, int, int, int)
 {
     if (FindWay(object) >= 0)
         return -2;
@@ -191,7 +192,7 @@ float GetSlowestSpeed(int object, int waypoint)
 
 // Whether no slower car is in the way. Traffic in state 1 does not count.
 // FUNCTION: SPEL 0x00414220
-bool CanGoStraight(int object, int waypoint, int unused)
+bool CanGoStraight(int object, int waypoint, bool unused)
 {
     bool blocked = false;
     if (g_waypoints[waypoint].m_flags & 4)
@@ -230,17 +231,17 @@ bool IsWaypointEmpty(int waypoint)
     return true;
 }
 
-// It looks at the same neighbour each time. The first and the last argument are not used.
+// It looks at the same waypoint behind it each time. The first and the last argument are not used.
 // FUNCTION: SPEL 0x004143b0
-bool CanGoSideways(int object, int waypoint, int lanes, int unused)
+bool CanGoSideways(int object, int waypoint, int lanes, bool unused)
 {
     if (g_waypoints[waypoint].m_flags & 4)
         return false;
     for (int i = 0; i < lanes; i++)
     {
-        if (g_waypoints[waypoint].m_side == -1)
+        if (g_waypoints[waypoint].m_behind == -1)
             break;
-        if (!IsWaypointEmpty(g_waypoints[waypoint].m_side))
+        if (!IsWaypointEmpty(g_waypoints[waypoint].m_behind))
             return false;
     }
     return true;
@@ -248,7 +249,7 @@ bool CanGoSideways(int object, int waypoint, int lanes, int unused)
 
 // The waypoint to the right (0), ahead (1) or to the left (2) when the car can go there, or -1.
 // FUNCTION: SPEL 0x00414400
-int FindWaypointBeside(int object, int waypoint, int side, int lanes, int unused)
+int FindWaypointBeside(int object, int waypoint, int side, int lanes, bool unused)
 {
     int next;
     switch (side)
@@ -272,7 +273,7 @@ int FindWaypointBeside(int object, int waypoint, int side, int lanes, int unused
     return -1;
 }
 
-// Whether the player is on one of the next waypoints and uses the horn.
+// Whether the player is on the same waypoint or on one of those behind it, and uses the horn.
 // FUNCTION: SPEL 0x004144d0
 bool IsPlayerBehind(int object, int distance)
 {
@@ -284,7 +285,7 @@ bool IsPlayerBehind(int object, int distance)
         for (int j = 0; j < g_waypoints[waypoint].m_objectCount; j++)
             if (g_waypoints[waypoint].GetObject(j) == g_playerObject && GetControls()->IsHornPressed())
                 return true;
-        waypoint = g_waypoints[waypoint].m_side;
+        waypoint = g_waypoints[waypoint].m_behind;
     }
     return false;
 }
@@ -354,11 +355,11 @@ int GetWaypointLink(int waypoint, int link)
         next = g_waypoints[waypoint].m_unk0x18;
         if (next >= 0)
         {
-            next = g_waypoints[next].m_side;
+            next = g_waypoints[next].m_behind;
             if (next >= 0)
                 return next;
         }
-        next = g_waypoints[waypoint].m_side;
+        next = g_waypoints[waypoint].m_behind;
         if (next < 0)
             return -1;
         next = g_waypoints[next].m_unk0x18;
@@ -369,11 +370,11 @@ int GetWaypointLink(int waypoint, int link)
         next = g_waypoints[waypoint].m_unk0x1c;
         if (next >= 0)
         {
-            next = g_waypoints[next].m_side;
+            next = g_waypoints[next].m_behind;
             if (next >= 0)
                 return next;
         }
-        next = g_waypoints[waypoint].m_side;
+        next = g_waypoints[waypoint].m_behind;
         if (next < 0)
             return -1;
         next = g_waypoints[next].m_unk0x1c;
@@ -381,13 +382,13 @@ int GetWaypointLink(int waypoint, int link)
             return next;
         return -1;
     case 3:
-        return g_waypoints[waypoint].m_side;
+        return g_waypoints[waypoint].m_behind;
     case 4:
     case 5:
-        next = g_waypoints[waypoint].m_side;
+        next = g_waypoints[waypoint].m_behind;
         if (next < 0)
             return -1;
-        next = g_waypoints[next].m_side;
+        next = g_waypoints[next].m_behind;
         if (next < 0)
             return -1;
         if (link == 4)

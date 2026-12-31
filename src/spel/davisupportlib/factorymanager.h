@@ -1,0 +1,92 @@
+// Objects that are made by the name of their class. Original file: DaviSupportLib\include\
+// FactoryManager.hpp. The class CFacManException has its real name, the other names are ours.
+//
+// The messages have the path and the line of the original source, so they are written out here.
+#ifndef FACTORYMANAGER_H
+#define FACTORYMANAGER_H
+
+#include <exception>
+#include <string.h>
+#include <string>
+
+#include "container.h"
+#include "format.h"
+
+// VTABLE: SPEL 0x004e1460
+class CFacManException : public std::exception
+{
+public:
+    // FUNCTION: SPEL 0x004b27f0
+    CFacManException(const std::string& message) { m_message = message; }
+
+    std::string m_message;
+};
+
+// What throw needs to know about the class.
+// GLOBAL: SPEL 0x004ebbf8
+// _TI2?AVCFacManException@@
+
+#define THROW_FACMAN(source, line, message)                                                        \
+    throw CFacManException(FormatString("FacMan exception in: %s (%d)\n", source, line) + message)
+
+#define FACTORY_SOURCE "..\\Libs\\DaviSupportLib\\include\\FactoryManager.hpp"
+
+template <class T>
+class Creator
+{
+public:
+    Creator() : m_name("CBase") {}
+    ~Creator() {}
+
+    virtual T* Create() = 0;
+
+    std::string m_name;
+};
+
+template <class T>
+class FactoryManager
+{
+public:
+    ~FactoryManager()
+    {
+        int count = m_objects.Count();
+        for (int i = 0; i < count; i++)
+            RemoveObject(0);
+    }
+
+    void CreateObject(const std::string& name)
+    {
+        int index = FindCreator(name);
+        if (index == -1)
+            THROW_FACMAN(FACTORY_SOURCE, 71, std::string("Unable to find typecreator :") + name);
+        m_objects.Add(m_creators[index]->Create());
+    }
+
+    void RemoveObject(int index)
+    {
+        if (index < 0 || index >= m_objects.Count())
+            THROW_FACMAN(FACTORY_SOURCE, 84,
+                         FormatString("Illegal object-index to remove : %d", index));
+        delete m_objects[index];
+        m_objects.Remove(index, REMOVE_KEEP_ORDER);
+    }
+
+    int Count() { return m_objects.Count(); }
+    T* Get(int index) { return m_objects[index]; }
+
+    int FindCreator(const std::string& name)
+    {
+        int count = m_creators.Count();
+        for (int i = 0; i < count; i++)
+        {
+            if (!strcmpi(m_creators[i]->m_name.c_str(), name.c_str()))
+                return i;
+        }
+        return -1;
+    }
+
+    Container<T*> m_objects;
+    Container<Creator<T>*> m_creators;
+};
+
+#endif

@@ -76,6 +76,50 @@ void read_ini_string_setting(const char* section, const char* key, char* text, i
     GetPrivateProfileStringA(section, key, "", text, size, g_iniPath);
 }
 
+// Puts the parts of the line in g_iniArguments and returns how many there are.
+// FUNCTION: SPEL 0x00492f50
+int get_ini_arguments_online(const char* line, const char* separators)
+{
+    char letter[] = " ";
+    char defaultSeparators[] = ",=:";
+    char argument[ARGUMENT_SIZE];
+    int count = 0;
+    int length = 0;
+
+    if (!separators)
+        separators = defaultSeparators;
+
+    while (*line)
+    {
+        letter[0] = *line;
+        letter[1] = 0;
+        if (strstr(separators, letter))
+        {
+            argument[length] = 0;
+            strcpy(g_iniArguments[count], argument);
+            line++;
+            count++;
+            if (count > MAX_ARGUMENTS)
+                FatalError("(get_ini_arguments_online) %s(%d) : to many arguments on a line (max. %d).", g_source, 231,
+                           MAX_ARGUMENTS);
+            length = 0;
+        }
+        else
+        {
+            argument[length] = *line++;
+            length++;
+            if (length > ARGUMENT_SIZE - 2)
+                FatalError("(get_ini_arguments_online) %s(%d) : the lenght of an argument is to big (max. %d).", g_source, 245,
+                           ARGUMENT_SIZE - 2);
+        }
+    }
+    argument[length] = 0;
+    strcpy(g_iniArguments[count], argument);
+    count++;
+    g_iniArgumentCount = count;
+    return count;
+}
+
 // FUNCTION: SPEL 0x004930b0
 int get_ini_argument_value(int index)
 {
@@ -93,4 +137,22 @@ void get_ini_argument_string(int index, char* text, int size)
         FatalError("(get_ini_argument_value) %s(%d) : index is invalid (%d) (max.%d).", g_source, 291, index,
                    g_iniArgumentCount);
     strncpy(text, g_iniArguments[index], size);
+}
+
+// 0x100 in the number of the key means: together with Shift. Without it Shift has to be up. The function lies
+// between Inifile.cpp and Fileio.cpp; that it belongs here is a guess.
+// FUNCTION: SPEL 0x00493150
+int IsKeyDown(int key)
+{
+    if (key & 0x100)
+    {
+        if (GetAsyncKeyState(VK_SHIFT) < 0)
+            return GetAsyncKeyState(key) < 0 ? -1 : 0;
+    }
+    else
+    {
+        if (GetAsyncKeyState(VK_SHIFT) >= 0)
+            return GetAsyncKeyState(key) < 0 ? -1 : 0;
+    }
+    return 0;
 }

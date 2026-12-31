@@ -25,7 +25,7 @@
 
 #define SOURCE "D:\\Work\\RED\\Game\\prog\\ai_cfun.cpp"
 
-// The next four come from intel.ini.
+// The settings of the AI, from intel.ini.
 // GLOBAL: SPEL 0x00515860
 float g_stopSpeed = 0.0f;
 
@@ -37,6 +37,29 @@ float g_chaseTimeHard = 0.0f;
 
 // GLOBAL: SPEL 0x0051586c
 int g_giveUpDistance = 0;
+
+// The speed limits of a road, the last for one without a limit.
+// GLOBAL: SPEL 0x0051587c
+float g_maxSpeeds[4] = {0.0f};
+
+// The next three have a value for an easy and one for a normal race.
+// GLOBAL: SPEL 0x0051588c
+float g_catchUpClose[2] = {0.0f};
+
+// GLOBAL: SPEL 0x00515894
+float g_catchUpFar[2] = {0.0f};
+
+// GLOBAL: SPEL 0x0051589c
+float g_catchUpCloseChunk[2] = {0.0f};
+
+// GLOBAL: SPEL 0x005158a4
+float g_catchUpFarChunk = 0.0f;
+
+// GLOBAL: SPEL 0x005158a8
+float g_catchUpSpeed = 0.0f;
+
+// GLOBAL: SPEL 0x005158ac
+float g_slowDownFactor = 0.0f;
 
 int GetWaypointLink(int waypoint, int link); // 0x004146e0
 bool IsPlayerOnWaypoint(int waypoint);       // 0x00414940
@@ -76,6 +99,35 @@ int GetBearing(int object, Vector3 position)
         bearing += 4096.0f;
     Log("Diff: %f\n", bearing);
     return (int)bearing;
+}
+
+// Whether the leader of the race sees the player close behind it, and has not timed out. The player
+// becomes its target.
+// FUNCTION: SPEL 0x00402050
+int IsPlayerBehindLeader(int record)
+{
+    if (g_aiRecords[record].m_unk0x58 > 1.0f)
+    {
+        g_aiRecords[record].m_unk0x58 = 0.0f;
+        return 0;
+    }
+    int object = g_aiRecords[record].m_object;
+    float player[3];
+    player[0] = g_objectTypes[g_objects[g_playerObject].m_type].m_position.x;
+    player[1] = g_objectTypes[g_objects[g_playerObject].m_type].m_position.y;
+    player[2] = g_objectTypes[g_objects[g_playerObject].m_type].m_position.z;
+    float x = g_objectTypes[g_objects[object].m_type].m_position.x - player[0];
+    float z = g_objectTypes[g_objects[object].m_type].m_position.z - player[2];
+    if (z * z + x * x < 10000.0f)
+    {
+        int bearing = GetBearing(object, player);
+        if (bearing > 1500 && bearing < 2500 && g_racers[record].m_position == 0)
+        {
+            g_aiRecords[record].m_target = g_playerObject;
+            return 1;
+        }
+    }
+    return 0;
 }
 
 // Now and then, for the racer in front when it drives 30 m/s or more.
