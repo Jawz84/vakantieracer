@@ -6,7 +6,6 @@
 
 #include "../dxdraw/initlib.h"
 #include "../engine/timing.h"
-#include "../engine/vector.h"
 #include "paths.h"
 #include "plr_car.h"
 #include "settings.h"
@@ -188,7 +187,8 @@ void RoundSteps(PathState* state)
     }
 }
 
-float BlendPath(float* values, int step, int stepCount); // 0x0044d5d0
+float BlendPath(float* values, int step, int stepCount);
+float Power(float base, int exponent);
 
 // The place on a smooth line through the points of a path, in Hermite's way.
 // FUNCTION: SPEL 0x0044d1c0
@@ -271,6 +271,21 @@ Vector3 GetPathPosition(int index, int stepCount, int step, float tension, int i
     values[3] = (path.m_points[afterNext].m_z - path.m_points[point].m_z) * tension;
     position.z = BlendPath(values, pieceStep, pieceSteps);
     return position;
+}
+
+// values has the two places and then the two slopes. The brackets in slope1 matter for the order of
+// the code.
+// FUNCTION: SPEL 0x0044d5d0
+float BlendPath(float* values, int step, int stepCount)
+{
+    if (step > stepCount)
+        FatalError(" (%d) [%s] t(%d) bigger then number of steps(%d)", 224, SOURCE, step, stepCount);
+    float t = (float)step / stepCount;
+    float place0 = (2 * Power(t, 3)) - (3 * Power(t, 2)) + 1;
+    float place1 = (-2 * Power(t, 3)) + (3 * Power(t, 2));
+    float slope0 = Power(t, 3) - (2 * Power(t, 2)) + t;
+    float slope1 = (Power(t, 3)) - (Power(t, 2));
+    return values[0] * place0 + values[1] * place1 + values[2] * slope0 + values[3] * slope1;
 }
 
 // FUNCTION: SPEL 0x0044d6c0
