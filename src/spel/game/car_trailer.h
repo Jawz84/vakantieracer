@@ -26,7 +26,7 @@ public:
         m_pullerHitch = Vector3(0.0f, 0.0f, 0.0f);
     }
 
-    ~Trailer() {}
+    ~Trailer();
 
     bool SetObject(int object);
     bool SetPuller(int object);
