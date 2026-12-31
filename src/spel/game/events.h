@@ -48,6 +48,7 @@ extern int g_fogRed;        // 0x0054e2f8
 extern int g_fogGreen;      // 0x0054e2fc
 extern int g_fogBlue;       // 0x0054e300
 
+void StartFog();
 void InitFogChange();
 int UpdateFogChange();
 void EndFogChange();

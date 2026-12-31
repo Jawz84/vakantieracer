@@ -3,5 +3,8 @@
 #define GFX_FLAG_H
 
 void ShowFlag(int isShown);
+void InitFlag();
+void CloseFlag();
+void DrawFlag();
 
 #endif

@@ -46,6 +46,7 @@ extern int g_textureCopy;                // 0x0054cbba
 extern int g_collisionsOff;              // 0x0054cbbe
 extern int g_unk0x0054cbc2;
 extern int g_unk0x0054cbc6;              // "difficulty" in game.ini
+extern int g_unk0x0054cbca;
 extern int g_frame;                      // 0x0054cbce
 extern int g_fog;                        // 0x0054cbd2
 extern int g_waitForVerticalBlank;       // 0x0054cbd6

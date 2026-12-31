@@ -4,3 +4,6 @@
 
 // GLOBAL: SPEL 0x0054e5a0
 int g_textCount;
+
+// GLOBAL: SPEL 0x0054e5a4
+char g_texts[MAX_TEXTS][TEXT_SIZE];

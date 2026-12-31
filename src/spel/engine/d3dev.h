@@ -78,6 +78,7 @@ public:
     void SetView(D3DMATRIX view);
     void SetTexture(int texture);
     void SetMaterial(int material);
+    void SetZBuffer(int isOn);
     void SetTextureFilter(int filter);
     void SetShadeMode(int mode);
     void SetFillMode(int mode);
@@ -218,6 +219,18 @@ inline void D3dDevice::SetMaterial(int material)
                                             g_materials.GetData(material, D3DEV_SOURCE, 408)->m_handle);
         if (error)
             FatalError(" %s(%d) : *MATERIAL* error setting light state <%s>\n", D3DEV_SOURCE, 409,
+                       GetDirect3DError(error));
+    }
+}
+
+inline void D3dDevice::SetZBuffer(int isOn)
+{
+    if (m_isZBufferOn != isOn)
+    {
+        m_isZBufferOn = isOn;
+        int error = m_device->SetRenderState(D3DRENDERSTATE_ZENABLE, isOn);
+        if (error)
+            FatalError(" %s(%d) : *ZBUFFER* error setting render state <%s>\n", D3DEV_SOURCE, 336,
                        GetDirect3DError(error));
     }
 }

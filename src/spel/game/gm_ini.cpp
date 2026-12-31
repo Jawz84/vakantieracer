@@ -95,6 +95,9 @@ int g_unk0x0054cbc2 = 0;
 // GLOBAL: SPEL 0x0054cbc6
 int g_unk0x0054cbc6 = 0;
 
+// GLOBAL: SPEL 0x0054cbca
+int g_unk0x0054cbca = 0;
+
 // The messages of ai_main.CPP call it FRAME.
 // GLOBAL: SPEL 0x0054cbce
 int g_frame = 0;
