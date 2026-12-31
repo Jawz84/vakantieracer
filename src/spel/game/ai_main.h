@@ -5,6 +5,8 @@
 
 #include "../t_array.h"
 
+const int BEHAVIOR_COUNT = 16;
+
 struct t_ai_behavior
 {
     int m_waypointCount; // how many waypoints further it looks
@@ -53,6 +55,7 @@ struct t_ai_state
 
 extern T_ARRAY<t_ai_state> g_aiStates; // 0x005157c8
 
+void InitAiStates(int count);                                 // 0x004070a0
 void AddAi(int object, int behavior, int waypoint, int lane); // 0x00407d00
 
 #endif

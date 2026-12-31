@@ -14,6 +14,7 @@
 #include "../dxdraw/initlib.h"
 #include "../engine/d3dutils.h"
 #include "../engine/ifc_main.h"
+#include "../engine/math3d.h"
 #include "../engine/object.h"
 #include "../engine/rd_main.h"
 #include "../engine/timing.h"
@@ -52,14 +53,251 @@ inline float bh_top_speed(int behavior)
     return g_behaviorTable[behavior].m_topSpeed;
 }
 
+inline float bh_brake_speed(int behavior)
+{
+    return g_behaviorTable[behavior].m_brakeSpeed;
+}
+
+inline float bh_deceleration(int behavior)
+{
+    return g_behaviorTable[behavior].m_deceleration;
+}
+
+// The outer brackets are needed: without them InitAiStates does not match.
+inline float ToSteering(float value)
+{
+    return ((value * PI) / g_sineScale);
+}
+
 inline float ai_chosen_speed(int ai)
 {
     return g_aiStates[ai].m_chosenSpeed;
 }
 
+inline float GetMaxSpeed(int ai)
+{
+    return g_aiStates[ai].m_maxSpeed;
+}
+
 inline float GetWaypointTime(int ai)
 {
     return g_aiStates[ai].m_waypointTime;
+}
+
+// Makes the array of the cars, with room for count, and that of the behaviors. With difficulty 0 the
+// behaviors 8 to 13 are slower. What the numbers of the behaviors stand for is not known yet.
+// FUNCTION: SPEL 0x004070a0
+void InitAiStates(int count)
+{
+    float factor9 = 0.98f;
+    float factor8 = 0.96f;
+    float factor10 = 0.94f;
+    float factor11 = 0.92f;
+    float factor12 = 0.9f;
+    float factor13 = 0.88f;
+    if (!g_unk0x0054cbc6)
+    {
+        factor9 -= 0.02f;
+        factor8 -= 0.05f;
+        factor10 -= 0.07f;
+        factor11 -= 0.09f;
+        factor12 -= 0.12f;
+        factor13 -= 0.14f;
+    }
+    g_aiStates.Allocate(count);
+    g_behaviorTable.AllocateUsed(BEHAVIOR_COUNT);
+
+    g_behaviorTable[0].m_waypointCount = 6;
+    g_behaviorTable[0].m_range = 2.0f;
+    g_behaviorTable[0].m_brakeSpeed = 45.0f;
+    g_behaviorTable[0].m_steering = ToSteering(4320.0f);
+    g_behaviorTable[0].m_acceleration = 2.0f;
+    g_behaviorTable[0].m_topSpeed = 50.0f;
+    g_behaviorTable[0].m_deceleration = 12.5f;
+    g_behaviorTable[0].m_unk0x1c = 200.0f;
+    g_behaviorTable[0].m_unk0x20 = 200.0f;
+    g_behaviorTable[0].m_unk0x24 = 300.0f;
+    g_behaviorTable[0].m_unk0x28 = 2.0f;
+
+    g_behaviorTable[1].m_waypointCount = 5;
+    g_behaviorTable[1].m_range = 2.0f;
+    g_behaviorTable[1].m_brakeSpeed = 15.0f;
+    g_behaviorTable[1].m_steering = ToSteering(3600.0f);
+    g_behaviorTable[1].m_acceleration = 3.75f;
+    g_behaviorTable[1].m_topSpeed = 25.0f;
+    g_behaviorTable[1].m_deceleration = 14.0f;
+    g_behaviorTable[1].m_unk0x1c = 200.0f;
+    g_behaviorTable[1].m_unk0x20 = 200.0f;
+    g_behaviorTable[1].m_unk0x24 = 300.0f;
+    g_behaviorTable[1].m_unk0x28 = 2.0f;
+
+    g_behaviorTable[2].m_waypointCount = 8;
+    g_behaviorTable[2].m_range = 1.0f;
+    g_behaviorTable[2].m_brakeSpeed = 11.5f;
+    g_behaviorTable[2].m_steering = ToSteering(1920.0f);
+    g_behaviorTable[2].m_acceleration = 2.55f;
+    g_behaviorTable[2].m_topSpeed = 25.0f;
+    g_behaviorTable[2].m_deceleration = 13.0f;
+    g_behaviorTable[2].m_unk0x1c = 200.0f;
+    g_behaviorTable[2].m_unk0x20 = 200.0f;
+    g_behaviorTable[2].m_unk0x24 = 300.0f;
+    g_behaviorTable[2].m_unk0x28 = 2.0f;
+
+    g_behaviorTable[3].m_waypointCount = 4;
+    g_behaviorTable[3].m_range = 1.2f;
+    g_behaviorTable[3].m_brakeSpeed = 21.0f;
+    g_behaviorTable[3].m_steering = ToSteering(2640.0f);
+    g_behaviorTable[3].m_acceleration = 3.9f;
+    g_behaviorTable[3].m_topSpeed = 25.0f;
+    g_behaviorTable[3].m_deceleration = 14.5f;
+    g_behaviorTable[3].m_unk0x1c = 200.0f;
+    g_behaviorTable[3].m_unk0x20 = 200.0f;
+    g_behaviorTable[3].m_unk0x24 = 300.0f;
+    g_behaviorTable[3].m_unk0x28 = 2.0f;
+
+    g_behaviorTable[4].m_waypointCount = 4;
+    g_behaviorTable[4].m_range = 1.3f;
+    g_behaviorTable[4].m_brakeSpeed = 25.0f;
+    g_behaviorTable[4].m_steering = ToSteering(2400.0f);
+    g_behaviorTable[4].m_acceleration = 4.8f;
+    g_behaviorTable[4].m_topSpeed = 25.0f;
+    g_behaviorTable[4].m_deceleration = 15.8f;
+    g_behaviorTable[4].m_unk0x1c = 200.0f;
+    g_behaviorTable[4].m_unk0x20 = 200.0f;
+    g_behaviorTable[4].m_unk0x24 = 300.0f;
+    g_behaviorTable[4].m_unk0x28 = 2.0f;
+
+    g_behaviorTable[5].m_waypointCount = 5;
+    g_behaviorTable[5].m_range = 1.25f;
+    g_behaviorTable[5].m_brakeSpeed = 32.0f;
+    g_behaviorTable[5].m_steering = ToSteering(3840.0f);
+    g_behaviorTable[5].m_acceleration = 9.0f;
+    g_behaviorTable[5].m_topSpeed = 40.0f;
+    g_behaviorTable[5].m_deceleration = 14.0f;
+    g_behaviorTable[5].m_unk0x1c = 200.0f;
+    g_behaviorTable[5].m_unk0x20 = 200.0f;
+    g_behaviorTable[5].m_unk0x24 = 400.0f;
+    g_behaviorTable[5].m_unk0x28 = 2.0f;
+
+    g_behaviorTable[6].m_waypointCount = 4;
+    g_behaviorTable[6].m_range = 1.25f;
+    g_behaviorTable[6].m_brakeSpeed = 32.0f;
+    g_behaviorTable[6].m_steering = ToSteering(3240.0f);
+    g_behaviorTable[6].m_acceleration = 6.3f;
+    g_behaviorTable[6].m_topSpeed = 40.0f;
+    g_behaviorTable[6].m_deceleration = 16.2f;
+    g_behaviorTable[6].m_unk0x1c = 125.0f;
+    g_behaviorTable[6].m_unk0x20 = 100.0f;
+    g_behaviorTable[6].m_unk0x24 = 150.0f;
+    g_behaviorTable[6].m_unk0x28 = 2.0f;
+
+    g_behaviorTable[14].m_waypointCount = 6;
+    g_behaviorTable[14].m_range = 1.23f;
+    g_behaviorTable[14].m_brakeSpeed = 58.0f;
+    g_behaviorTable[14].m_steering = ToSteering(4440.0f);
+    g_behaviorTable[14].m_acceleration = 12.0f;
+    g_behaviorTable[14].m_topSpeed = 70.0f;
+    g_behaviorTable[14].m_deceleration = 18.0f;
+    g_behaviorTable[14].m_unk0x1c = 115.0f;
+    g_behaviorTable[14].m_unk0x20 = 70.0f;
+    g_behaviorTable[14].m_unk0x24 = 80.0f;
+    g_behaviorTable[14].m_unk0x28 = 2.0f;
+
+    g_behaviorTable[15].m_waypointCount = 4;
+    g_behaviorTable[15].m_range = 1.2f;
+    g_behaviorTable[15].m_brakeSpeed = 19.0f;
+    g_behaviorTable[15].m_steering = ToSteering(3600.0f);
+    g_behaviorTable[15].m_acceleration = 3.5f;
+    g_behaviorTable[15].m_topSpeed = 24.0f;
+    g_behaviorTable[15].m_deceleration = 15.0f;
+    g_behaviorTable[15].m_unk0x1c = 200.0f;
+    g_behaviorTable[15].m_unk0x20 = 100.0f;
+    g_behaviorTable[15].m_unk0x24 = 120.0f;
+    g_behaviorTable[15].m_unk0x28 = 2.0f;
+
+    g_behaviorTable[7].m_waypointCount = 7;
+    g_behaviorTable[7].m_range = 1.25f;
+    g_behaviorTable[7].m_brakeSpeed = 33.0f;
+    g_behaviorTable[7].m_steering = ToSteering(4200.0f);
+    g_behaviorTable[7].m_acceleration = 2.5f;
+    g_behaviorTable[7].m_topSpeed = 37.0f;
+    g_behaviorTable[7].m_deceleration = 15.0f;
+    g_behaviorTable[7].m_unk0x1c = 80.0f;
+    g_behaviorTable[7].m_unk0x20 = 75.0f;
+    g_behaviorTable[7].m_unk0x24 = 85.0f;
+    g_behaviorTable[7].m_unk0x28 = 2.0f;
+
+    g_behaviorTable[8].m_waypointCount = 7;
+    g_behaviorTable[8].m_range = 1.25f;
+    g_behaviorTable[8].m_brakeSpeed = 47.0f * factor8;
+    g_behaviorTable[8].m_steering = ToSteering(4200.0f);
+    g_behaviorTable[8].m_acceleration = 4.1f * factor8;
+    g_behaviorTable[8].m_topSpeed = 52.0f * factor8;
+    g_behaviorTable[8].m_deceleration = 14.8f;
+    g_behaviorTable[8].m_unk0x1c = 80.0f;
+    g_behaviorTable[8].m_unk0x20 = 75.0f;
+    g_behaviorTable[8].m_unk0x24 = 85.0f;
+    g_behaviorTable[8].m_unk0x28 = 2.0f;
+
+    g_behaviorTable[9].m_waypointCount = 7;
+    g_behaviorTable[9].m_range = 1.25f;
+    g_behaviorTable[9].m_brakeSpeed = 49.0f * factor9;
+    g_behaviorTable[9].m_steering = ToSteering(4200.0f);
+    g_behaviorTable[9].m_acceleration = 4.7f * factor9;
+    g_behaviorTable[9].m_topSpeed = 55.0f * factor9;
+    g_behaviorTable[9].m_deceleration = 14.8f;
+    g_behaviorTable[9].m_unk0x1c = 80.0f;
+    g_behaviorTable[9].m_unk0x20 = 75.0f;
+    g_behaviorTable[9].m_unk0x24 = 85.0f;
+    g_behaviorTable[9].m_unk0x28 = 2.0f;
+
+    g_behaviorTable[10].m_waypointCount = 7;
+    g_behaviorTable[10].m_range = 1.25f;
+    g_behaviorTable[10].m_brakeSpeed = 62.0f * factor10;
+    g_behaviorTable[10].m_steering = ToSteering(4200.0f);
+    g_behaviorTable[10].m_acceleration = 7.5f * factor10;
+    g_behaviorTable[10].m_topSpeed = 68.0f * factor10;
+    g_behaviorTable[10].m_deceleration = 14.8f;
+    g_behaviorTable[10].m_unk0x1c = 80.0f;
+    g_behaviorTable[10].m_unk0x20 = 75.0f;
+    g_behaviorTable[10].m_unk0x24 = 85.0f;
+    g_behaviorTable[10].m_unk0x28 = 2.0f;
+
+    g_behaviorTable[11].m_waypointCount = 7;
+    g_behaviorTable[11].m_range = 1.25f;
+    g_behaviorTable[11].m_brakeSpeed = 72.0f * factor11;
+    g_behaviorTable[11].m_steering = ToSteering(4224.0f);
+    g_behaviorTable[11].m_acceleration = 9.5f * factor11;
+    g_behaviorTable[11].m_topSpeed = 80.0f * factor11;
+    g_behaviorTable[11].m_deceleration = 14.8f;
+    g_behaviorTable[11].m_unk0x1c = 80.0f;
+    g_behaviorTable[11].m_unk0x20 = 75.0f;
+    g_behaviorTable[11].m_unk0x24 = 85.0f;
+    g_behaviorTable[11].m_unk0x28 = 2.0f;
+
+    g_behaviorTable[12].m_waypointCount = 7;
+    g_behaviorTable[12].m_range = 1.25f;
+    g_behaviorTable[12].m_brakeSpeed = 80.0f * factor12;
+    g_behaviorTable[12].m_steering = ToSteering(4272.0f);
+    g_behaviorTable[12].m_acceleration = 9.0f * factor12;
+    g_behaviorTable[12].m_topSpeed = 90.0f * factor12;
+    g_behaviorTable[12].m_deceleration = 14.8f;
+    g_behaviorTable[12].m_unk0x1c = 80.0f;
+    g_behaviorTable[12].m_unk0x20 = 75.0f;
+    g_behaviorTable[12].m_unk0x24 = 85.0f;
+    g_behaviorTable[12].m_unk0x28 = 2.0f;
+
+    g_behaviorTable[13].m_waypointCount = 7;
+    g_behaviorTable[13].m_range = 1.25f;
+    g_behaviorTable[13].m_brakeSpeed = 90.0f * factor13;
+    g_behaviorTable[13].m_steering = ToSteering(4320.0f);
+    g_behaviorTable[13].m_acceleration = 10.5f * factor13;
+    g_behaviorTable[13].m_topSpeed = 100.0f * factor13;
+    g_behaviorTable[13].m_deceleration = 14.8f;
+    g_behaviorTable[13].m_unk0x1c = 80.0f;
+    g_behaviorTable[13].m_unk0x20 = 75.0f;
+    g_behaviorTable[13].m_unk0x24 = 85.0f;
+    g_behaviorTable[13].m_unk0x28 = 2.0f;
 }
 
 // Lets a car follow the waypoints from here on.
@@ -121,6 +359,35 @@ void AddAi(int object, int behavior, int waypoint, int lane)
     g_aiStates[ai].m_chunksDriven = GetChunkDifference(g_objects[object].m_chunk, g_objects[g_playerObject].m_chunk);
     g_aiStates[ai].m_chunk = g_objects[object].m_chunk;
     g_aiStates[ai].m_unk0x68 = 0;
+}
+
+// Gives a car another lane and the speed and the lanes that belong to the place where it is.
+// FUNCTION: SPEL 0x004080c0
+void SetChosenLane(int object, int lane)
+{
+    int speedTrigger = 8;
+    int laneTrigger;
+    if (g_objects[object].m_isOpposite != 1 && g_objects[object].m_isOpposite != 0)
+        FatalError("%s(%d): obj_side(%d) = %d is illegal!.\n", SOURCE, 743, object, g_objects[object].m_isOpposite);
+    if (g_objects[object].m_isOpposite == 1)
+        laneTrigger = 18;
+    if (g_objects[object].m_isOpposite == 0)
+        laneTrigger = 40;
+    int ai = g_objects[object].m_ai;
+    int behavior = g_aiStates[ai].m_behavior;
+    g_aiStates[ai].m_chosenLane = lane;
+    if (g_aiStates[ai].m_behavior == 0)
+        g_aiStates[ai].m_maxSpeed = 0.0f;
+    else
+        g_aiStates[ai].m_maxSpeed = bh_top_speed(behavior);
+    g_objects[object].m_unk0x5c = 1;
+    if (behavior >= 2 && behavior <= 5)
+    {
+        Log("my fault\n");
+        FindLastTriggers(object, &speedTrigger, &laneTrigger);
+        ApplyTrigger(ai, g_objects[object].m_isOpposite, speedTrigger);
+        ApplyTrigger(ai, g_objects[object].m_isOpposite, laneTrigger);
+    }
 }
 
 // To the lane on the right. Returns 0 when there is none. The original sets m_previousWaypoint to
@@ -226,6 +493,99 @@ float GetTurnSpeedTo(int object, const Vector3& point)
     return angle / g_timing.GetUnk0x0c();
 }
 
+// The change of speed for a car on its way to a waypoint: slower for a turn, and never above the speed
+// that is allowed. The name is in the messages.
+// FUNCTION: SPEL 0x00408710
+float calc_speed(int waypoint, int ai, int object)
+{
+    Log("\nSTART --> calc_speed()\n");
+    Log("p_object = %d, p_target_wp = %d, p_ai_index = %d.\n", object, waypoint, ai);
+    float current = g_objects[object].m_speed;
+    Log("l_current_speed = %f.\n", current);
+    int type = g_objects[object].m_type;
+    Log("object3d index = %d.\n", type);
+    int behavior = g_aiStates[ai].m_behavior;
+    Log("behavior index = %d.\n", behavior);
+    Vector3 target = g_waypoints[waypoint].m_position;
+    Vector3 offset = target - g_objectTypes[type].m_position;
+    Vector3 way = Normalize(offset);
+    Vector3 direction = Normalize(GetAxisZ(g_objectTypes[type].m_matrix));
+    float cross = direction.x * way.z - direction.z * way.x;
+    Log("cross product = %f.\n", cross);
+    if (cross < 0.0f)
+        cross *= -1.0f;
+    Log("absolute cross product = %f.\n", cross);
+    Log("Calculating desired speed:\n\tai_chosen_speed    = %f\n\tbh_brake_speed     = %f\n"
+        "\tbh_preferred_speed = %f\n",
+        ai_chosen_speed(ai), bh_brake_speed(behavior), bh_top_speed(behavior));
+    float desired =
+        ai_chosen_speed(ai) - ai_chosen_speed(ai) * bh_brake_speed(behavior) * cross / bh_top_speed(behavior);
+    Log("desired speed = %f.\n", desired);
+    if (GetMaxSpeed(ai) < desired)
+        desired = GetMaxSpeed(ai);
+    Log("After clipping against ai_max_speed_allowed -> l_desired_speed = %f.\n", desired);
+    float speed;
+    if (desired != current)
+    {
+        Log("Not equal to l_current_speed.\n");
+        if (desired > current)
+        {
+            Log("Accelerating, acceleration = %f.\n", g_behaviorTable[behavior].m_acceleration);
+            float time = g_timing.GetUnk0x0c();
+            speed = current + time * g_behaviorTable[behavior].m_acceleration;
+            Log("new speed = %f.\n", speed);
+            Log("Checking against top speed %f.\n", bh_top_speed(behavior));
+            if (speed > bh_top_speed(behavior) * g_aiStates[ai].m_unk0x5c)
+            {
+                Log("Setting speed to top-speed.\n");
+                speed = bh_top_speed(behavior) * g_aiStates[ai].m_unk0x5c;
+            }
+        }
+        else if (current > 0.0f)
+        {
+            Log("Braking, deceleration = %f.\n", g_behaviorTable[behavior].m_deceleration);
+            float time = g_timing.GetUnk0x0c();
+            speed = current - time * g_behaviorTable[behavior].m_deceleration;
+            if (speed < 0.0f)
+            {
+                Log("Speed set to zero.\n");
+                speed = 0.0f;
+            }
+        }
+        else
+            speed = desired;
+    }
+    else
+        speed = desired;
+    Log("l_new_speed = %f, l_current_speed = %f.\nReturn-value = %f.\n", speed, current, speed - current);
+    Log("FINISH -> calc_speed()\n");
+    return speed - current;
+}
+
+// The waypoint after this one. Where the road divides, the time of the frame in whole seconds decides, and
+// that is nearly always 0. It never changes the lane.
+// FUNCTION: SPEL 0x00408b60
+int GetNextWaypoint(int waypoint, int* laneModifier)
+{
+    int time = (int)g_timing.GetUnk0x0c();
+    Waypoint& current = g_waypoints[waypoint];
+    if (current.m_unk0x14 != -1)
+        return current.m_unk0x14;
+    if (time % 2)
+    {
+        if (current.m_unk0x18 != -1)
+            return current.m_unk0x18;
+        if (current.m_unk0x1c != -1)
+            return current.m_unk0x1c;
+        return waypoint;
+    }
+    if (current.m_unk0x1c != -1)
+        return current.m_unk0x1c;
+    if (current.m_unk0x18 == -1)
+        return waypoint;
+    return current.m_unk0x18;
+}
+
 // The waypoint that lies this many further.
 // FUNCTION: SPEL 0x00408bd0
 int GetWaypointAhead(int waypoint, int count, int* laneModifier)
@@ -283,6 +643,88 @@ int IsMovedForward(int from, int to)
     if (from < to && to - from > count / 2)
         return 1;
     return 0;
+}
+
+// Lets a car that follows the waypoints drive on: its speed, its turn and the next waypoint. The name is
+// in the messages.
+// FUNCTION: SPEL 0x00408e80
+int handle_basic_ai(int object)
+{
+    Log("\nSTART --> handle_basic_ai()\n");
+    Log("Object index = %d.\n", object);
+    int chunk = g_objects[object].m_chunk;
+    int ai = g_objects[object].m_ai;
+    int behavior = g_aiStates[ai].m_behavior;
+    Log("AI - index = %d.\n", ai);
+    if (chunk != g_aiStates[ai].m_chunk)
+    {
+        if (IsMovedForward(chunk, g_aiStates[ai].m_chunk) == 1)
+            g_aiStates[ai].m_chunksDriven += ChunkDistance(chunk, g_aiStates[ai].m_chunk);
+        else
+            g_aiStates[ai].m_chunksDriven -= ChunkDistance(chunk, g_aiStates[ai].m_chunk);
+    }
+    g_aiStates[ai].m_chunk = chunk;
+    if (g_chunks[chunk].m_triggers[0] == 44 || g_chunks[chunk].m_triggers[1] == 44)
+    {
+        Log("Chunk %d, EINDE_WEG trigger, turning off object %d.\n", chunk, object);
+        g_objects[object].m_unk0x58 = 0;
+        return 1;
+    }
+    if (!g_objects[object].m_unk0x58)
+        FatalError("SANITY CHECK ENTERING handle_basic_ai()\n\tCar (object %d) is off.\n", object);
+    if (!g_objects[object].m_unk0x50 && (behavior < 7 || behavior > 13))
+        FatalError("SANITY CHECK ENTERING handle_basic_ai()\n\tCar (object %d) is invisible.\n\tai = %d. "
+                   "behavior = %d.\n\tvisible = %d. on = %d.\n",
+                   object, ai, behavior, g_objects[object].m_unk0x50, g_objects[object].m_unk0x58);
+    int waypoint = g_aiStates[ai].m_waypoint;
+    Log("Current waypoint (ai) = %d.\n", waypoint);
+    int next = GetNextWaypoint(waypoint, 0);
+    Log("Next waypoint = %d.\n", next);
+    int laneModifier = 0;
+    int target = GetWaypointAhead(waypoint, g_behaviorTable[behavior].m_waypointCount, &laneModifier);
+    // \x23 is a #: tools/lint.sh does not allow two of them next to each other.
+    Log("#\x23#\nai_chosen_lane(l_ai_index) = %d, l_lane_modifier = %d.\n#\x23#\n", g_aiStates[ai].m_chosenLane,
+        laneModifier);
+    g_aiStates[ai].m_chosenLane += laneModifier;
+    Log("Target waypoint = %d.\n", target);
+    if (next != -1 && target != -1)
+    {
+        if (bh_top_speed(behavior) * 4.0f < g_objects[object].m_speed)
+            g_objects[object].m_speed = bh_top_speed(behavior);
+        g_objects[object].m_sideSpeed = 0.0f;
+        g_objects[object].m_unk0xb4 = 0.0f;
+        float change = calc_speed(target, ai, object);
+        g_objects[object].m_speed += change;
+        if (bh_top_speed(behavior) * 4.0f < g_objects[object].m_speed)
+            g_objects[object].m_speed = bh_top_speed(behavior);
+        Object& car = g_objects[object];
+        car.m_turnSpeed = GetSteering(object, next, ai);
+        if (g_objects[object].m_speed < 1.5f || (object == g_playerObject && g_gameState == 7))
+            g_objects[object].m_turnSpeed = 0.0f;
+        float distance = GetWaypointDistance(g_aiStates[ai].m_waypoint, next);
+        // The brackets around m_range are needed for the match, and so is car above.
+        if (check_for_new_target_waypoint((g_behaviorTable[behavior].m_range), next,
+                                          g_objectTypes[g_objects[object].m_type].m_position, distance) == 1)
+        {
+            g_aiStates[ai].m_waypoint = next;
+            g_aiStates[ai].m_previousWaypoint = GetNextWaypoint(g_aiStates[ai].m_previousWaypoint, 0);
+        }
+    }
+    else
+    {
+        Log("End of road: quiting\n");
+        Log("Braking, deceleration = %f.\n", g_behaviorTable[behavior].m_deceleration);
+        g_objects[object].m_sideSpeed = 0.0f;
+        g_objects[object].m_unk0xb4 = 0.0f;
+        g_objects[object].m_speed -= bh_deceleration(behavior);
+        if (g_objects[object].m_speed < 0.0f)
+        {
+            Log("Speed set to zero.\n");
+            g_objects[object].m_speed = 0.0f;
+        }
+    }
+    Log("FINISH -> handle_basic_ai()\n");
+    return 1;
 }
 
 // Does what a trigger on the road says: a speed limit, a red light, or the number of lanes

@@ -56,6 +56,11 @@ float g_odometer = 0;
 
 float GetPlayerAcceleration(int object, int gear, float* part); // 0x004168a0
 
+inline float& AiCarData::GetMaxSpeed(int gear)
+{
+    return m_maxSpeed[g_gearboxLevel][gear];
+}
+
 // Gives the acceleration of an AI car in its gear, and how far it is to that gear's top speed.
 // FUNCTION: SPEL 0x004169a0
 float GetAiAcceleration(int record, float* part)

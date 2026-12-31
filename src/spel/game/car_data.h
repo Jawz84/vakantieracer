@@ -7,6 +7,8 @@ const int CAR_COUNT = 20;
 // A record of carsN.dat: how the computer's cars drive.
 struct AiCarData
 {
+    float& GetMaxSpeed(int gear);
+
     float m_acceleration[2][6]; // without and with a better gearbox, for each gear
     float m_maxSpeed[2][6];
     float m_gearUp;   // the part of a gear's top speed at which the player shifts up
