@@ -42,6 +42,7 @@ public:
     void BindAnalogJoystick();
     void Bind(int kind);
     void ReadSettings();
+    void Init(void* instance); // 0x00455ff0
     void Delete();
     void Shutdown();
 
