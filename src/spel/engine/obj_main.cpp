@@ -20,8 +20,6 @@
 
 #define SOURCE "D:\\Work\\RED\\Engine\\prog\\obj_main.CPP"
 
-const int SUB_OBJECT_COUNT = 10;
-
 int SlideAlongRail(int object, float time, Vector3* slideVelocity, float hitPart, int* hit);
 void DrawObjectsNormal(int chunk, int range, int unused1, int unused2);
 void DrawObjectsTextured(int chunk, int range, int unused1, int unused2);
@@ -179,6 +177,13 @@ void AlphaObjects::Draw()
     m_count = 0;
 }
 
+// name guessed
+// FUNCTION: SPEL 0x00472f60
+void DeleteObjectArray()
+{
+    g_objectArray.Delete();
+}
+
 // FUNCTION: SPEL 0x00472fe0
 int GetTriangleCount()
 {
@@ -201,6 +206,12 @@ void CountTriangles(int index)
 void AllocateObjects(int count)
 {
     g_objectArray.Allocate(count);
+}
+
+// FUNCTION: SPEL 0x004730a0
+void DeleteObjects()
+{
+    g_objectArray.Delete();
 }
 
 // FUNCTION: SPEL 0x00473120

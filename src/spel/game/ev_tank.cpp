@@ -1,6 +1,6 @@
 // The fuel station, where the car is repaired. Original file: RED\Game\prog\ev_tank.cpp. The ones
 // before 0x0042a380 lie between ev_main.cpp and it, so for these the file is a guess. The names
-// are ours. Nothing calls InitTank and UpdateTank.
+// are ours. Nothing calls InitTank, UpdateTank and EndTank.
 //
 // FatalError gets the path and the line of the original source, so they are written out here.
 #include "../dxdraw/initlib.h"
@@ -10,6 +10,7 @@
 #include "../engine/timing.h"
 #include "cm_main.h"
 #include "cm_plr.h"
+#include "events.h"
 #include "gm_clock.h"
 #include "plr_car.h"
 #include "plr_main.h"
@@ -37,7 +38,10 @@ struct Tank
 // GLOBAL: SPEL 0x0051a2b0
 Tank g_tank;
 
+void FUN_0043b070(); // empty
 void FUN_0043b090(); // empty
+
+extern int g_unk0x0054d034; // 0x0054d034
 
 // Makes the way of the camera: round the car, higher and further away with each point.
 // FUNCTION: SPEL 0x00429fd0
@@ -155,4 +159,16 @@ int UpdateTank()
         break;
     }
     return 0;
+}
+
+// Gives the player the old view back.
+// FUNCTION: SPEL 0x0042a4c0
+void EndTank()
+{
+    FUN_0043b070();
+    g_objects[g_playerObject].m_unk0x50 = g_tank.m_unk0x4dc;
+    g_unk0x0054d034 = 1;
+    SetGameState(0);
+    SetView(g_tank.m_oldView);
+    SetCameraKind(g_tank.m_oldCamera);
 }

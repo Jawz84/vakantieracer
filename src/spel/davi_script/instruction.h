@@ -49,6 +49,7 @@ class ScriptInstruction
 {
 public:
     ScriptInstruction(int opcode) { m_opcode = opcode; }
+    // FUNCTION: SPEL 0x004ab260
     ~ScriptInstruction() {}
 
     virtual void Execute(ScriptFrame& frame) = 0;

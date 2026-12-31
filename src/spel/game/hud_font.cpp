@@ -78,3 +78,12 @@ void CHudFont::CopyCapitals()
             m_characters[i] = m_characters[i - 'a' + 'A'];
     }
 }
+
+// Only __max matches: written out, the comparison is compiled differently (docs/COMPILER.md).
+// FUNCTION: SPEL 0x00460ec0
+void CHudFont::RecalculateMaxWidth()
+{
+    m_maxWidth = 0.0f;
+    for (int i = 0; i < HUD_CHARACTER_COUNT; i++)
+        m_maxWidth = __max(m_maxWidth, m_characters[i].m_width);
+}

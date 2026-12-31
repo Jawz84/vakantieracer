@@ -98,6 +98,9 @@ protected:
     std::string m_name;
 };
 
+// SYNTHETIC: SPEL 0x0045fc00
+// ??1CHudObject@@UAE@XZ
+
 // VTABLE: SPEL 0x004e08f8
 class CHudComposite : public CHudObject
 {
@@ -127,11 +130,16 @@ protected:
     float m_height;
 };
 
+// SYNTHETIC: SPEL 0x0045edf0
+// ??_ECHudComposite@@UAEPAXI@Z
+
 // One object of the engine.
 // VTABLE: SPEL 0x004e0948
 class CHudElement : public CHudObject
 {
 public:
+    CHudElement(const std::string& name); // 0x0045f180
+
     void Draw(const HudTransform& parent);
     CHudElement* AsElement();
     const CHudElement* AsElement() const;
@@ -140,6 +148,8 @@ public:
     void Print() const;
 
     void SetObject(int object);
+    void SetAnimation(const std::string& name);
+    void SetAnimation(int animation);
 
 protected:
     int m_object; // -1 without one
@@ -148,5 +158,6 @@ protected:
 #pragma pack(pop)
 
 void SetHudColored(bool isColored); // 0x0045e540
+extern bool g_isHudColored;
 
 #endif

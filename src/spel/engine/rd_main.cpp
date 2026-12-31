@@ -19,7 +19,7 @@
 FILE* OpenFileForReading(const char* name); // 0x004935d0
 void CloseFile(FILE* file);                 // 0x00493740
 void SetLog(int target, int enabled);       // 0x00491450
-void FUN_0042e2c0();                        // 0x0042e2c0
+void ShowNextStep();                        // 0x0042e2c0
 void PlaceObject(int unknown1, const char* name, const char* path, Vector3 angle, Vector3 position, int chunk,
                  int unknown2, int unknown3); // 0x0043f1f0
 
@@ -73,7 +73,7 @@ int Road::GetRoadIndexCount()
 }
 
 // FUNCTION: SPEL 0x0047b660
-void Road::AddRoadTriangle(unsigned short a, unsigned short b, unsigned short c)
+int Road::AddRoadTriangle(int a, int b, int c)
 {
     m_roadMesh.m_indices[m_roadMesh.m_indexCount] = a;
     m_roadMesh.m_indexCount++;
@@ -81,6 +81,7 @@ void Road::AddRoadTriangle(unsigned short a, unsigned short b, unsigned short c)
     m_roadMesh.m_indexCount++;
     m_roadMesh.m_indices[m_roadMesh.m_indexCount] = c;
     m_roadMesh.m_indexCount++;
+    return m_roadMesh.m_indexCount;
 }
 
 // FUNCTION: SPEL 0x0047b6b0
@@ -90,7 +91,7 @@ int Road::GetLandIndexCount()
 }
 
 // FUNCTION: SPEL 0x0047b6c0
-void Road::AddLandTriangle(unsigned short a, unsigned short b, unsigned short c)
+int Road::AddLandTriangle(int a, int b, int c)
 {
     m_landMesh.m_indices[m_landMesh.m_indexCount] = a;
     m_landMesh.m_indexCount++;
@@ -98,6 +99,7 @@ void Road::AddLandTriangle(unsigned short a, unsigned short b, unsigned short c)
     m_landMesh.m_indexCount++;
     m_landMesh.m_indices[m_landMesh.m_indexCount] = c;
     m_landMesh.m_indexCount++;
+    return m_landMesh.m_indexCount;
 }
 
 // FUNCTION: SPEL 0x0047b720
@@ -107,7 +109,7 @@ int Road::GetRailIndexCount()
 }
 
 // FUNCTION: SPEL 0x0047b730
-void Road::AddRailTriangle(unsigned short a, unsigned short b, unsigned short c)
+int Road::AddRailTriangle(int a, int b, int c)
 {
     m_railMesh.m_indices[m_railMesh.m_indexCount] = a;
     m_railMesh.m_indexCount++;
@@ -115,6 +117,7 @@ void Road::AddRailTriangle(unsigned short a, unsigned short b, unsigned short c)
     m_railMesh.m_indexCount++;
     m_railMesh.m_indices[m_railMesh.m_indexCount] = c;
     m_railMesh.m_indexCount++;
+    return m_railMesh.m_indexCount;
 }
 
 // FUNCTION: SPEL 0x0047b780
@@ -124,7 +127,7 @@ int Road::GetExtraIndexCount()
 }
 
 // FUNCTION: SPEL 0x0047b790
-void Road::AddExtraTriangle(unsigned short a, unsigned short b, unsigned short c)
+int Road::AddExtraTriangle(int a, int b, int c)
 {
     m_extraMesh.m_indices[m_extraMesh.m_indexCount] = a;
     m_extraMesh.m_indexCount++;
@@ -132,6 +135,7 @@ void Road::AddExtraTriangle(unsigned short a, unsigned short b, unsigned short c
     m_extraMesh.m_indexCount++;
     m_extraMesh.m_indices[m_extraMesh.m_indexCount] = c;
     m_extraMesh.m_indexCount++;
+    return m_extraMesh.m_indexCount;
 }
 
 // FUNCTION: SPEL 0x0047b800
@@ -216,14 +220,14 @@ void Road::Load(const char* name)
     char orderPath[256];
     sprintf(path, "%s.%s", name, "cmp");
     LoadRails(path);
-    FUN_0042e2c0();
+    ShowNextStep();
     sprintf(path, "%s.%s", name, "dmp");
     LoadWaypoints(path);
-    FUN_0042e2c0();
+    ShowNextStep();
     sprintf(path, "%s.%s", name, "pmp");
     sprintf(orderPath, "%s.%s", name, "rmp");
     LoadChunks(path, orderPath);
-    FUN_0042e2c0();
+    ShowNextStep();
     sprintf(path, "%s.%s", name, "omp");
     LoadObjects(path);
 }
@@ -266,7 +270,7 @@ void Road::LoadChunks(const char* path, const char* orderPath)
         m_chunks.New();
         m_chunks[i] = LoadChunk(file, orderFile);
     }
-    FUN_0042e2c0();
+    ShowNextStep();
     Vector3 previous;
     Vector3 next;
     for (i = 0; i < count - 1; i++)
@@ -288,7 +292,7 @@ void Road::LoadChunks(const char* path, const char* orderPath)
     g_chunks[m_chunks[i]].m_side = g_chunks[m_chunks[i - 1]].m_side;
     g_chunks[m_chunks[i]].m_normal = g_chunks[m_chunks[i - 1]].m_normal;
     g_chunks[m_chunks[i]].m_direction = g_chunks[m_chunks[i - 1]].m_direction;
-    FUN_0042e2c0();
+    ShowNextStep();
     CloseFile(file);
     CloseFile(orderFile);
 }

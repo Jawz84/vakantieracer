@@ -46,6 +46,7 @@ You need the Visual C++ 6.0 Professional or Enterprise CD (the Standard edition 
 - **The order of globals.** Globals that are explicitly set to zero lie in memory in the order of the source. Without the initializer the compiler picks another order. `VRacer.exe` has the order of the source, including 856 bytes that nothing uses (`src/vracer/main.cpp`).
 - **`return` in an `else`.** `if (x) { ... } else return 0;` followed by other `return 0;` lines makes them share one exit. With `if (!x) return 0;` at the top each gets its own (`WinMain`, `VRacer.exe` 0x401250).
 - **`break` or `return 0` in a `switch`.** When every case ends in `break` and `return 0` follows the `switch`, the zero is loaded after the registers are restored (`WndProc`, 0x401440).
+- **`__max` is not the same as writing it out.** `m_maxWidth = __max(m_maxWidth, w)` from `stdlib.h` loads both floats and compares with `fcompp`; `m_maxWidth = m_maxWidth > w ? m_maxWidth : w` compares against memory with `fcomp` and `test ah, 0x41`. The macro only adds parentheses, `(((a) > (b)) ? (a) : (b))`, but only the macro matches (`CHudFont::RecalculateMaxWidth`, 0x460ec0: macro matched, written out 70.3%).
 - **Packed classes.** `Road::GetRecord` reads 4-byte members at 0x8a and 0x8e, so part of the engine was compiled with a packing of 2 or 1.
 
 ## Delphi 5
