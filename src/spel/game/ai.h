@@ -150,6 +150,7 @@ int GetChunkDifference(int a, int b);                // 0x00404280
 void FreeAiRecord(int record);                       // 0x004066b0
 int FindAiRecord(int object);                        // 0x00406720
 int IsPathInUse(int path);                           // 0x00406750
+int HandleRacer(int object);                         // 0x0040f9e0
 int GetNextWaypoint(int waypoint, int* laneModifier); // 0x00408b60
 int IsMovedForward(int from, int to);                // 0x00408e30
 int FindTraffic(int object);                         // 0x0040b990

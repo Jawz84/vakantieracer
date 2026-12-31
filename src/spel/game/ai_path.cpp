@@ -18,12 +18,14 @@
 #include "../engine/ifc_main.h"
 #include "../engine/object.h"
 #include "../engine/rd_drmap.h"
+#include "../engine/rd_main.h"
 #include "../engine/timing.h"
 #include "../engine/waypoint.h"
 #include "ai.h"
 #include "ai_main.h"
 #include "ai_path.h"
 #include "paths.h"
+#include "plr_car.h"
 
 #define SOURCE "D:\\Work\\RED\\Game\\prog\\ai_path.cpp"
 
@@ -31,22 +33,41 @@
 int AddWay(int object, int, int, int, int);                   // 0x00413b20
 int RemoveWay(int index);                                     // 0x00413bd0
 int GetWayUnk0x08(int index);                                 // 0x00413c20
+int GetWayLink(int index, int waypoint, int link);            // 0x00413c40
 int GetWaypointPosition(int waypoint, Vector3* position);     // 0x00414000
 int GetWaypointObjects(int waypoint, int* objects);           // 0x00414030
+int GetLaneCounts(int chunk, int* lanes, int* oppositeLanes); // 0x004140a0
+int GetLane(int chunk, int waypoint);                         // 0x004140e0
 float GetSlowestSpeed(int object, int waypoint);              // 0x00414140
 int GetWaypointLink(int waypoint, int link);                  // 0x004146e0
 float GetSlowestTraffic(int waypoint);                        // 0x00414990
 
 void HoldSpeed(int record, Vector3 position); // 0x00401520
 void DriveRacer(int record);                  // 0x00410250
-
-void FindPaths(int object); // 0x0040e220
-int ScanPath(int record, int way, int depth, int waypoint, float* position, float* nextPosition); // 0x0040eaf0
+void RollCar(int object);                     // 0x00416a00
+void PitchCar(int object);                    // 0x00416b10
+void PutOnGround(int object);                 // 0x00416d50
+void SteerWhileSliding(int record);           // 0x00418150
 
 inline ObjectType& GetObjectType(int object)
 {
     return g_objectTypes[g_objects[object].m_type];
 }
+
+// What ScanPath tried at one waypoint.
+#pragma pack(push, 1)
+struct ScanStep
+{
+    bool m_isTried[3];
+    int m_waypoint;
+};
+
+// A step with a constructor. ScanPath does not call it, so a type of its own is a guess.
+struct ClearScanStep : ScanStep
+{
+    ClearScanStep();
+};
+#pragma pack(pop)
 
 // How far the point of the path was at the last call of FollowPath.
 // GLOBAL: SPEL 0x004f2440
@@ -57,6 +78,15 @@ int g_objectsAhead[10];
 
 // GLOBAL: SPEL 0x005166f8
 PathOption g_pathOptions[PATH_OPTION_COUNT];
+
+// FUNCTION: SPEL 0x0040deb0
+ClearScanStep::ClearScanStep()
+{
+    m_isTried[0] = false;
+    m_isTried[1] = false;
+    m_isTried[2] = false;
+    m_waypoint = -1;
+}
 
 // FUNCTION: SPEL 0x0040ded0
 PathOption::PathOption()
@@ -72,6 +102,28 @@ void PathOption::Reset()
     m_isUsable = true;
     m_speed = FLT_MAX;
     m_waypoint = -1;
+}
+
+// It does nothing with the step, and nothing that was found calls it.
+// FUNCTION: SPEL 0x0040df10
+void MakeScanStep()
+{
+    ClearScanStep step;
+}
+
+// FUNCTION: SPEL 0x0040df20
+void AiWay::ResetWay(int record)
+{
+    m_waypoint = -1;
+    int object;
+    if (record < g_opponentCount)
+        object = g_aiRecords[record].m_object;
+    else
+        object = g_playerObject;
+    m_chunk = g_objects[object].m_chunk;
+    m_previousChunk = -1;
+    m_lapTrigger = 0;
+    m_maxSpeed = 0.0f;
 }
 
 // Keeps how many chunks the car of a record has driven.
@@ -140,6 +192,51 @@ int GetStartWaypoint(int object, int waypoint)
         }
     }
     return waypoint;
+}
+
+// Which paths are free: a slower object in front closes the one ahead, an object beside the car closes
+// the two on that side. Only the objects at the car's own waypoint count.
+// FUNCTION: SPEL 0x0040e220
+void FindPaths(int object)
+{
+    int slower = 0;
+    int onRight = 0;
+    int onLeft = 0;
+    int waypoint = FindNearestWaypoint(object, g_objects[object].m_isOpposite);
+    waypoint = GetStartWaypoint(object, waypoint);
+    int count = g_waypoints[waypoint].m_objectCount;
+    int i;
+    for (i = 0; i < count; i++)
+    {
+        int other = g_waypoints[waypoint].GetObject(i);
+        if (other != object)
+        {
+            int bearing = GetBearing(object, g_objectTypes[g_objects[other].m_type].m_position);
+            if (bearing >= 0x200 && bearing <= 0xe00)
+            {
+                if (bearing >= 0x180 && bearing < 0x600)
+                    onLeft++;
+                else if (bearing > 0xa00 && bearing <= 0xe80)
+                    onRight++;
+            }
+            else if (g_objects[other].m_speed < g_objects[object].m_speed)
+                slower++;
+        }
+    }
+    for (i = 0; i < PATH_OPTION_COUNT; i++)
+        g_pathOptions[i].Reset();
+    if (slower)
+        g_pathOptions[2].m_isUsable = false;
+    if (onRight)
+    {
+        g_pathOptions[0].m_isUsable = false;
+        g_pathOptions[1].m_isUsable = false;
+    }
+    if (onLeft)
+    {
+        g_pathOptions[3].m_isUsable = false;
+        g_pathOptions[4].m_isUsable = false;
+    }
 }
 
 // Which path leads where, and how fast the slowest car on it drives.
@@ -424,6 +521,206 @@ float GetSlowestAhead(int waypoint)
     return slowest;
 }
 
+// Looks for free waypoints ahead, up to the depth: first on the side of the lane of the target (or straight
+// ahead), then on the other two, and a step back where all three are taken. Puts the second and the fourth
+// place of that way in position and nextPosition and returns the first waypoint. When there is no free way,
+// it follows the links two steps, taken or not, and gives -1 with the first place when they end there.
+// FUNCTION: SPEL 0x0040eaf0
+int ScanPath(int record, int way, int depth, int waypoint, float* position, float* nextPosition)
+{
+    int index = 0;
+    ScanStep steps[25];
+    int first, second, third;
+    int chunk;
+    int next;
+    int lanes, oppositeLanes;
+    Vector3 place, corner;
+    if (depth > 25)
+        return -2;
+    if (waypoint < 0)
+        FatalError("Illegal waypoint %d. Function ScanPath: %d", waypoint, 1149);
+    for (int i = 0; i < depth; i++)
+    {
+        steps[i].m_isTried[0] = false;
+        steps[i].m_isTried[1] = false;
+        steps[i].m_isTried[2] = false;
+        steps[i].m_waypoint = -1;
+    }
+    int roadChunk = g_chunkOrder[g_objects[g_aiRecords[record].m_object].m_chunk];
+    while (index < depth)
+    {
+        steps[index].m_waypoint = waypoint;
+        if (record < AI_RECORD_COUNT)
+            chunk = g_objects[g_aiRecords[record].m_object].m_chunk;
+        if (record < OPPONENT_COUNT)
+        {
+            switch (g_aiRecords[record].m_state)
+            {
+            case 0:
+            case 3:
+                first = 1;
+                second = 2;
+                third = 0;
+                break;
+            case 4:
+            case 20:
+            case 21:
+            {
+                int target = g_aiRecords[record].m_target;
+                int laneChunk = g_objects[target].m_chunk;
+                int laneWaypoint = g_objects[target].m_waypoint;
+                int targetLane = GetLane(laneChunk, laneWaypoint);
+                laneChunk = chunk;
+                laneWaypoint = g_objects[g_aiRecords[record].m_object].m_waypoint;
+                int lane = GetLane(laneChunk, laneWaypoint);
+                if (targetLane > lane)
+                {
+                    first = 0;
+                    second = 1;
+                    third = 2;
+                }
+                else if (targetLane < lane)
+                {
+                    first = 2;
+                    second = 1;
+                    third = 0;
+                }
+                else
+                {
+                    first = 1;
+                    second = 2;
+                    third = 0;
+                }
+                break;
+            }
+            default:
+                first = 1;
+                second = 2;
+                third = 0;
+                break;
+            }
+        }
+        bool isFree = false;
+        if (!steps[index].m_isTried[0])
+        {
+            next = GetWayLink(way, waypoint, first);
+            steps[index].m_isTried[0] = true;
+            if (next >= 0 && GetWaypointObjects(next, g_objectsAhead) == 0)
+                isFree = true;
+        }
+        if (!isFree)
+        {
+            while (true)
+            {
+                if (!steps[index].m_isTried[1])
+                {
+                    int found = GetWayLink(way, waypoint, second);
+                    steps[index].m_isTried[1] = true;
+                    if (found >= 0 && GetWaypointObjects(found, g_objectsAhead) == 0)
+                    {
+                        waypoint = found;
+                        index++;
+                        steps[index].m_isTried[0] = false;
+                        steps[index].m_isTried[2] = false;
+                        steps[index].m_isTried[1] = false;
+                        steps[index].m_waypoint = found;
+                        break;
+                    }
+                }
+                if (!steps[index].m_isTried[2])
+                {
+                    int found = GetWayLink(way, waypoint, third);
+                    steps[index].m_isTried[2] = true;
+                    if (found >= 0 && GetWaypointObjects(found, g_objectsAhead) == 0)
+                    {
+                        waypoint = found;
+                        index++;
+                        steps[index].m_isTried[0] = false;
+                        steps[index].m_isTried[2] = false;
+                        steps[index].m_isTried[1] = false;
+                        steps[index].m_waypoint = found;
+                        break;
+                    }
+                }
+                if (index == 0)
+                {
+                    int last = steps[0].m_waypoint;
+                    next = GetWayLink(way, last, first);
+                    if (next < 0)
+                    {
+                        next = GetWayLink(way, last, second);
+                        if (next < 0)
+                            next = GetWayLink(way, last, third);
+                    }
+                    if (next >= 0)
+                    {
+                        GetWaypointPosition(next, &corner);
+                        last = next;
+                        next = GetWayLink(way, last, first);
+                        if (next < 0)
+                        {
+                            next = GetWayLink(way, last, second);
+                            if (next < 0)
+                                next = GetWayLink(way, last, third);
+                        }
+                        if (next > 0)
+                        {
+                            GetWaypointPosition(next, &place);
+                            position[0] = place.x;
+                            position[2] = place.z;
+                            GetLaneCounts(roadChunk, &lanes, &oppositeLanes);
+                            if (oppositeLanes == 1)
+                            {
+                                // The second part takes the height, and the angle is in steps of the
+                                // table of sines instead of radians. The cast is needed for the match.
+                                float x = (position[0] - corner.x) / 2.15f;
+                                float z = (position[1] - corner.y) / 2.15f;
+                                position[0] += x * cos(1024.0) - z * sin(1024.0);
+                                position[2] += (float)(z * cos(1024.0) + x * sin(1024.0));
+                                nextPosition[0] = position[0];
+                                nextPosition[2] = position[2];
+                            }
+                            return next;
+                        }
+                        GetWaypointPosition(last, &place);
+                        position[0] = place.x;
+                        position[2] = place.z;
+                        return -1;
+                    }
+                    if (last > 0)
+                    {
+                        GetWaypointPosition(last, &place);
+                        position[0] = place.x;
+                        position[2] = place.z;
+                        return -1;
+                    }
+                    FatalError("Invalid waypoint: %d File: %s Line: %d", last, SOURCE, 1398);
+                    return -1;
+                }
+                index--;
+                waypoint = steps[index].m_waypoint;
+            }
+        }
+        else
+        {
+            waypoint = next;
+            index++;
+            steps[index].m_isTried[0] = false;
+            steps[index].m_isTried[2] = false;
+            steps[index].m_isTried[1] = false;
+        }
+    }
+    if (steps[2].m_waypoint < 0 || steps[4].m_waypoint < 0 || steps[1].m_waypoint < 0)
+        FatalError("(%s):%d Illegal waypoint in ScanPath", SOURCE, 1426);
+    GetWaypointPosition(steps[2].m_waypoint, &place);
+    position[0] = place.x;
+    position[2] = place.z;
+    GetWaypointPosition(steps[4].m_waypoint, &place);
+    nextPosition[0] = place.x;
+    nextPosition[2] = place.z;
+    return steps[1].m_waypoint;
+}
+
 // Whether a slower object is in front on the waypoint. The height gets the z, and the z is never
 // filled in.
 // FUNCTION: SPEL 0x0040f010
@@ -494,6 +791,22 @@ void FollowWayOfTarget(int record)
     }
     g_aiRecords[record].m_unk0x58 += g_timing.GetUnk0x0c();
     RemoveWay(way);
+}
+
+// Steers further and further to one side without throttle or brake.
+// FUNCTION: SPEL 0x0040f280
+void RollToStop(int record)
+{
+    g_aiRecords[record].m_unk0x94 = 1;
+    g_aiRecords[record].m_steer += g_timing.GetUnk0x0c() * 75.0f;
+    if (g_aiRecords[record].m_steer > 100.0f)
+        g_aiRecords[record].m_steer = 100.0f;
+    g_aiRecords[record].m_unk0x8c = 0.0f;
+    g_aiRecords[record].m_unk0x90 = 0.0f;
+    SteerWhileSliding(record);
+    PutOnGround(g_aiRecords[record].m_object);
+    PitchCar(g_aiRecords[record].m_object);
+    RollCar(g_aiRecords[record].m_object);
 }
 
 // FUNCTION: SPEL 0x0040f310
@@ -583,6 +896,22 @@ int GetWaypointDirection(int object, int waypoint)
     if (bearing < 1024 || bearing > 3072)
         return 1;
     return -1;
+}
+
+// The same as RollToStop, for another state.
+// FUNCTION: SPEL 0x0040f5a0
+void RollAndTurn(int record)
+{
+    g_aiRecords[record].m_unk0x94 = 1;
+    g_aiRecords[record].m_steer += g_timing.GetUnk0x0c() * 75.0f;
+    if (g_aiRecords[record].m_steer > 100.0f)
+        g_aiRecords[record].m_steer = 100.0f;
+    g_aiRecords[record].m_unk0x8c = 0.0f;
+    g_aiRecords[record].m_unk0x90 = 0.0f;
+    SteerWhileSliding(record);
+    PutOnGround(g_aiRecords[record].m_object);
+    PitchCar(g_aiRecords[record].m_object);
+    RollCar(g_aiRecords[record].m_object);
 }
 
 // Drives along a path. At its last point the car of a path of type 8 goes to state 14.

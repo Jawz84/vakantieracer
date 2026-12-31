@@ -11,6 +11,8 @@
 // GLOBAL: SPEL 0x005168a8
 // _Wios_init
 
+#include <windows.h>
+#include <math.h>
 #include <stdlib.h>
 
 #include "../dxdraw/inifile.h"
@@ -19,12 +21,21 @@
 #include "../engine/timing.h"
 #include "../engine/waypoint.h"
 #include "ai.h"
+#include "ai_main.h"
 #include "ai_path.h"
+#include "ai_radio.h"
+#include "car_data.h"
+#include "car_whl.h"
 #include "plr_car.h"
+#include "settings.h"
 
 #define SOURCE "D:\\Work\\RED\\Game\\prog\\ai_racer.cpp"
 
+int IsRacerBraking(int record);                       // 0x004018c0
 void DriveTo(int record, int path, Vector3 position); // 0x00401c10
+void ApplyRules(int record);                          // 0x004060a0
+void HandleAIObject(int record);                      // 0x0040a450
+void KeepTarget(int record);                          // 0x00410740
 int GetWaypointLink(int waypoint, int link);          // 0x004146e0
 int GetLaneTowardTarget(int record);                  // 0x00414a20
 void RollCar(int object);                             // 0x00416a00
@@ -35,6 +46,10 @@ void PutOnGround(int object);                         // 0x00416d50
 // GLOBAL: SPEL 0x004f3e10
 Racer g_racers[OPPONENT_COUNT] = {
     {3, 0, 1, -1}, {3, 0, 2, -1}, {3, 0, 3, -1}, {3, 0, 4, -1}, {3, 0, 5, -1}, {3, 0, 6, -1}};
+
+// The speeds of the cars before the freeze.
+// GLOBAL: SPEL 0x00516740
+Vector3 g_savedSpeeds[AI_RECORD_COUNT];
 
 // GLOBAL: SPEL 0x005168ac
 int g_pastPlaces[OPPONENT_COUNT + 1][20];
@@ -49,6 +64,14 @@ bool g_isFreezeWanted = false;
 // GLOBAL: SPEL 0x00516ade
 bool g_isFrozen = false;
 
+// Nothing that was found calls it.
+// FUNCTION: SPEL 0x0040f9a0
+void SetSavedSpeeds(float speed)
+{
+    for (int i = 0; i < AI_RECORD_COUNT; i++)
+        g_savedSpeeds[i].z = speed;
+}
+
 // FUNCTION: SPEL 0x0040f9c0
 void SetFreezeWanted(bool isFreezeWanted)
 {
@@ -59,6 +82,77 @@ void SetFreezeWanted(bool isFreezeWanted)
 bool AreRacersFrozen()
 {
     return g_isFrozen;
+}
+
+// The object handler of an opponent. With g_tweakMode F11 stops the cars and lets them go on.
+// FUNCTION: SPEL 0x0040f9e0
+int HandleRacer(int object)
+{
+    int i;
+    if (!g_isFrozenByKey && !g_isFrozen)
+    {
+        if (IsKeyDown(VK_F11) && g_tweakMode == 1)
+            g_isFrozenByKey = true;
+        if (g_isFreezeWanted == true)
+            g_isFrozen = true;
+        if (g_isFrozen == true || g_isFrozenByKey == true)
+        {
+            for (i = 0; i < AI_RECORD_COUNT; i++)
+            {
+                int car = g_aiRecords[i].m_object;
+                if (car != -1)
+                {
+                    g_savedSpeeds[i] = g_objects[car].GetVelocity();
+                    g_objects[car].m_sideSpeed = 0.0f;
+                    g_objects[car].m_unk0xb4 = 0.0f;
+                    g_objects[car].m_speed = 0.0f;
+                    g_objects[car].m_pitchSpeed = 0.0f;
+                    g_objects[car].m_turnSpeed = 0.0f;
+                    g_objects[car].m_rollSpeed = 0.0f;
+                }
+            }
+        }
+        while (IsKeyDown(VK_F11))
+            ;
+    }
+    if (g_isFrozenByKey == true || g_isFrozen == true)
+    {
+        if (IsKeyDown(VK_F11) && g_tweakMode == 1)
+            g_isFrozenByKey = false;
+        if (!g_isFreezeWanted)
+            g_isFrozen = false;
+        if (!g_isFrozenByKey && !g_isFrozen)
+        {
+            for (i = 0; i < g_opponentCount; i++)
+            {
+                int car = g_aiRecords[i].m_object;
+                if (car != -1)
+                    g_objects[car].GetVelocity() = g_savedSpeeds[i];
+            }
+        }
+        while (IsKeyDown(VK_F11))
+            ;
+    }
+    int record = FindAiRecord(object);
+    if (record != -1)
+    {
+        if (!g_isFrozenByKey && !g_isFrozen)
+        {
+            ApplyRules(record);
+            HandleAIObject(record);
+        }
+        else
+        {
+            g_objects[object].SlowDown(2.0f);
+            g_objects[object].SlowSideways(2.0f);
+            g_objects[object].SlowTurn(2.0f);
+        }
+    }
+    else
+        FatalError("(%s):%d. Given racer object is not active in Finite State Machine table\n", SOURCE, 350);
+    HandleWheels(object, IsRacerBraking(record));
+    KeepTarget(record);
+    return 1;
 }
 
 // Reads the wanted place for each tenth of the race. The file counts from 1.
@@ -174,6 +268,56 @@ int GetObjectAtPosition(int position)
     return g_aiRecords[i].m_object;
 }
 
+// Makes an opponent faster while it is behind the place that it has to have in this part of the race.
+// FUNCTION: SPEL 0x00410740
+void KeepTarget(int record)
+{
+    int object = g_aiRecords[record].m_object;
+    float part = g_aiStates[g_objects[g_racers[record].m_object].m_ai].m_chunksDriven * 100 /
+                 (g_lapCount * g_chunkCount) * 0.1f;
+    if (part < 0.0f)
+        part = 0.0f;
+    else if (part > 9.0f)
+        part = 9.0f;
+    int wanted = g_aiRecords[record].m_targetPositions[(int)part];
+    float half = part * 2;
+    if (g_pastPlaces[record][(int)half] == -1)
+        g_pastPlaces[record][(int)half] = g_racers[record].m_position;
+    if (wanted == -1)
+    {
+        if (g_aiRecords[record].m_unk0x14 == 1)
+            g_aiCarData[record].m_maxSpeed[1][5] -= g_speedUpFactor;
+        g_aiRecords[record].m_unk0x14 = 0;
+    }
+    else if (wanted < g_racers[record].m_position)
+    {
+        if (g_aiRecords[record].m_unk0x14 != 1)
+        {
+            g_aiCarData[record].m_maxSpeed[1][5] += g_speedUpFactor;
+            g_aiRecords[record].m_unk0x14 = 1;
+        }
+    }
+    else if (wanted > g_racers[record].m_position)
+    {
+        if (g_aiRecords[record].m_unk0x14 != 2)
+            g_aiRecords[record].m_unk0x14 = 2;
+    }
+    else
+    {
+        if (g_aiRecords[record].m_unk0x14 == 1)
+        {
+            if (g_racers[record].m_position == g_opponentCount)
+                return;
+            int next = GetObjectAtPosition(g_racers[record].m_position + 1);
+            int difference = GetChunkDifference(g_objects[object].m_chunk, g_objects[next].m_chunk);
+            if (fabs(difference) < 5)
+                return;
+            g_aiCarData[record].m_maxSpeed[1][5] -= g_speedUpFactor;
+        }
+        g_aiRecords[record].m_unk0x14 = 0;
+    }
+}
+
 // Stands still before the start.
 // FUNCTION: SPEL 0x00410930
 void WaitForStart(int record)
@@ -186,4 +330,25 @@ void WaitForStart(int record)
     PutOnGround(g_aiRecords[record].m_object);
     PitchCar(g_aiRecords[record].m_object);
     RollCar(g_aiRecords[record].m_object);
+}
+
+// Called after a hit of an opponent or a police car. A hit with the player goes on the radio.
+// FUNCTION: SPEL 0x004109d0
+void HandleRacerCollision(int object, int other)
+{
+    int record = FindAiRecord(object);
+    if (record == -1)
+        FatalError("(%s):%d Racer/Cop Collision handler called for non-racer/cop object", SOURCE, 1082);
+    int force = (int)g_hitForce;
+    if (force > 35000)
+        force = 35000;
+    force = (int)(force / 350.0f);
+    int value = (int)(force * 0.12f);
+    if (value < 0)
+        value = 0;
+    else if (value > 12)
+        value = 12;
+    g_aiRecords[record].m_unk0x54 += value;
+    if (other == g_playerObject)
+        g_copRadio.Say(6, object);
 }

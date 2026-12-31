@@ -19,6 +19,8 @@ extern int g_absLevel;       // 0x0054d0ac
 extern int g_gearboxLevel;   // 0x0054d0b0
 extern int g_injectionLevel; // 0x0054d0b4
 
+extern float g_hitForce; // 0x00565b58, in obj_phys.cpp: how hard the last hit was
+
 void UseTurbo(int object, int on);
 int mesh_damage_collision_func(int object);
 
