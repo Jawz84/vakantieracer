@@ -53,4 +53,10 @@ extern int g_roadFormat; // 0x00565b60
 #define g_chunkOrder g_road.m_chunks.m_items
 #define g_chunkOrderCount g_road.m_chunks.m_count
 
+// The chunks after one, and the ones around it. They give 1 when there are more of them, past the start
+// or the finish.
+int CalcStartAndEndChunk(int chunk, int range, int* first, int* last, int* firstWrapped,
+                         int* lastWrapped); // 0x0047caf0
+int GetChunkRange(int chunk, int range, int* first, int* last, int* firstWrapped, int* lastWrapped);
+
 #endif

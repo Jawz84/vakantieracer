@@ -43,6 +43,8 @@ struct Chunk
 
     void Load(FILE* file);
     float GetHeight(float x, float z);
+    void FindTriangle(Vector3 position, int* index, int* kind, int* triangle);
+    unsigned int GetColor(int kind, int index);
     int GetTriangleCount(int kind);
 
     // The part of the four meshes of the road that belongs to this chunk.

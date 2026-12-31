@@ -2,15 +2,33 @@
 #include <windows.h>
 
 #include "../dxdraw/initlib.h"
+#include "collision.h"
 #include "d3dev.h"
+#include "d3dutils.h"
+#include "ifc_main.h"
 #include "mesh.h"
 #include "mesh_list.h"
 #include "obj_dmg.h"
 #include "obj_main.h"
+#include "obj_mstx_cache.h"
 #include "object.h"
 #include "object3d.h"
+#include "rd_main.h"
+#include "texture.h"
+#include "timing.h"
+#include "waypoint.h"
 
 #define SOURCE "D:\\Work\\RED\\Engine\\prog\\obj_main.CPP"
+
+const int SUB_OBJECT_COUNT = 10;
+
+int SlideAlongRail(int object, float time, Vector3* slideVelocity, float hitPart, int* hit);
+void DrawObjectsNormal(int chunk, int range, int unused1, int unused2);
+void DrawObjectsTextured(int chunk, int range, int unused1, int unused2);
+
+// A moving object keeps four decimals of its speed.
+// GLOBAL: SPEL 0x004e0da4
+const float SPEED_STEP = 0.0001f;
 
 // The states for each m_shadeMode.
 // GLOBAL: SPEL 0x00506fd8
@@ -33,6 +51,13 @@ int g_triangleCount;
 
 // GLOBAL: SPEL 0x00563dcc
 int g_indexCount;
+
+// How often the objects were moved, and the time of all frames together. Nothing else uses them.
+// GLOBAL: SPEL 0x00563dd0
+float g_stepCount;
+
+// GLOBAL: SPEL 0x00563dd4
+float g_stepTime;
 
 // The original forgets the file and the line that the message asks for.
 inline int ObjectType::GetMesh()
@@ -64,6 +89,19 @@ inline int ObjectType::FindMesh()
     return mesh;
 }
 
+inline int ObjectType::GetTexture()
+{
+    switch (m_kind)
+    {
+    case 1:
+        return m_texture;
+    case 2:
+        return g_meshItems[g_meshLists[m_list].m_items[m_index]].m_texture;
+    }
+    FatalError("(%s):%d Invalid object type.");
+    return 0;
+}
+
 inline void CountTrianglesInline(int index)
 {
     ObjectType* type = &g_objectTypes[index];
@@ -74,11 +112,27 @@ inline void CountTrianglesInline(int index)
     g_indexCount += g_meshes[mesh].m_indexCount;
 }
 
+// The ones that one can see through have to wait.
+inline void DrawType(int index)
+{
+    if (g_objectTypes[index].m_shadeMode)
+        g_alphaObjects.Add(index);
+    else if (g_objectTypes[index].m_isVisible)
+        g_objectTypes[index].Draw();
+}
+
 inline int Object::FindSubObject(int index)
 {
     if (index >= m_subObjectCount)
         FatalError("%s[%d] : Sub-object not yet initialized (%d)\n", SOURCE, 624, index);
     return m_subObjects[index];
+}
+
+inline void Object::SetSubObject(int index, int type)
+{
+    if (index < 0 || index >= SUB_OBJECT_COUNT)
+        FatalError("%s[%d] : illegal sub-object index (%d)\n", SOURCE, 634, index);
+    m_subObjects[index] = type;
 }
 
 // FUNCTION: SPEL 0x00472c60
@@ -209,6 +263,18 @@ void DeleteObject(int index)
 // SYNTHETIC: SPEL 0x004735e0
 // Object::~Object
 
+// FUNCTION: SPEL 0x00473620
+const std::string& Object::GetName()
+{
+    return m_name;
+}
+
+// FUNCTION: SPEL 0x00473630
+void Object::SetName(const std::string& name)
+{
+    m_name = name;
+}
+
 // FUNCTION: SPEL 0x00473760
 void Object::Create(int index, Vector3 position, Vector3 angle, int mesh, int texture, int (*unk0x68)(int),
                     int (*unk0x70)(int), int state, int sample)
@@ -292,6 +358,40 @@ void Object::SetSubObjectColor(unsigned int color)
     }
 }
 
+// The color goes to that of the road under the object, faster when it drives faster.
+// FUNCTION: SPEL 0x00473c00
+void Object::UpdateColor()
+{
+    int index, kind, number;
+    g_chunks[m_chunk].FindTriangle(g_objectTypes[m_type].m_position, &index, &kind, &number);
+    unsigned int road = g_chunks[m_chunk].GetColor(kind, index);
+    float red = (float)((m_color >> 16) & 0xff);
+    float green = (float)((m_color >> 8) & 0xff);
+    float blue = (float)(m_color & 0xff);
+    float alpha = (float)(m_color >> 24);
+    float speed = (float)fabs(m_speed) * 0.1f + 1.0f;
+    float time = g_timing.GetUnk0x0c();
+    float part = time * speed;
+    red += ((float)((road >> 16) & 0xff) - red) * part;
+    green += ((float)((road >> 8) & 0xff) - green) * part;
+    blue += ((float)(road & 0xff) - blue) * part;
+    m_color = MakeColor(alpha, red, green, blue);
+    red += g_addedRed;
+    green += g_addedGreen;
+    blue += g_addedBlue;
+    if (red > 255.0f)
+        red = 255.0f;
+    if (green > 255.0f)
+        green = 255.0f;
+    if (blue > 255.0f)
+        blue = 255.0f;
+    unsigned int color = MakeColor(alpha, red, green, blue);
+    int mesh = g_objectTypes[m_type].GetMesh();
+    for (int i = 0; i < g_meshes[mesh].m_vertexCount; i++)
+        g_meshes[mesh].m_vertices[i].color = color;
+    SetSubObjectColor(color);
+}
+
 // FUNCTION: SPEL 0x00473ef0
 int Object::GetSubObject(int index)
 {
@@ -304,10 +404,126 @@ int Object::GetDamageLevelCount()
     return g_damages[m_unk0xdc]->m_levelCount;
 }
 
+// Moves the corners of the object's own mesh to where the damage of a region puts them.
+// FUNCTION: SPEL 0x00473f50
+void Object::SetDamageMesh(int region, int level)
+{
+    if (level == -1)
+        return;
+    if (m_unk0xe0 != -1 && m_unk0xdc != -1)
+    {
+        int mesh;
+        Log("Checking object type...\n");
+        switch (g_objectTypes[m_type].m_kind)
+        {
+        case 1:
+            Log("Standard.\n");
+            mesh = g_objectTypes[m_type].m_mesh;
+            break;
+        case 2:
+            Log("Anim.\n");
+            mesh = g_meshItems[g_meshLists[g_objectTypes[m_type].m_list].m_items[g_objectTypes[m_type].m_index]].m_mesh;
+            break;
+        }
+        Log("Hmmm\n");
+        if (m_unk0xdc != mesh)
+            FatalError("%s(%d): Mesh used by object has changed!", SOURCE, 693);
+        Log("Hmmm 1\n");
+        DamageChanges* changes = g_damages[m_unk0xdc]->GetChanges(level, region);
+        Log("Hmmm 2\n");
+        Log("Euh, hallo?\n");
+        Log("l_changes->get_change_count() = %d.\n", changes->m_count);
+        int i = 0;
+        Log("Euh, hallo?\n");
+        while (i < changes->m_count)
+        {
+            Log("Hmmm %d A\n", i);
+            DamageChange* change = &changes->m_items[i];
+            if (g_meshes[m_unk0xdc].m_normalVertexCount)
+            {
+                Log("Hmmm %d B\n", i);
+                D3DVERTEX vertex = g_meshes[m_unk0xdc].GetNormalVertex(change->m_vertex);
+                vertex.x += change->m_offset.x;
+                vertex.y += change->m_offset.y;
+                vertex.z += change->m_offset.z;
+                g_meshes[m_unk0xe0].SetVertex(change->m_vertex, vertex);
+            }
+            if (g_meshes[m_unk0xdc].m_vertexCount)
+            {
+                Log("Hmmm %d C\n", i);
+                D3DLVERTEX vertex = g_meshes[m_unk0xdc].GetVertex(change->m_vertex);
+                vertex.x += change->m_offset.x;
+                vertex.y += change->m_offset.y;
+                vertex.z += change->m_offset.z;
+                g_meshes[m_unk0xe0].SetVertex(change->m_vertex, vertex);
+            }
+            i++;
+            Log("Euh, hallo?\n");
+        }
+        Log("Hmmm %d\n", i);
+    }
+    else
+        Log("%s(%d): Cannot apply damage to uninitialised object.\n", SOURCE, 670);
+}
+
 // FUNCTION: SPEL 0x00474520
 int Object::GetMesh()
 {
     return g_objectTypes[m_type].GetMesh();
+}
+
+// A damaged object is drawn with its own copy of the mesh.
+// FUNCTION: SPEL 0x00474580
+void Object::Draw()
+{
+    if (m_unk0xe0 != -1 && m_unk0xdc != -1)
+    {
+        switch (g_objectTypes[m_type].m_kind)
+        {
+        case 1:
+        {
+            int mesh = g_objectTypes[m_type].m_mesh;
+            g_objectTypes[m_type].m_mesh = m_unk0xe0;
+            if (m_unk0x18 & 2)
+                UpdateColor();
+            DrawType(m_type);
+            CountTrianglesInline(m_type);
+            g_objectTypes[m_type].m_mesh = mesh;
+            break;
+        }
+        case 2:
+            g_objectTypes[m_type].m_mesh = m_unk0xe0;
+            if (m_unk0x18 & 2)
+                UpdateColor();
+            DrawType(m_type);
+            CountTrianglesInline(m_type);
+            g_objectTypes[m_type].m_mesh = -1;
+            break;
+        }
+    }
+    else
+    {
+        g_textureCache.Use(g_objectTypes[m_type].GetTexture());
+        if (m_unk0x18 & 2)
+            UpdateColor();
+        DrawType(m_type);
+        CountTrianglesInline(m_type);
+    }
+    for (int i = 0; i < m_subObjectCount; i++)
+    {
+        int type = m_subObjects[i];
+        D3DMATRIX& matrix = g_objectTypes[type].m_matrix;
+        matrix = MultiplyMatrices(g_objectTypes[m_type].m_matrix, matrix);
+        DrawType(type);
+        CountTriangles(type);
+    }
+}
+
+// Not written yet, like IntegrateRk4: both round the angle with frndint and fistp, and nothing but inline
+// assembly is known to give those. StepObjects needs the names.
+// STUB: SPEL 0x004749e0
+void Object::Integrate(float time, float part, int isHit, int slides, Vector3* slideVelocity)
+{
 }
 
 // Adds a force on the object at a point of it. The height of the point does not matter.
@@ -319,6 +535,367 @@ void Object::AddForce(Vector3 force, Vector3 at)
     m_forceY += force.y;
     m_forceZ += force.z;
     m_torque += at.x * force.z + force.x * at.z;
+}
+
+// Calls the function of every object near the chunk.
+// FUNCTION: SPEL 0x00474d50
+void HandleObjects(int chunk, int range, int unused)
+{
+    int firstWrapped, lastWrapped;
+    int last = g_objectArray.GetLast();
+    int wraps = GetChunkRange(chunk, range, &range, &chunk, &firstWrapped, &lastWrapped);
+    for (int i = 0; i <= last; i++)
+    {
+        if (g_objects[i].m_unk0x58 && g_objectArray.IsUsed(i))
+        {
+            if ((g_objects[i].m_chunk >= range && g_objects[i].m_chunk <= chunk) || g_objects[i].m_unk0x64)
+            {
+                if (g_objects[i].m_unk0x68)
+                    g_objects[i].m_unk0x68(i);
+            }
+            if (wraps && !g_objects[i].m_unk0x64 && g_objects[i].m_chunk >= firstWrapped &&
+                g_objects[i].m_chunk <= lastWrapped)
+            {
+                if (g_objects[i].m_unk0x68)
+                    g_objects[i].m_unk0x68(i);
+            }
+        }
+    }
+}
+
+// FUNCTION: SPEL 0x00474e80
+void DrawObjects(int chunk, int range, int unused1, int unused2)
+{
+    g_triangleCount = 0;
+    g_indexCount = 0;
+    if (g_road.m_unk0x9a == 0)
+    {
+        Log("drawing object textured\n");
+        DrawObjectsTextured(chunk, range, unused1, unused2);
+    }
+    else
+    {
+        Log("drawing normal\n");
+        DrawObjectsNormal(chunk, range, unused1, unused2);
+    }
+    g_alphaObjects.Draw();
+    Log("Ready drawing\n");
+}
+
+// First calls the function that the game set for this, then draws the objects.
+// FUNCTION: SPEL 0x00474f00
+void DrawObjectsNormal(int chunk, int range, int unused1, int unused2)
+{
+    int firstWrapped, lastWrapped;
+    int last = g_objectArray.GetLast();
+    int wraps = CalcStartAndEndChunk(chunk, range, &range, &chunk, &firstWrapped, &lastWrapped);
+    int i;
+    for (i = 0; i <= last; i++)
+    {
+        if (g_objects[i].m_unk0x58 && g_objectArray.IsUsed(i))
+        {
+            if (g_objects[i].m_chunk >= range && g_objects[i].m_chunk <= chunk && g_objects[i].m_unk0x50 &&
+                g_objects[i].m_unk0x3c != -1)
+                CallUnk0x00565224(i);
+            if (wraps && g_objects[i].m_chunk >= firstWrapped && g_objects[i].m_chunk <= lastWrapped &&
+                g_objects[i].m_unk0x50 && g_objects[i].m_unk0x3c != -1)
+                CallUnk0x00565224(i);
+        }
+    }
+    for (i = 0; i <= last; i++)
+    {
+        if (g_objects[i].m_unk0x58 && g_objectArray.IsUsed(i))
+        {
+            if (g_objects[i].m_chunk >= range && g_objects[i].m_chunk <= chunk && g_objects[i].m_unk0x50)
+                g_objects[i].Draw();
+            if (wraps && g_objects[i].m_chunk >= firstWrapped && g_objects[i].m_chunk <= lastWrapped &&
+                g_objects[i].m_unk0x50)
+                g_objects[i].Draw();
+        }
+    }
+}
+
+// First draws the objects that have their pictures in the main texture, so that this has to be set only once.
+// FUNCTION: SPEL 0x00475100
+void DrawObjectsTextured(int chunk, int range, int unused1, int unused2)
+{
+    int count = 0;
+    int firstWrapped, lastWrapped;
+    int last = g_objectArray.GetLast();
+    int wraps = CalcStartAndEndChunk(chunk, range, &range, &chunk, &firstWrapped, &lastWrapped);
+    int i;
+    for (i = 0; i <= last; i++)
+    {
+        if (g_objects[i].m_unk0x58 && g_objectArray.IsUsed(i))
+        {
+            if (g_objects[i].m_chunk >= range && g_objects[i].m_chunk <= chunk && g_objects[i].m_unk0x50)
+                if (g_textures[g_objectTypes[g_objects[i].m_type].GetTexture()].m_isInMainTexture)
+                    g_objects[i].Draw();
+            if (wraps && g_objects[i].m_chunk >= firstWrapped && g_objects[i].m_chunk <= lastWrapped &&
+                g_objects[i].m_unk0x50)
+                if (g_textures[g_objectTypes[g_objects[i].m_type].GetTexture()].m_isInMainTexture)
+                    g_objects[i].Draw();
+            count++;
+        }
+    }
+    for (i = 0; i <= last; i++)
+    {
+        if (g_objects[i].m_unk0x58 && g_objectArray.IsUsed(i))
+        {
+            if (g_objects[i].m_chunk >= range && g_objects[i].m_chunk <= chunk && g_objects[i].m_unk0x50)
+            {
+                if (g_objects[i].m_unk0x3c != -1)
+                    CallUnk0x00565224(i);
+                if (!g_textures[g_objectTypes[g_objects[i].m_type].GetTexture()].m_isInMainTexture)
+                    g_objects[i].Draw();
+            }
+            if (wraps && g_objects[i].m_chunk >= firstWrapped && g_objects[i].m_chunk <= lastWrapped &&
+                g_objects[i].m_unk0x50)
+            {
+                if (g_objects[i].m_unk0x3c != -1)
+                    CallUnk0x00565224(i);
+                if (!g_textures[g_objectTypes[g_objects[i].m_type].GetTexture()].m_isInMainTexture)
+                    g_objects[i].Draw();
+            }
+        }
+    }
+
+    // The original counts the objects, but does not use the number. The compiler leaves the count out when nothing
+    // needs it, so this loop stands for something that is no longer there. What that was is not known.
+    for (int j = 0; j < count; j++)
+    {
+    }
+}
+
+inline void MoveObject(int object, float time, float part, int isHit, int slides, Vector3* slideVelocity)
+{
+    if (time < 0.0f)
+        time = 0.0f;
+    if (g_objects[object].m_unk0x18 & 4)
+        g_objects[object].IntegrateRk4(object, time, part, isHit, slides, slideVelocity);
+    else
+        g_objects[object].Integrate(time, part, isHit, slides, slideVelocity);
+}
+
+// Moves the objects in the chunks near one, in one or more steps, and handles what they hit.
+// FUNCTION: SPEL 0x00475540
+void StepObjects(int chunk, int range, int player)
+{
+    int isHit = 0;
+    float part;
+    Vector3 slideVelocity;
+    float elapsed = g_timing.GetUnk0x0c();
+    g_stepCount += 1.0f;
+    g_stepTime += (g_timing.GetUnk0x0c()); // the parentheses give the order of the original
+    int first, last, firstWrapped, lastWrapped;
+    int wraps = GetChunkRange(chunk, range, &first, &last, &firstWrapped, &lastWrapped);
+    for (int i = 0; i < MOVING_OBJECT_COUNT; i++)
+    {
+        if (g_movingObjects[i].m_isUsed)
+        {
+            int object = g_movingObjects[i].m_object;
+            if (g_objects[object].m_unk0x58 && g_objectArray.IsUsed(object) && g_objects[object].m_hasBody == 1)
+            {
+                g_objects[object].m_sideSpeed = (int)(g_objects[object].m_sideSpeed * 10000.0f) * SPEED_STEP;
+                g_objects[object].m_speed = (int)(g_objects[object].m_speed * 10000.0f) * SPEED_STEP;
+                int at = g_objects[object].m_chunk;
+                float time;
+                int steps;
+                if (object == g_enginePlayer)
+                {
+                    time = elapsed * 0.125f;
+                    steps = 8;
+                }
+                else if (g_objects[object].m_unk0x18 & 4)
+                {
+                    time = elapsed * 0.5f;
+                    steps = 2;
+                }
+                else
+                {
+                    time = elapsed;
+                    steps = 1;
+                }
+                if ((at >= first && at <= last) || g_objects[object].m_unk0x64)
+                {
+                    RemoveFromWaypoint(object);
+                    for (int step = 0; step < steps; step++)
+                    {
+                        if (g_unk0x00565a30 && !(g_objects[object].m_unk0x18 & 8))
+                            part = SweepBox(object, &isHit, time);
+                        else
+                        {
+                            isHit = 0;
+                            part = 1.0f;
+                        }
+                        if ((g_objects[object].m_unk0x18 & 4 || object == g_enginePlayer) && g_unk0x00565a30 &&
+                            SlideAlongRail(object, time, &slideVelocity, part, &isHit))
+                            MoveObject(object, time, part, isHit, 1, &slideVelocity);
+                        else
+                            MoveObject(object, time, part, isHit, 0, &slideVelocity);
+                        g_objectTypes[g_objects[object].m_type].UpdateMatrix();
+                        HandleCollision();
+                        if (IsCollision())
+                        {
+                            if (g_objects[object].m_unk0x70 && !g_objects[object].m_isHit)
+                                g_objects[object].m_unk0x70(object);
+                            g_objects[object].m_isHit = 1;
+                            g_objects[g_collision.m_object].m_isHit = 1;
+                            if (g_collision.m_isBetweenObjects == 1)
+                            {
+                                if (g_objects[g_collision.m_other].m_unk0x70 && !g_objects[g_collision.m_other].m_isHit)
+                                {
+                                    g_objects[g_collision.m_other].m_unk0x70(g_collision.m_other);
+                                    g_objects[g_collision.m_other].m_isHit = 1;
+                                }
+                            }
+                        }
+                        else
+                            g_objects[object].m_isHit = 0;
+                    }
+                    UpdateChunk(object);
+                    if (object == player)
+                    {
+                        if (g_objects[object].m_unk0x18 & 1)
+                            AddToWaypoint(object, 1);
+                    }
+                    else if (g_objects[object].m_unk0x18 & 1)
+                        AddToWaypoint(object, 0);
+                    HandleObject(object);
+                }
+                // The original has the same code again for the chunks past the start or the finish.
+                if (wraps && !g_objects[object].m_unk0x64 && at >= firstWrapped && at <= lastWrapped)
+                {
+                    RemoveFromWaypoint(object);
+                    for (int step = 0; step < steps; step++)
+                    {
+                        if (g_unk0x00565a30 && !(g_objects[object].m_unk0x18 & 8))
+                            part = SweepBox(object, &isHit, time);
+                        else
+                        {
+                            isHit = 0;
+                            part = 1.0f;
+                        }
+                        if ((g_objects[object].m_unk0x18 & 4 || object == g_enginePlayer) && g_unk0x00565a30 &&
+                            SlideAlongRail(object, time, &slideVelocity, part, &isHit))
+                            MoveObject(object, time, part, isHit, 1, &slideVelocity);
+                        else
+                            MoveObject(object, time, part, isHit, 0, &slideVelocity);
+                        g_objectTypes[g_objects[object].m_type].UpdateMatrix();
+                        HandleCollision();
+                        if (IsCollision())
+                        {
+                            if (g_objects[object].m_unk0x70 && !g_objects[object].m_isHit)
+                                g_objects[object].m_unk0x70(object);
+                            g_objects[object].m_isHit = 1;
+                            g_objects[g_collision.m_object].m_isHit = 1;
+                            if (g_collision.m_isBetweenObjects == 1)
+                            {
+                                if (g_objects[g_collision.m_other].m_unk0x70 && !g_objects[g_collision.m_other].m_isHit)
+                                {
+                                    g_objects[g_collision.m_other].m_unk0x70(g_collision.m_other);
+                                    g_objects[g_collision.m_other].m_isHit = 1;
+                                }
+                            }
+                        }
+                        else
+                            g_objects[object].m_isHit = 0;
+                    }
+                    UpdateChunk(object);
+                    if (object == player)
+                    {
+                        if (g_objects[object].m_unk0x18 & 1)
+                            AddToWaypoint(object, 1);
+                    }
+                    else if (g_objects[object].m_unk0x18 & 1)
+                        AddToWaypoint(object, 0);
+                    HandleObject(object);
+                }
+                g_objects[object].ClearForces();
+            }
+        }
+    }
+}
+
+// How an object moves on in the same step after it hit something: with its velocity pushed off the thing, up to
+// the next hit. The velocity of the object itself stays the same. 0 when it hit nothing, could not move at all or
+// moves away already.
+// FUNCTION: SPEL 0x00475c80
+int SlideAlongRail(int object, float time, Vector3* slideVelocity, float hitPart, int* hit)
+{
+    if (hitPart == 0.0f || !IsCollision())
+        return 0;
+    Collision keep = g_collision;
+    Vector3 velocity = g_objects[object].GetVelocity();
+    Vector3 normal = g_collision.m_normal;
+    float s = DotProduct(velocity, normal);
+    if (s > 0.0f)
+        return 0;
+    s -= 10.0f;
+    if (g_objects[object].m_unk0x18 & 0x10)
+    {
+        float push = -(normal.z * s);
+        g_objects[object].m_speed += push;
+    }
+    else
+        g_objects[object].GetVelocity() += normal * -s;
+    int isHit;
+    float part = SweepBox(object, &isHit, time);
+    if (isHit == 1)
+        *hit = 1;
+    *slideVelocity = g_objects[object].GetVelocity() * part;
+    g_objects[object].GetVelocity() = velocity;
+    g_collision = keep;
+    return 1;
+}
+
+// An object can have ten others as parts of it.
+// FUNCTION: SPEL 0x00475e40
+void AddSubObject(int object, int list, int item, Vector3 position, Vector3 angle)
+{
+    int count = g_objects[object].m_subObjectCount;
+    if (count >= SUB_OBJECT_COUNT)
+        FatalError("%s[%d] : No more sub-objects available\n", SOURCE, 1751);
+    int type = CreateObjectType(position, angle, list, item, DoNothing);
+    g_objects[object].SetSubObject(count, type);
+    g_objectTypes[type].m_unk0xa1 = 2;
+    g_objectTypes[type].m_object = object;
+    g_objects[object].m_subObjectCount++;
+    g_objectTypes[type].UpdateMatrix();
+}
+
+// The original does not turn the new one right away, as the function above does.
+// FUNCTION: SPEL 0x00475f50
+void AddSubObjectMesh(int object, int mesh, int texture, Vector3 position, Vector3 angle)
+{
+    int count = g_objects[object].m_subObjectCount;
+    if (count >= SUB_OBJECT_COUNT)
+        FatalError("%s[%d] : No more sub-objects available\n", SOURCE, 1775);
+    int type = CreateMeshType(position, angle, mesh, texture, DoNothing);
+    g_objects[object].SetSubObject(count, type);
+    g_objectTypes[type].m_unk0xa1 = 2;
+    g_objectTypes[type].m_object = object;
+    g_objects[object].m_subObjectCount++;
+}
+
+// FUNCTION: SPEL 0x00476050
+void FreeSubObjects(int object)
+{
+    int count = g_objects[object].m_subObjectCount;
+    if (count >= SUB_OBJECT_COUNT)
+        FatalError("%s[%d] : Illegal amount of subobjects(%d) to free\n", SOURCE, 1797, count);
+    for (int i = 0; i < count; i++)
+    {
+        int type = g_objects[object].FindSubObject(i);
+        g_objectTypes[type].m_isVisible = 0;
+        DeleteObjectType(type);
+    }
+    g_objects[object].m_subObjectCount = 0;
+}
+
+// STUB: SPEL 0x004762b0
+void Object::IntegrateRk4(int object, float time, float part, int isHit, int slides, Vector3* slideVelocity)
+{
 }
 
 // TEMPLATE: SPEL 0x00476820

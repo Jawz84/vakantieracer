@@ -182,6 +182,16 @@ public:
         return m_used[index];
     }
 
+    // The last item that is in use, or -1.
+    int GetLast()
+    {
+        int last = -1;
+        for (int i = 0; i < m_count; i++)
+            if (m_used[i] == 1)
+                last = i;
+        return last;
+    }
+
     T* m_items;
     int m_count;
     int m_free;  // the item that was given out last

@@ -16,6 +16,7 @@ struct ObjectType
 
     int GetMesh();
     int FindMesh();
+    int GetTexture();
     void Update();
     void UpdateMatrix();
     void Draw();

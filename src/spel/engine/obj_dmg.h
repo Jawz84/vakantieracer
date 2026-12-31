@@ -7,6 +7,8 @@
 #include "../t_array.h"
 #include "vector.h"
 
+const int DAMAGE_REGION_COUNT = 8;
+
 // How damage moves the corners of a region of a mesh.
 struct DamageChange
 {
@@ -25,6 +27,14 @@ struct DamageChanges
 struct Damage
 {
     virtual ~Damage();
+
+    DamageChanges* GetChanges(int level, int region)
+    {
+        if (level < 0 || level >= m_levelCount || region < 0 || region >= DAMAGE_REGION_COUNT)
+            FatalError("%s(%d): Invalid parameter: m_levels = %d, p_level = %d, p_region = %d.",
+                       "D:\\Work\\RED\\Engine\\prog\\obj_dmg.inl", 58, m_levelCount, level, region);
+        return &m_levels[level][region];
+    }
 
     int m_levelCount;
     DamageChanges** m_levels;

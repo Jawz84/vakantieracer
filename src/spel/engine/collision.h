@@ -26,6 +26,18 @@ struct BoxHit
     int m_edge;
 };
 
+struct Collision
+{
+    int m_isHit;
+    int m_isBetweenObjects; // 0 when one of the two is the rail
+    int m_object;
+    int m_other;
+    Vector3 m_place;
+    Vector3 m_normal;
+};
+
+extern Collision g_collision; // 0x00565b30
+
 bool IsObjectClear(int object);
 void GetEdgeNormal(Vector3* normal, int edge, Box* box, int angle);
 
@@ -34,6 +46,7 @@ float SweepBox(int object, int* isHit, float time); // 0x0047d4a0
 
 void RecordCollision(Box* box, Box* other, BoxHit* hit);
 void ClearCollision();
+void HandleCollision();
 int IsCollision();
 
 #endif

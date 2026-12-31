@@ -88,6 +88,7 @@ struct Object
         memset(m_subObjects, 0, sizeof(m_subObjects));
     }
 
+    const std::string& GetName();
     void SetName(const std::string& name);
     void Create(int index, Vector3 position, Vector3 angle, int mesh, int texture, int (*unk0x68)(int),
                 int (*unk0x70)(int), int state, int sample);
@@ -95,15 +96,19 @@ struct Object
                         int (*unk0x70)(int), int state, int sample);
     void SetColor(unsigned int color);
     void SetVertexColor(unsigned int color);
+    void UpdateColor();
     void SetDamageMesh(int region, int level);
     unsigned int GetVertexColor();
     void SetSubObjectColor(unsigned int color);
     int GetSubObject(int index);
     int FindSubObject(int index);
+    void SetSubObject(int index, int type);
     int GetDamageLevelCount();
     int GetMesh();
     void Draw();
     void AddForce(Vector3 force, Vector3 at);
+    void Integrate(float time, float part, int isHit, int slides, Vector3* slideVelocity);
+    void IntegrateRk4(int object, float time, float part, int isHit, int slides, Vector3* slideVelocity);
 
     Vector3& GetVelocity() { return *(Vector3*)&m_sideSpeed; }
     Vector3& GetTurnSpeed() { return *(Vector3*)&m_pitchSpeed; }
