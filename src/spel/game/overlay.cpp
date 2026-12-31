@@ -40,6 +40,14 @@ int OverlayRenderUnknownError()
 }
 
 // name guessed
+// FUNCTION: SPEL 0x0046a9fe
+int OverlayInitErrorText(std::string* p_text)
+{
+    FatalError(p_text->c_str());
+    return 0x46a9ed;
+}
+
+// name guessed
 // FUNCTION: SPEL 0x0046aa1c
 int OverlayUnknownError()
 {
