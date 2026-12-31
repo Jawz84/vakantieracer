@@ -13,13 +13,18 @@
 #include <windows.h>
 
 #include "../dxdraw/initlib.h"
+#include "../engine/collision.h"
+#include "../engine/math3d.h"
 #include "../engine/object.h"
+#include "../engine/object3d.h"
 #include "ai.h"
 #include "gm_clock.h"
 #include "plr_car.h"
 #include "plr_main.h"
 #include "settings.h"
 #include "tob_main.h"
+
+void MakeSparks(Vector3 position, Vector3 speed); // 0x004329a0
 
 #define SOURCE "D:\\Work\\RED\\Game\\prog\\plr_main.cpp"
 
@@ -276,6 +281,27 @@ void SetUnk0x0054cff8(int value)
     Clamp(&g_unk0x0054cff8, 0, 100);
 }
 
+// Sparks fly away from the place where the player's car was hit. Nothing calls it.
+// FUNCTION: SPEL 0x0043c440
+void MakeHitSparks()
+{
+    if (!g_collision.m_isHit)
+        FatalError("%s(%d) :collision not active error\n", SOURCE, 438);
+
+    Vector3 position = g_playerMotion.m_position;
+    Vector3 place = g_collision.m_place;
+    int angle = (int)g_objectTypes[g_objects[g_playerObject].m_type].m_angle;
+    Vector3 turned;
+    turned.x = Cosine(angle) * place.x - Sine(angle) * place.z;
+    turned.y = 0.0f;
+    turned.z = Sine(angle) * place.x + Cosine(angle) * place.z;
+    position += turned;
+    float length = Magnitude(turned);
+    Vector3 speed = turned / length;
+    position.y += 3.0f;
+    MakeSparks(position, speed);
+}
+
 // FUNCTION: SPEL 0x0043c5b0
 void AddUnk0x0054cff8(int value)
 {
@@ -311,4 +337,10 @@ void StopRaceTimer()
 {
     g_raceTime = GetTimer(3);
     PauseTimer(3);
+}
+
+// init_player_car calls it.
+// FUNCTION: SPEL 0x0043c720
+void FUN_0043c720()
+{
 }

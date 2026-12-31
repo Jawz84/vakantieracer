@@ -54,6 +54,7 @@ public:
     void UpdatePedals(int object);
     void UpdateStick(int object);
     void Update(int object);
+    void HandleInput(int object); // 0x00456f00
 
     bool IsHornPressed();
 
