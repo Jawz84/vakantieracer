@@ -40,4 +40,10 @@ struct Animation
 extern Animation* g_animations; // 0x00590844
 extern Image* g_images;         // 0x00590860
 
+// A list of images, collected from animations. It ends with -1.
+extern int g_imageList[]; // 0x00590f48
+
+void ClearImageList();                                                // 0x0049bb50
+void AddAnimationImages(const Animation* animations, const int* list); // 0x0049bbd0
+
 #endif

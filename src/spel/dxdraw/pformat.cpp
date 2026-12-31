@@ -6,10 +6,14 @@
 
 #define SOURCE "C:\\libraries\\dxdraw\\Pformat.cpp"
 
-int ConvertColor24(int color); // 0x00496c60
-
 // GLOBAL: SPEL 0x005907c0
 int g_pixelFormatIsReady = 0;
+
+// GLOBAL: SPEL 0x005907c8
+int g_greenBits = 0;
+
+// GLOBAL: SPEL 0x005907cc
+int g_blueBits = 0;
 
 // GLOBAL: SPEL 0x005907d4
 int g_redMask = 0;
@@ -43,6 +47,8 @@ int g_pixelFormat = 0;
 
 // GLOBAL: SPEL 0x00590808
 int g_darkColors = 0;
+
+int ConvertColor24(int color); // 0x00496c60
 
 // FUNCTION: SPEL 0x00496c40
 void SetPixelFormat(int format)

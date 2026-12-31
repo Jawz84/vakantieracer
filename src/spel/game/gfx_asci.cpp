@@ -1,6 +1,7 @@
 // The fonts of the game. Original file: RED\Game\prog\gfx_asci.cpp. The names are ours.
 //
 // FatalError gets the path and the line of the original source, so they are written out here.
+#include "../dxdraw/clipblit.h"
 #include "../dxdraw/initlib.h"
 #include "gfx_asci.h"
 #include "settings.h"
@@ -99,5 +100,5 @@ void LoadFonts()
     SetSpacing(GET_FONT(15), -1, -2);
     SetSpacing(GET_FONT(16), 0, 0);
     if (!g_resolution)
-        SetUnk0x0050ceac(0);
+        SetOnEvenColumns(0);
 }
