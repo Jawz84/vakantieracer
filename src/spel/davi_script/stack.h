@@ -11,6 +11,10 @@
 class ScriptStackValue : public ScriptValue
 {
 public:
+    ScriptStackValue() {}
+    ScriptStackValue(double value) : ScriptValue(value) {}
+    ScriptStackValue(int value) : ScriptValue(value) {}
+    ScriptStackValue(const std::string& value) : ScriptValue(value) {}
     ScriptStackValue(const ScriptValue& value) : ScriptValue(value) {}
 };
 
@@ -34,10 +38,18 @@ public:
     ScriptStackValue Get(int index) const;          // 0x004a5900
     ScriptStackValue GetTop() const;                // 0x004a59c0
     void PushArguments(const ScriptArgs& args);     // 0x004a5a90
+    ScriptArgs PopArguments(int count);             // 0x004a5df0
+    int GetCount() const { return m_values.size(); }
     void Log(int count) const;                      // 0x004a5b10
+    bool Compare(ScriptType type, int operation);   // 0x004a6ca0
     void Calculate(ScriptType type, int operation); // 0x004a5f00
 
 private:
+    int TakeInt();
+    double TakeDouble();
+    bool IsTrue(int value);
+    bool IsTrue(double value);
+
     std::vector<ScriptStackValue> m_values;
 };
 

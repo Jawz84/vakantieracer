@@ -21,6 +21,9 @@ CHudFont* CHudManager::FindFont(const std::string& name)
     return 0;
 }
 
+// SYNTHETIC: SPEL 0x004687a0
+// $CRT_CPP_Initializer
+
 // Creates an overlay string of a type (0 fixed, 1 proportional) and adds it to a composite.
 // FUNCTION: SPEL 0x00467ad0
 CHudString* CHudManager::AddString(CHudComposite* composite, const std::string& name, int length,

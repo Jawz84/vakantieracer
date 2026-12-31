@@ -19,6 +19,9 @@ const char* g_hornAction = "CarHorn";
 // GLOBAL: SPEL 0x0056394c
 Controls* g_controls = 0;
 
+// SYNTHETIC: SPEL 0x00451280
+// $CRT_CPP_Initializer
+
 // It lies between anm_type.cpp and input.CPP, so the file is a guess.
 // FUNCTION: SPEL 0x00451370
 Controls::Controls()

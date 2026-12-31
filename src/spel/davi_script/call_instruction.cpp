@@ -1,6 +1,6 @@
 // The instruction that calls a function.
 // The original has no path of this file; its name and all the names in it are ours.
-#include "instruction.h"
+#include "function.h"
 
 // PushVariableInstruction has the same Read and Write. The linker kept this Read for both classes, and
 // the Write in variable_instruction.cpp, so the other two are only declared.

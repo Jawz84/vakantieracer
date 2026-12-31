@@ -2,6 +2,9 @@
 #include "car_snd.h"
 #include "snd_main.h"
 
+// SYNTHETIC: SPEL 0x0041d7a0
+// $CRT_CPP_Initializer
+
 // FUNCTION: SPEL 0x0041e230
 void EngineSound::Start()
 {

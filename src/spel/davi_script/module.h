@@ -6,11 +6,13 @@
 
 #include "symbol.h"
 
+class ScriptFunction;
+
 class ScriptSymbolList : public std::vector<ScriptSymbol*>
 {
 public:
     ScriptSymbolList();
-    ~ScriptSymbolList(); // 0x004a4e60
+    ~ScriptSymbolList();  // 0x004a4e60
 
     void Add(ScriptSymbol* symbol)
     {

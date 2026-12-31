@@ -3,6 +3,12 @@
 #include "stream.h"
 #include "symbol.h"
 
+// FUNCTION: SPEL 0x004a8950
+bool operator==(const ScriptVariableType& left, const ScriptVariableType& right)
+{
+    return left.m_base == right.m_base && left.m_class == right.m_class;
+}
+
 // The value that a variable of this type starts with. The original makes an object of the text "",
 // which was probably meant to be a string.
 // FUNCTION: SPEL 0x004a8980

@@ -83,6 +83,9 @@
 // LIBRARY: SPEL 0x0045c820
 // ??Hstd@@YA?AV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@0@PBDABV10@@Z
 
+// LIBRARY: SPEL 0x004607d0
+// ?compare@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QBEHABV12@@Z
+
 // LIBRARY: SPEL 0x00466270
 // ?compare@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QBEHPBD@Z
 
@@ -543,8 +546,14 @@
 // LIBRARY: SPEL 0x004aa580
 // ??6?$basic_ostream@DU?$char_traits@D@std@@@std@@QAEAAV01@PBX@Z
 
+// LIBRARY: SPEL 0x004bdf82
+// __Getcvt
+
 // LIBRARY: SPEL 0x004be8de
 // ?setiosflags@std@@YA?AU?$_Smanip@H@1@H@Z
+
+// LIBRARY: SPEL 0x004be8bd
+// ?resetiosflags@std@@YA?AU?$_Smanip@H@1@H@Z
 
 // LIBRARY: SPEL 0x004be90b
 // ?setw@std@@YA?AU?$_Smanip@H@1@H@Z
@@ -578,6 +587,12 @@
 
 // VTABLE: SPEL 0x004e1908
 // class std::num_put<char, class std::ostreambuf_iterator<char, struct std::char_traits<char>>>
+
+// VTABLE: SPEL 0x004e18ec
+// class std::numpunct<char>
+
+// VTABLE: SPEL 0x004e1954
+// class std::ctype<char>
 
 // VTABLE: SPEL 0x004e1984
 // class std::bad_cast

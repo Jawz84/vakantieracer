@@ -1,5 +1,6 @@
 // A script that is loaded and can run. The original has no path of this file; its name and all
 // the names in it are ours.
+#include "function.h"
 #include "log.h"
 #include "unit.h"
 

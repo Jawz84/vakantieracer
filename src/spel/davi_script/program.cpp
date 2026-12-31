@@ -2,6 +2,7 @@
 // file; its name and all the names in it are ours.
 #include <fstream>
 
+#include "function.h"
 #include "log.h"
 #include "program.h"
 #include "unit.h"
@@ -62,7 +63,7 @@ ScriptFunction* ScriptProgram::FindMethod(const std::string& className, const st
     if (!scriptClass)
         throw "Davi-script: GetEvHndl: unknown class '" + className + "'";
     ScriptSymbol* symbol = scriptClass->FindMethod(name);
-    if (symbol && symbol->m_tag == TAG_METHOD && ((ScriptFunction*)symbol)->IsEventHandler())
+    if (symbol && symbol->m_tag == TAG_METHOD && ((ScriptFunction*)symbol)->HasCode())
         return (ScriptFunction*)symbol;
     return 0;
 }
