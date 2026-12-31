@@ -8,6 +8,7 @@
 #include "../engine/ifc_main.h"
 #include "../engine/object.h"
 #include "../engine/rd_main.h"
+#include "../engine/viewport.h"
 #include "../engine/waypoint.h"
 #include "ai.h"
 #include "ai_radio.h"
@@ -118,6 +119,40 @@ void TriggerFog(int object)
     }
 }
 
+inline void SetFog(int isOn, int color, float start, float end)
+{
+    g_d3dDevice.EnableFog(isOn);
+    g_d3dDevice.SetFogColor(color);
+    g_d3dDevice.SetFogStart(start);
+    g_d3dDevice.SetFogEnd(end);
+}
+
+// Trigger 17.
+// FUNCTION: SPEL 0x004407e0
+void TriggerFogEnd(int object)
+{
+    if (g_playerObject == object)
+    {
+        SetFog(0, 0xc8c8ff, 3.5f, 1000.0f);
+        g_isFogChanging = 0;
+    }
+}
+
+// FUNCTION: SPEL 0x00440a90
+void StartFog()
+{
+    if (g_unk0x0054cbc2)
+        SetFog(1, 0xb4b4c8, 3.5f, 1000.0f);
+}
+
+// Nothing calls it.
+// FUNCTION: SPEL 0x00440dc0
+void StopFog()
+{
+    if (g_unk0x0054cbc2)
+        SetFog(0, 0xb4b4c8, 3.5f, 1000.0f);
+}
+
 // FUNCTION: SPEL 0x004411f0
 void init_all_triggers()
 {
@@ -138,6 +173,17 @@ void TriggerUndefined(int)
 // FUNCTION: SPEL 0x00441240
 void TriggerNothing(int)
 {
+}
+
+// Trigger 1.
+// FUNCTION: SPEL 0x00441250
+void TriggerSpeedCamera(int object)
+{
+    if (g_unk0x0054cffc > g_speedLimit && g_objects[object].m_unk0x34 < g_objects[object].m_chunk)
+    {
+        PlaySample("FLITS", 0);
+        StartAction(0, InitFlash, UpdateFlash, EndFlash);
+    }
 }
 
 // The speed limits: triggers 4, 5, 6 and 8.
@@ -163,6 +209,16 @@ void TriggerLimit100(int)
 void TriggerLimit120(int)
 {
     g_speedLimit = 120;
+}
+
+// Trigger 7.
+// FUNCTION: SPEL 0x004412f0
+void TriggerUnk7(int)
+{
+    if (g_isAction9Active)
+        g_isAction9Done = 1;
+    else
+        StartAction(9, InitAction9, UpdateAction9, EndAction9);
 }
 
 // The places that the police radio names: triggers 48 to 57.

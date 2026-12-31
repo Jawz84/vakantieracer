@@ -77,6 +77,8 @@ public:
         SetDiffuse(color);
     }
 
+    void SetBackground(int viewport); // in viewport.h
+
     D3DMATERIAL m_data;
     D3DMATERIALHANDLE m_handle;
     IDirect3DMaterial2* m_material;

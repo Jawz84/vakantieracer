@@ -72,7 +72,10 @@ public:
             FatalError(" %s(%d) : device was not initialised\n", DX3D_DIRECTORY "d3dev.h", 184);
     }
 
+    void EnableFog(int isOn); // in viewport.h
     void SetFogColor(int color);
+    void SetFogStart(float start);
+    void SetFogEnd(float end);
     void SetProjection(D3DMATRIX projection);
     void SetWorld(D3DMATRIX world);
     void SetView(D3DMATRIX view);
@@ -172,6 +175,17 @@ inline void D3dDevice::SetFogColor(int color)
         fog.y = green / 255.0f;
         fog.z = blue / 255.0f;
         g_materials[g_fogMaterial]->SetColor(fog);
+    }
+}
+
+inline void D3dDevice::SetFogStart(float start)
+{
+    m_fogStart = start;
+    if (m_isFogOn)
+    {
+        int error = m_device->SetLightState(D3DLIGHTSTATE_FOGSTART, *(DWORD*)&m_fogStart);
+        if (error)
+            FatalError(" %s(%d) : *FOG* error setting render state <%s>\n", D3DEV_SOURCE, 168, GetDirect3DError(error));
     }
 }
 
