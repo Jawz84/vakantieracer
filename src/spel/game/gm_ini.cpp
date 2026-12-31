@@ -19,6 +19,7 @@
 #include "../dxdraw/inifile.h"
 #include "../dxdraw/initlib.h"
 #include "ai.h"
+#include "car_race.h"
 #include "events.h"
 #include "gfx_main.h"
 #include "gm_config.h"
@@ -26,8 +27,11 @@
 #include "plr_main.h"
 #include "settings.h"
 #include "triggers.h"
+#include "vehicles.h"
 
 #define SOURCE "D:\\Work\\RED\\Game\\prog\\Gm_ini.cpp"
+
+const int NO_RECORD = 0x0fffffff;
 
 // GLOBAL: SPEL 0x0054b910
 int g_stageCount = 0;
@@ -238,6 +242,7 @@ void LoadDifficulty();
 void LoadFog();
 void LoadWaitForVerticalBlank();
 void LoadTextureFilter();
+void LoadRecords();
 void LoadLapCount();
 void LoadWaitScreens();
 void LoadGraphicsOptions();
@@ -251,6 +256,16 @@ void LoadBritish();
 void LoadAiSettings();
 void write_player_info();
 void WriteRacers();
+void ReadCopNames();   // 0x00403d40
+void ExitAnimations(); // 0x004505f0
+
+// This one and the next three lie between gm_clock.cpp and Gm_ini.cpp, so the file is a guess.
+// FUNCTION: SPEL 0x004358c0
+void ReleaseAnimations()
+{
+    Log("release_anim_config\n");
+    ExitAnimations();
+}
 
 // FUNCTION: SPEL 0x00435a20
 void ClearFinished()
@@ -268,6 +283,47 @@ void LoadOptions()
     g_hasCheckpoints = read_ini_value_setting("Options", "BonusCountDown");
     g_isInvulnerable = read_ini_value_setting("Options", "Invulnerable");
     g_hasOpponents = read_ini_value_setting("Options", "opponents");
+}
+
+// FUNCTION: SPEL 0x00435af0
+void LoadSettings()
+{
+    LoadOpponentCount();
+    LoadOptions();
+    LoadLeague();
+    load_track_info();
+    load_player_info();
+    load_etappe_info();
+    load_music_info();
+    LoadBackground();
+    LoadResizeTextures();
+    LoadStartChunk();
+    LoadVisibleChunks();
+    LoadSound3d();
+    LoadFuelPrice();
+    load_racer_info();
+    LoadTextureCopy();
+    LoadCollisionsOff();
+    LoadUpgrades();
+    LoadDifficulty();
+    LoadFog();
+    LoadWaitForVerticalBlank();
+    LoadTextureFilter();
+    LoadRecords();
+    LoadLapCount();
+    LoadWaitScreens();
+    LoadGraphicsOptions();
+    LoadSteeringModel();
+    LoadAiModel();
+    LoadTrafficAiModel();
+    LoadDifficultyModifier();
+    LoadDemo();
+    LoadTweakMode();
+    LoadBritish();
+    LoadAiSettings();
+    ReadCopNames();
+    g_configFiles.Register("CAR_CFG.INI", "Car Configurations");
+    g_vehicles.ReadLeague("Car Configurations", g_league);
 }
 
 // FUNCTION: SPEL 0x00435c90
@@ -427,6 +483,35 @@ void LoadLapCount()
         FatalError("%s (%d) Incorrect value for nr of laps!\nValue %d", SOURCE, 323, g_lapCount);
     if (!g_stages[g_stage].m_isCity)
         g_lapCount = 1;
+}
+
+// Does not match yet: count and wsprintf have changed places in the registers.
+// FUNCTION: SPEL 0x00436550
+void LoadRecords()
+{
+    char key[64];
+    int i, count;
+
+    set_ini_filename(g_configFiles.Find("Game Settings")->c_str());
+    wsprintf(key, "LAP_RECORD_E%d_L%d", g_stage, g_league);
+    g_lapRecord = read_ini_value_setting("BEST TIMES", key);
+    if (g_lapRecord == 0)
+        g_lapRecord = NO_RECORD;
+    wsprintf(key, "RACE_RECORD_E%d_L%d", g_stage, g_league);
+    g_raceRecord = read_ini_value_setting("BEST TIMES", key);
+    if (g_raceRecord == 0)
+        g_raceRecord = NO_RECORD;
+    sprintf(key, "TIME_CHECK_COUNT_E%d_L%d", g_stage, g_league);
+    count = read_ini_value_setting("BEST TIMES", key);
+    if (count < 0 || count >= MAX_TIME_CHECKS)
+        FatalError("%s (%d) Incorrect nr of time checks! Time checks: %d", SOURCE, 362, count);
+    for (i = 0; i < count; i++)
+    {
+        wsprintf(key, "TIME_CHECK_E%d_C%d_L%d", g_stage, i, g_league);
+        g_recordTimeChecks[i] = read_ini_value_setting("BEST TIMES", key);
+        if (g_recordTimeChecks[i] == 0)
+            FatalError("%s (%d) Value not found for checkpoint! Track: %d, Checkpoint: %d", SOURCE, 373, g_stage, i);
+    }
 }
 
 // FUNCTION: SPEL 0x004366c0
@@ -754,6 +839,40 @@ void WriteResults()
     write_player_info();
     WriteRacers();
     WriteRecords();
+}
+
+// Where the opponents finished and what damage they had, for the menu.
+// FUNCTION: SPEL 0x00437600
+void WriteRacers()
+{
+    char key[32];
+    char text[100];
+
+    if (g_hasOpponents)
+    {
+        set_ini_filename(g_configFiles.Find("Game Settings")->c_str());
+        if (g_isFinished)
+        {
+            FinishOpponents();
+            for (int i = 0; i < g_opponentCount; i++)
+            {
+                sprintf(key, "%d", i);
+                sprintf(text, "%d,%d,%d", g_racers[i].m_unk0x00, g_racers[i].m_position, g_racers[i].m_time);
+                write_ini_string_setting("RACERS", key, text);
+                sprintf(key, "DAM%d", i);
+                sprintf(text, "%d,%d,%d,%d,%d,%d,%d,%d", g_racers[i].m_damageMeshes[0],
+                        g_racers[i].m_damageMeshes[1], g_racers[i].m_damageMeshes[2], g_racers[i].m_damageMeshes[3],
+                        g_racers[i].m_damageMeshes[4], g_racers[i].m_damageMeshes[5], g_racers[i].m_damageMeshes[6],
+                        g_racers[i].m_damageMeshes[7]);
+                write_ini_string_setting("RACERS", key, text);
+                sprintf(key, "VAL%d", i);
+                sprintf(text, "%f,%f,%f,%f,%f,%f,%f,%f", g_racers[i].GetDamageValue(0), g_racers[i].GetDamageValue(1),
+                        g_racers[i].GetDamageValue(2), g_racers[i].GetDamageValue(3), g_racers[i].GetDamageValue(4),
+                        g_racers[i].GetDamageValue(5), g_racers[i].GetDamageValue(6), g_racers[i].GetDamageValue(7));
+                write_ini_string_setting("RACERS", key, text);
+            }
+        }
+    }
 }
 
 // FUNCTION: SPEL 0x004377a0

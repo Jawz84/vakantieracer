@@ -89,6 +89,8 @@ struct AiRecord : AiState, AiDriver
 // How an opponent is doing in the race.
 struct Racer
 {
+    float GetDamageValue(int region) { return m_damageValues[region]; }
+
     int m_unk0x00;
     int m_time; // when it finished, in milliseconds
     int m_position; // 0 is the first

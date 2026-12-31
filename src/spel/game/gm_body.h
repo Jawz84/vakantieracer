@@ -12,6 +12,9 @@ int GetUnk0x81();                   // 0x00433fd0: the volume of the other sound
 int GetDebug();                     // 0x00434130
 int GetRenderfocus();               // 0x00434220: the screen that is drawn on
 
+void LoadSkeletSettings(const char* section);
 void LoadPalettes();                          // 0x00434710
+void skelet2d_init(void* instance, int show); // 0x00434af0
+void CloseSkelet();                           // 0x00434b60
 
 #endif
