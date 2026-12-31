@@ -142,6 +142,26 @@ CHudComposite* CHudManager::FindComposite(const std::string& name)
     return object->AsComposite();
 }
 
+// Draws the overlay. An error stops the game.
+// FUNCTION: SPEL 0x00467430
+void CHudManager::Draw()
+{
+    D3DMATRIX view;
+    D3DMATRIX projection;
+    int unk3;
+    int unk4;
+    try {
+        BeginDraw(&view, &projection, &unk3, &unk4);
+        CheckPointer(m_root, std::string("Uninitialized overlay"), std::string(SOURCE), 355);
+        m_root->DrawObject(m_transform);
+        EndDraw(&view, &projection, &unk3, &unk4);
+    } catch (CHudException& exception) {
+        FatalError(exception.GetText().c_str());
+    } catch (...) {
+        FatalError("Unknown error");
+    }
+}
+
 // The comparison needs this stub: a function that calls it also calls others that are not written yet.
 // STUB: SPEL 0x004675e0
 CHudFont* CHudManager::FindFont(const std::string& name)
@@ -181,6 +201,49 @@ CHudString* CHudManager::AddString(CHudComposite* composite, const std::string& 
     string->CreateCharacters(this);
     m_strings.Add(string);
     return string;
+}
+
+// Sets the state of the device for the overlay, and returns the matrices it had.
+// FUNCTION: SPEL 0x00468340
+void CHudManager::BeginDraw(D3DMATRIX* view, D3DMATRIX* projection, int* unk3, int* unk4)
+{
+    DWORD filter;
+    GetDevice()->GetRenderState(D3DRENDERSTATE_TEXTUREMAG, &filter);
+    if (filter == D3DFILTER_LINEAR) {
+        m_wasTextureFilterOn = true;
+    } else {
+        m_wasTextureFilterOn = false;
+    }
+
+    if (m_isTextureFilterOn) {
+        g_d3dDevice.SetTextureFilter(1);
+    } else {
+        g_d3dDevice.SetTextureFilter(0);
+    }
+
+    if (m_isColored && m_isAlphaBlendOn) {
+        GetDevice()->SetRenderState(D3DRENDERSTATE_ALPHABLENDENABLE, TRUE);
+        GetDevice()->SetRenderState(D3DRENDERSTATE_SRCBLEND, D3DBLEND_SRCALPHA);
+        GetDevice()->SetRenderState(D3DRENDERSTATE_DESTBLEND, D3DBLEND_INVSRCALPHA);
+    }
+
+    *view = g_d3dDevice.GetView();
+    g_d3dDevice.SetView(g_identityMatrix);
+    *projection = g_d3dDevice.GetProjection();
+    g_d3dDevice.SetProjection(m_projection);
+}
+
+// Puts back what BeginDraw changed.
+// FUNCTION: SPEL 0x00468590
+void CHudManager::EndDraw(D3DMATRIX* view, D3DMATRIX* projection, int* unk3, int* unk4)
+{
+    g_d3dDevice.SetView(*view);
+    g_d3dDevice.SetProjection(*projection);
+    g_d3dDevice.SetZBuffer(1);
+    if (m_isColored && m_isAlphaBlendOn) {
+        GetDevice()->SetRenderState(D3DRENDERSTATE_ALPHABLENDENABLE, FALSE);
+    }
+    g_d3dDevice.SetTextureFilter(m_wasTextureFilterOn);
 }
 
 // The comparison needs these stubs: AddString calls constructors that are not written yet, and without
