@@ -44,6 +44,16 @@ void CloseViewports();            // 0x0048e3d0
 int AddViewport();                // 0x0048e500
 void SelectViewport(int viewport); // 0x0048e600
 
+// Lets the screen be cleared with the color of this material.
+// FUNCTION: SPEL 0x00441090
+inline void Material::SetBackground(int viewport)
+{
+    m_data.dwRampSize = 1;
+    SetChanged(1);
+    Update();
+    (*g_viewports)[viewport]->SetBackground(m_handle);
+}
+
 // In the fog the screen gets the color of the fog.
 inline void D3dDevice::EnableFog(int isOn)
 {

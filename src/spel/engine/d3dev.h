@@ -189,6 +189,18 @@ inline void D3dDevice::SetFogStart(float start)
     }
 }
 
+// FUNCTION: SPEL 0x00441170
+inline void D3dDevice::SetFogEnd(float end)
+{
+    m_fogEnd = end;
+    if (m_isFogOn)
+    {
+        int error = m_device->SetLightState(D3DLIGHTSTATE_FOGEND, *(DWORD*)&m_fogEnd);
+        if (error)
+            FatalError(" %s(%d) : *FOG* error setting render state <%s>\n", D3DEV_SOURCE, 184, GetDirect3DError(error));
+    }
+}
+
 inline void D3dDevice::EnableAlphaBlend()
 {
     if (!m_isAlphaBlendOn)

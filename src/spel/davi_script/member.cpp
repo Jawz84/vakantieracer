@@ -1,6 +1,7 @@
 // The members of the objects of the program that a script can use.
 // The original has no path of this file; its name and all the names in it are ours.
 #include "items.h"
+#include "stream.h"
 #include "variable.h"
 
 // FUNCTION: SPEL 0x004ad6e0

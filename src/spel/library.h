@@ -211,6 +211,7 @@
 // GLOBAL: SPEL 0x004e1588
 // IID_IDirectSound3DBuffer
 
+
 // The streams of <istream>, <ostream>, <fstream> and <locale>, in the same way.
 // LIBRARY: SPEL 0x0049db50
 // ??1locale@std@@QAE@XZ
@@ -398,6 +399,12 @@
 // LIBRARY: SPEL 0x0049f540
 // ?_Tidy@?$_Tidyfac@V?$codecvt@DDH@std@@@std@@SAXXZ
 
+// LIBRARY: SPEL 0x0049f620
+// ??0?$basic_ostream@DU?$char_traits@D@std@@@std@@QAE@ABV01@@Z
+
+// LIBRARY: SPEL 0x0049f6f0
+// ??_G?$basic_ostream@DU?$char_traits@D@std@@@std@@UAEPAXI@Z
+
 // LIBRARY: SPEL 0x0049f960
 // ?put@?$basic_ostream@DU?$char_traits@D@std@@@std@@QAEAAV12@D@Z
 
@@ -583,6 +590,12 @@
 
 // GLOBAL: SPEL 0x004e1188
 // std::basic_ifstream<char, struct std::char_traits<char>>::`vbtable'
+
+// GLOBAL: SPEL 0x004e1190
+// std::basic_ostream<char, struct std::char_traits<char>>::`vbtable'
+
+// VTABLE: SPEL 0x004e1664
+// class std::basic_ostream<char, struct std::char_traits<char>>
 
 // VTABLE: SPEL 0x004e165c
 // class std::basic_istream<char, struct std::char_traits<char>>

@@ -4,6 +4,7 @@
 #define SCRIPT_H
 
 #include <string>
+#include <vector>
 
 // For the game a ScriptValue is 4 bytes smaller than for the library that fills it, so its files
 // were compiled with another packing. The library writes the second half of a number behind it.

@@ -1,5 +1,7 @@
 // Setting up the race. Original file: RED\Game\prog\gm_init.cpp. The names are ours, except
 // set_game_render_states and set_game_display, which are in messages.
+//
+// FatalError gets the path and the line of the original source, so they are written out here.
 #include <iostream>
 
 // GLOBAL: SPEL 0x0054b90d

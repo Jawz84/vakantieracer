@@ -188,6 +188,23 @@ void CKeyboardDevice::Update()
     }
 }
 
+// The code is that of CMouseDevice::GetValue, and the linker kept only one of them.
+float CKeyboardDevice::GetValue(int command)
+{
+    if (m_isActive)
+    {
+        Container<CInputCommand>& commands = m_commands;
+        int count = m_activeCount;
+        for (int i = 0; i < count; i++)
+        {
+            CInputCommand& active = commands[m_activeCommands[i]];
+            if (active.GetID() == command)
+                return active.m_value;
+        }
+    }
+    return 0.0f;
+}
+
 // FUNCTION: SPEL 0x004b4620
 bool CKeyboardDevice::Init(HINSTANCE instance, HWND window, int number)
 {
@@ -203,6 +220,14 @@ bool CKeyboardDevice::Init(HINSTANCE instance, HWND window, int number)
         THROW_INPUT(SOURCE, 340, "DIError : Failed to set keyboard cooperative level");
     GetDevice()->Acquire();
     return true;
+}
+
+// The code is that of CMouseDevice::Release, and the linker kept only one of them.
+void CKeyboardDevice::Release()
+{
+    if (m_device)
+        GetDevice()->Unacquire();
+    CDirectInputDevice::Release();
 }
 
 // FUNCTION: SPEL 0x004b4780

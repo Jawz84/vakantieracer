@@ -1,5 +1,6 @@
 // What all the variables of a script share.
 // The original has no path of this file; its name and all the names in it are ours.
+#include "stream.h"
 #include "variable.h"
 
 // FUNCTION: SPEL 0x004a9b20

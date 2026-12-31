@@ -4,13 +4,12 @@
 //
 // FatalError gets the path and the line of the original source, so they are written out here.
 #include "../dxdraw/initlib.h"
+#include "../dxdraw/rcpcx.h"
 #include "../dxdraw/surface.h"
+#include "gm_body.h"
 #include "settings.h"
 
 #define SOURCE "D:\\Work\\RED\\Game\\prog\\gfx_sky.cpp"
-
-int GetRenderfocus();                                                         // 0x00434220
-IDirectDrawSurface* LoadPicture(const char* name, int* width, int* height); // 0x004948f0
 
 // GLOBAL: SPEL 0x0053ea28
 IDirectDrawSurface* g_sky = 0;

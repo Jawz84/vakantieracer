@@ -1,6 +1,7 @@
 // The parameters of the functions of a script.
 // The original has no path of this file; its name and all the names in it are ours.
 #include "function.h"
+#include "stream.h"
 #include "warning.h"
 
 // The parameter of a method that is the object itself.

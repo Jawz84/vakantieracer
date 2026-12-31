@@ -17,6 +17,7 @@
 #include "../dxdraw/initlib.h"
 #include "../dxdraw/surface.h"
 #include "../engine/d3dlib.h"
+#include "../engine/object.h"
 #include "../engine/object3d.h"
 #include "../engine/obj_mstx_cache.h"
 #include "../engine/texture.h"

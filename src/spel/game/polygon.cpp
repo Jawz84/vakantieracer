@@ -62,6 +62,20 @@ CPolygon::CPolygon(const CPolygon& other)
     }
 }
 
+// FUNCTION: SPEL 0x0045d660
+CPolygon& CPolygon::operator=(const CPolygon& other)
+{
+    Destroy();
+    Create(other.m_capacity);
+    m_count = other.m_count;
+    for (int i = 0; i < m_count; i++)
+    {
+        m_corners[i] = other.GetCorner(i);
+        m_textures[i] = other.GetTexture(i);
+    }
+    return *this;
+}
+
 // Returns -1 when the corners do not fit.
 // FUNCTION: SPEL 0x0045d700
 int CPolygon::CopyCorners(const CPolygon& other)

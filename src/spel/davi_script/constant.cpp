@@ -1,5 +1,6 @@
 // The constants of a script.
 // The original has no path of this file; its name and all the names in it are ours.
+#include "stream.h"
 #include "variable.h"
 #include "warning.h"
 

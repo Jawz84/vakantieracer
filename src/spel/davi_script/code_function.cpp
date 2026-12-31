@@ -1,6 +1,7 @@
 // The functions that are written in the script itself.
 // The original has no path of this file; its name and all the names in it are ours.
 #include "function.h"
+#include "stream.h"
 
 // FUNCTION: SPEL 0x004aacb0
 bool CodeFunction::HasCode() const

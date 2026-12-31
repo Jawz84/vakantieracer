@@ -5,6 +5,7 @@
 #include "light.h"
 
 #include "../t_array.h"
+#include "vector.h" // before d3d.h, for the operators
 
 #include <d3d.h>
 
@@ -13,6 +14,7 @@
 class Light
 {
 public:
+    ~Light() { Release(); }
     void Release();
 
 private:

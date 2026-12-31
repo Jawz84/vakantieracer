@@ -1,6 +1,7 @@
 // The methods of the classes of a script.
 // The original has no path of this file; its name and all the names in it are ours.
 #include "function.h"
+#include "stream.h"
 
 // The original has the code of the first two cases twice as well.
 // FUNCTION: SPEL 0x004a8e70

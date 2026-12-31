@@ -1,5 +1,13 @@
 // The console of the race. Original file: RED\Game\prog\RaceConsole.cpp. The names of the functions
 // are ours.
+#include <iostream>
+
+// GLOBAL: SPEL 0x00563955
+// _Ios_init
+
+// GLOBAL: SPEL 0x00563954
+// _Wios_init
+
 #include "raceconsole.h"
 
 #include "../dxdraw/initlib.h"

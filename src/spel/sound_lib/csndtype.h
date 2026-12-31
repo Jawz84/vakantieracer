@@ -44,4 +44,7 @@ public:
     std::string m_name;
 };
 
+// SYNTHETIC: SPEL 0x00471890
+// ??_ECSndType@@UAEPAXI@Z
+
 #endif

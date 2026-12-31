@@ -7,6 +7,7 @@
 // FUNCTION: SPEL 0x00459750
 RVar::RVar()
 {
+    // STRING: SPEL 0x0056395c
     m_name = "";
     m_unk0x14 = false;
 }

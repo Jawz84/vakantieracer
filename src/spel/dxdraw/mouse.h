@@ -2,6 +2,7 @@
 #ifndef MOUSE_H
 #define MOUSE_H
 
+const int MOUSE_WINDOWS = 1;
 const int MOUSE_ANIMATION = 2;
 
 extern int g_mouseIsReady; // 0x0059ae0c
