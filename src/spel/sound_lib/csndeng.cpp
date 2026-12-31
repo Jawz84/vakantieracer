@@ -106,6 +106,43 @@ int CSndEngine::GetGroup(const char* name)
     return 0;
 }
 
+// Gives the bits of the groups in a text such as "a|b". The only difference that the comparison shows is the
+// call of strchr: that is at 0x004c9590, but data/spel.csv has the name at 0x004c9580.
+// FUNCTION: SPEL 0x004723f0
+int CSndEngine::ParseGroups(const char* text)
+{
+    char name[256];
+    int groups = 0;
+    const char* start = text;
+    while (strlen(start) != 0)
+    {
+        const char* end = strchr(start, '|');
+        if (!end)
+            strcpy(name, start);
+        else
+        {
+            strncpy(name, start, end - start);
+            name[end - start] = 0;
+        }
+
+        int group = GetGroup(name);
+        if (!group)
+        {
+            Dump();
+            FatalError("%s (%d) Sample group %s not found while parsing sample groups.", SOURCE, 278, name);
+        }
+        groups |= group;
+
+        if (!end)
+            start = text + strlen(text);
+        else if (strlen(end) <= 1)
+            start = text + strlen(text);
+        else
+            start = end + 1;
+    }
+    return groups;
+}
+
 // FUNCTION: SPEL 0x00472510
 void CSndEngine::ReadGroups()
 {

@@ -13,9 +13,9 @@ public:
     virtual ~CKeyboardDevice(); // 0x004b4220
 
     virtual bool Init(HINSTANCE instance, HWND window, int number); // 0x004b4620
-    virtual void Release();
-    virtual void Update(); // 0x004b44d0
-    virtual float GetValue(int command);
+    virtual void Release();                                         // the code of 0x004b6090
+    virtual void Update();                                          // 0x004b44d0
+    virtual float GetValue(int command);                            // the code of 0x004b5e00
 
     void AddCommands();                                     // 0x004b4270
     void ReadState();                                       // 0x004b4390

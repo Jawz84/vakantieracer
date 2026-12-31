@@ -1,6 +1,6 @@
 // The particle systems: an emitter lets particles fly for a while. Defined in Par_main.cpp. The
-// names of the classes, Add, Remove, Draw and DoDraw come from messages in the program. The other
-// names are ours.
+// names of the classes, Add, Remove, Draw, DoDraw and the functions for particle systems come from
+// messages in the program. The other names are ours.
 #ifndef PAR_MAIN_H
 #define PAR_MAIN_H
 
@@ -95,5 +95,24 @@ public:
     CEmitter* m_previous;
 };
 #pragma pack(pop)
+
+// Named after the messages of CreateParticleSystem. The waves are at the left and the right wheel.
+enum ParticleKind
+{
+    PARTICLES_SPARK = 1,
+    PARTICLES_LEAF,
+    PARTICLES_BIRD,
+    PARTICLES_MAIL,
+    PARTICLES_TRASH,
+    PARTICLES_PAPER,
+    PARTICLES_CAR_PART,
+    PARTICLES_DIRT,
+    PARTICLES_DIRTPIECE,
+    PARTICLES_WATER,
+    PARTICLES_WAVE_LEFT,
+    PARTICLES_WAVE_RIGHT
+};
+
+bool CreateParticleSystem(int kind, D3DMATRIX matrix, Vector3 velocity, Vector3 angle); // 0x004462d0
 
 #endif

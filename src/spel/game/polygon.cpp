@@ -2,6 +2,10 @@
 // Hud_Composite.cpp, and only gfx_shdw.cpp and the functions before it use it. The names are ours.
 #include "polygon.h"
 
+#include "../engine/animsys.h"
+#include "../engine/d3dev.h"
+#include "settings.h"
+
 // FUNCTION: SPEL 0x0045d4a0
 CPolygon::CPolygon()
 {
@@ -56,6 +60,20 @@ CPolygon::CPolygon(const CPolygon& other)
         m_corners[i] = other.GetCorner(i);
         m_textures[i] = other.GetTexture(i);
     }
+}
+
+// FUNCTION: SPEL 0x0045d660
+CPolygon& CPolygon::operator=(const CPolygon& other)
+{
+    Destroy();
+    Create(other.m_capacity);
+    m_count = other.m_count;
+    for (int i = 0; i < m_count; i++)
+    {
+        m_corners[i] = other.GetCorner(i);
+        m_textures[i] = other.GetTexture(i);
+    }
+    return *this;
 }
 
 // Returns -1 when the corners do not fit.
@@ -133,4 +151,30 @@ void CPolygon::Add(Vector3 corner, Vector3 texture)
 int CPolygon::GetCount() const
 {
     return m_count;
+}
+
+// FUNCTION: SPEL 0x0045d960
+void CPolygon::Draw(unsigned int color)
+{
+    if (m_count < 3)
+        return;
+    D3DLVERTEX* vertices = new D3DLVERTEX[m_count];
+    for (int i = 0; i < m_count; i++)
+    {
+        vertices[i].x = m_corners[i].x;
+        vertices[i].y = m_corners[i].y;
+        vertices[i].z = m_corners[i].z;
+        vertices[i].specular = 0xff000000;
+        vertices[i].color = color;
+        vertices[i].tu = m_textures[i].x;
+        vertices[i].tv = m_textures[i].y;
+    }
+    int texture = g_animSystem.FindTexture("S_SHADOW.PCX");
+    if (g_unk0x0054cbc2)
+    {
+        g_materials[g_defaultMaterial]->SetTexture(texture);
+        g_d3dDevice.SetTexture(texture);
+    }
+    GetDevice()->DrawPrimitive(D3DPT_TRIANGLEFAN, D3DVT_LVERTEX, vertices, m_count, D3DDP_WAIT);
+    delete[] vertices;
 }

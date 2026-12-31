@@ -25,8 +25,26 @@ class EngineSound
 public:
     EngineSound();
     ~EngineSound();
+    void ReadRange(const char* section, const char* key, SoundRange* range);
+    void Load(int car, const char* file);
+    void ReadGearA(const char* section);
+    void ReadGearB(const char* section);
+    void ReadStationary(const char* section);
+    void ReadCylinders(const char* section);
+    void CreateMinimumRpm();
+    int GetMinimumRpm(int gear);
+    void SetMinimumRpm(int gear, int rpm);
+    void FreeMinimumRpm();
+    void ReadSettings(int car, const char* file);
     void Start();
     void Stop();
+    void UpdateSound(int source, Container<SoundRange>& ranges, int rpm, int gear);
+    void UpdateCylinders(int rpm, int gear);
+    void PlayLoop(int source);
+    void PlayLoops();
+    void Update(int gear, int rpm, int unknown);
+
+    void PlayOnce(int source) { g_sndEngine.m_sources.Get(source)->Play(0); }
 
     int m_gearCount;
     int m_isStarted;

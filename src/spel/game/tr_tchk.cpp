@@ -1,17 +1,17 @@
 // The time checks, and the functions of the other triggers in the road. Original file:
 // RED\Game\prog\tr_tchk.cpp. Only CheckLapTime names it, in a message: the rest lies between
-// Tr_finis.cpp and Main.cpp, in files whose names are not known. The names are ours, except
-// init_all_triggers. docs/reference/race.md lists the triggers.
+// Tr_finis.cpp and Main.cpp, in files whose names are not known. Triggers 13 and 9 have files of
+// their own, tr_start.cpp and tr_zero.cpp. The names are ours, except init_all_triggers.
+// docs/reference/race.md lists the triggers.
 //
 // FatalError gets the path and the line of the original source, so they are written out here.
 #include "../dxdraw/initlib.h"
 #include "../engine/ifc_main.h"
 #include "../engine/object.h"
-#include "../engine/rd_main.h"
+#include "../engine/viewport.h"
 #include "../engine/waypoint.h"
 #include "ai.h"
 #include "ai_radio.h"
-#include "car_race.h"
 #include "events.h"
 #include "gm_clock.h"
 #include "plr_car.h"
@@ -23,9 +23,9 @@
 
 const int TRIGGER_COUNT = 58;
 
-// Set by trigger 9. Nothing reads it.
-// GLOBAL: SPEL 0x0054d048
-int g_isAtZeroChunk = 0;
+// Nothing sets it to 1, so the color of the fog never changes.
+// GLOBAL: SPEL 0x0054e2e8
+int g_isFogChanging = 0;
 
 // The color changes once in so many frames.
 // GLOBAL: SPEL 0x0054e2f0
@@ -79,9 +79,6 @@ int g_checkpointCount = 0;
 // GLOBAL: SPEL 0x004feaa8
 int g_speedLimit = -1;
 
-// GLOBAL: SPEL 0x004feed4
-int g_isStartAhead = 1;
-
 // GLOBAL: SPEL 0x004feab0
 void (*g_triggers[256])(int object) = {
     0, TriggerSpeedCamera, TriggerRepair, TriggerNothing, TriggerLimit50, TriggerLimit70, TriggerLimit100,
@@ -114,6 +111,40 @@ void TriggerFog(int object)
     }
 }
 
+inline void SetFog(int isOn, int color, float start, float end)
+{
+    g_d3dDevice.EnableFog(isOn);
+    g_d3dDevice.SetFogColor(color);
+    g_d3dDevice.SetFogStart(start);
+    g_d3dDevice.SetFogEnd(end);
+}
+
+// Trigger 17.
+// FUNCTION: SPEL 0x004407e0
+void TriggerFogEnd(int object)
+{
+    if (g_playerObject == object)
+    {
+        SetFog(0, 0xc8c8ff, 3.5f, 1000.0f);
+        g_isFogChanging = 0;
+    }
+}
+
+// FUNCTION: SPEL 0x00440a90
+void StartFog()
+{
+    if (g_unk0x0054cbc2)
+        SetFog(1, 0xb4b4c8, 3.5f, 1000.0f);
+}
+
+// Nothing calls it.
+// FUNCTION: SPEL 0x00440dc0
+void StopFog()
+{
+    if (g_unk0x0054cbc2)
+        SetFog(0, 0xb4b4c8, 3.5f, 1000.0f);
+}
+
 // FUNCTION: SPEL 0x004411f0
 void init_all_triggers()
 {
@@ -134,6 +165,17 @@ void TriggerUndefined(int)
 // FUNCTION: SPEL 0x00441240
 void TriggerNothing(int)
 {
+}
+
+// Trigger 1.
+// FUNCTION: SPEL 0x00441250
+void TriggerSpeedCamera(int object)
+{
+    if (g_unk0x0054cffc > g_speedLimit && g_objects[object].m_unk0x34 < g_objects[object].m_chunk)
+    {
+        PlaySample("FLITS", 0);
+        StartAction(0, InitFlash, UpdateFlash, EndFlash);
+    }
 }
 
 // The speed limits: triggers 4, 5, 6 and 8.
@@ -159,6 +201,16 @@ void TriggerLimit100(int)
 void TriggerLimit120(int)
 {
     g_speedLimit = 120;
+}
+
+// Trigger 7.
+// FUNCTION: SPEL 0x004412f0
+void TriggerUnk7(int)
+{
+    if (g_isAction9Active)
+        g_isAction9Done = 1;
+    else
+        StartAction(9, InitAction9, UpdateAction9, EndAction9);
 }
 
 // The places that the police radio names: triggers 48 to 57.
@@ -220,34 +272,6 @@ void TriggerPlace56(int)
 void TriggerPlace57(int)
 {
     g_copRadio.SetPlace(57);
-}
-
-// Trigger 13. It starts the clocks, once.
-// FUNCTION: SPEL 0x00441470
-void TriggerStart(int)
-{
-    if (g_isStartAhead)
-    {
-        ResetTimer(0);
-        ResetTimer(11);
-        StartRaceTimer();
-        StartOpponentTimers();
-        g_isStartAhead = 0;
-    }
-}
-
-// The place in the track before the start line, or 0.
-// FUNCTION: SPEL 0x004414a0
-int FindStart()
-{
-    int count = g_chunkOrderCount;
-    for (int i = 0; i < count; i++)
-    {
-        Chunk* chunk = &g_chunks[g_chunkOrder[i]];
-        if (chunk->m_triggers[0] == 13 || chunk->m_triggers[1] == 13)
-            return WrapChunk(i - 1);
-    }
-    return 0;
 }
 
 // Trigger 2.
@@ -316,12 +340,4 @@ void TriggerCheckpoint(int object)
         g_message = 44;
         g_unk0x0054e3ec = 1;
     }
-}
-
-// Trigger 9.
-// FUNCTION: SPEL 0x004417e0
-void TriggerZeroChunk(int object)
-{
-    if (object == g_playerObject)
-        g_isAtZeroChunk = 1;
 }

@@ -2,7 +2,7 @@
 #ifndef AI_TRAF_H
 #define AI_TRAF_H
 
-const int TRAFFIC_TYPE_COUNT = 25; // a guess
+const int TRAFFIC_TYPE_COUNT = 20; // there is no room for more before g_trafficRules
 
 // A type of car in the traffic. Its size is odd, so it is packed.
 #pragma pack(push, 1)

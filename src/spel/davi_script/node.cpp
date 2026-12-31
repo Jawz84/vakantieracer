@@ -2,6 +2,7 @@
 // part of the compiler that came along. The original has no path of this file; its name and all the
 // names in it are ours.
 #include "node.h"
+#include "stream.h"
 
 // Nothing found so far shows what the second argument is for.
 // FUNCTION: SPEL 0x004a9a80

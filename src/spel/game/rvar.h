@@ -139,7 +139,7 @@ public:
     RVars();
     ~RVars();
 
-    bool Add(const RVar* variable, std::string type); // 0x0045a220
+    bool Add(const RVar* variable, std::string type);
     void Remove(const RVar* variable);
     bool Find(const std::string& name, RVar*& variable);
     bool AddType(RVarType* type);

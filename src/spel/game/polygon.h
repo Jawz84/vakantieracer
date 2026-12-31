@@ -25,6 +25,7 @@ public:
     void Add(Vector3 corner);
     void Add(Vector3 corner, Vector3 texture);
     int GetCount() const;
+    void Draw(unsigned int color);
 
 private:
     int m_count;

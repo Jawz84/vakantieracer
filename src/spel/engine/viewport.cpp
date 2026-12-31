@@ -8,6 +8,10 @@
 
 #define SOURCE "C:\\libraries\\dx3d\\Viewport.cpp"
 
+// The material that the screen is cleared with when there is no fog. Nothing sets it.
+// GLOBAL: SPEL 0x00509ffc
+int g_backgroundMaterial = -1;
+
 // GLOBAL: SPEL 0x0058b2a0
 T_ARRAY<Viewport*>* g_viewports;
 

@@ -35,7 +35,7 @@ template <class T>
 class Creator
 {
 public:
-    Creator() : m_name("CBase") {}
+    Creator();
     ~Creator() {}
 
     virtual T* Create() = 0;
@@ -47,46 +47,61 @@ template <class T>
 class FactoryManager
 {
 public:
-    ~FactoryManager()
-    {
-        int count = m_objects.Count();
-        for (int i = 0; i < count; i++)
-            RemoveObject(0);
-    }
-
-    void CreateObject(const std::string& name)
-    {
-        int index = FindCreator(name);
-        if (index == -1)
-            THROW_FACMAN(FACTORY_SOURCE, 71, std::string("Unable to find typecreator :") + name);
-        m_objects.Add(m_creators[index]->Create());
-    }
-
-    void RemoveObject(int index)
-    {
-        if (index < 0 || index >= m_objects.Count())
-            THROW_FACMAN(FACTORY_SOURCE, 84,
-                         FormatString("Illegal object-index to remove : %d", index));
-        delete m_objects[index];
-        m_objects.Remove(index, REMOVE_KEEP_ORDER);
-    }
+    ~FactoryManager();
+    void CreateObject(const std::string& name);
+    void RemoveObject(int index);
 
     int Count() { return m_objects.Count(); }
     T* Get(int index) { return m_objects[index]; }
 
-    int FindCreator(const std::string& name)
-    {
-        int count = m_creators.Count();
-        for (int i = 0; i < count; i++)
-        {
-            if (!strcmpi(m_creators[i]->m_name.c_str(), name.c_str()))
-                return i;
-        }
-        return -1;
-    }
+    int FindCreator(const std::string& name);
 
     Container<T*> m_objects;
     Container<Creator<T>*> m_creators;
 };
+
+template <class T>
+Creator<T>::Creator() : m_name("CBase")
+{
+}
+
+template <class T>
+FactoryManager<T>::~FactoryManager()
+{
+    int count = m_objects.Count();
+    for (int i = 0; i < count; i++)
+        RemoveObject(0);
+}
+
+template <class T>
+void FactoryManager<T>::CreateObject(const std::string& name)
+{
+    int index = FindCreator(name);
+    if (index == -1)
+        THROW_FACMAN(FACTORY_SOURCE, 71, std::string("Unable to find typecreator :") + name);
+    m_objects.Add(m_creators[index]->Create());
+}
+
+template <class T>
+void FactoryManager<T>::RemoveObject(int index)
+{
+    if (index < 0 || index >= m_objects.Count())
+        THROW_FACMAN(FACTORY_SOURCE, 84,
+                     FormatString("Illegal object-index to remove : %d", index));
+    delete m_objects[index];
+    m_objects.Remove(index, REMOVE_KEEP_ORDER);
+}
+
+template <class T>
+int FactoryManager<T>::FindCreator(const std::string& name)
+{
+    int count = m_creators.Count();
+    for (int i = 0; i < count; i++)
+    {
+        if (!strcmpi(m_creators[i]->m_name.c_str(), name.c_str()))
+            return i;
+    }
+    return -1;
+}
 
 #endif

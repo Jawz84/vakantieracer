@@ -10,17 +10,31 @@
 // _Wios_init
 
 #include <math.h>
+#include <stdio.h>
 #include <stdlib.h>
 
+#include "../dxdraw/inifile.h"
+#include "../dxdraw/pal.h"
+#include "../dxdraw/rcpcx.h"
+#include "../engine/ifc_main.h"
+#include "../engine/math3d.h"
 #include "../engine/mesh.h"
 #include "../engine/object.h"
+#include "../engine/rd_main.h"
+#include "../engine/texture.h"
 #include "../engine/timing.h"
+#include "../engine/waypoint.h"
 #include "ai.h"
 #include "car_data.h"
 #include "plr_car.h"
 #include "settings.h"
 
 void AddForces(int object, float throttle, float brake, float steer); // 0x00419360
+void TweakPlayer();                                                   // 0x00421f70
+void TweakRacers();                                                   // 0x00422b00
+
+// In radians. A macro, because the code does not read TWO_PI here.
+#define FULL_TURN 6.2831855f
 
 // How much the player's car skids, 0 to 10.
 // GLOBAL: SPEL 0x00516e14
@@ -34,6 +48,13 @@ float g_rpm = 0;
 
 // GLOBAL: SPEL 0x005177e0
 CarData g_carData[CAR_COUNT] = {0};
+
+// From the units of an angle, 4096 in a circle, to radians.
+// GLOBAL: SPEL 0x004f37b0
+float g_angleScale = 0.0015339807f;
+
+// GLOBAL: SPEL 0x004f37b4
+float g_gearRatios[6] = {8.7f, 4.9f, 3.7f, 2.5f, 2.0f, 1.6f};
 
 // GLOBAL: SPEL 0x00518aa0
 int g_unk0x00518aa0 = 0;
@@ -54,11 +75,63 @@ int g_gear = 0;
 // GLOBAL: SPEL 0x00518ab0
 float g_odometer = 0;
 
-float GetPlayerAcceleration(int object, int gear, float* part); // 0x004168a0
+// How long the player's car slides, up to 1 second.
+// GLOBAL: SPEL 0x00518ab4
+float g_slideTime = 0;
+
+// How long the wheels of the player's car spin while it stands still.
+// GLOBAL: SPEL 0x00518ab8
+float g_burnoutTime = 0;
+
+// GLOBAL: SPEL 0x00518abc
+float g_unk0x00518abc = 0;
+
+// GLOBAL: SPEL 0x00518ac0
+float g_slideSpeed = 0;
+
+// GLOBAL: SPEL 0x00518ac4
+float g_unk0x00518ac4 = 0;
+
+// The direction of the player's car when it started to slide.
+// GLOBAL: SPEL 0x00518ac8
+float g_slideStart = 0;
+
+// GLOBAL: SPEL 0x00518acc
+bool g_isSliding = 0;
+
+inline float& AiCarData::GetAcceleration(int gear)
+{
+    return m_acceleration[g_gearboxLevel][gear];
+}
 
 inline float& AiCarData::GetMaxSpeed(int gear)
 {
     return m_maxSpeed[g_gearboxLevel][gear];
+}
+
+// Gives the acceleration of the player's car in this gear, and how far it is to that gear's top speed.
+// The turbo also lifts the nose of the car. data/spel.csv has no line for this address, so an equal function
+// does not count.
+// FUNCTION: SPEL 0x004168a0
+float GetPlayerAcceleration(int object, int gear, float* part)
+{
+    float speed = g_objects[object].m_speed;
+    float bonus;
+    if (g_engineLevel)
+        bonus = 4.0f;
+    else
+        bonus = 0.0f;
+    speed /= g_aiCarData[g_playerCar].GetMaxSpeed(gear) + bonus;
+    *part = speed;
+    float acceleration = (1.0f - speed) * g_aiCarData[g_playerCar].GetAcceleration(gear);
+    g_rpm = (float)fabs(speed) * 8200.0f + 800.0f;
+    if (g_turbo)
+    {
+        if (g_objects[object].m_speed > 0.0f)
+            g_objects[object].TurnUp(500.0f);
+        acceleration += 0.05f;
+    }
+    return acceleration;
 }
 
 // Gives the acceleration of an AI car in its gear, and how far it is to that gear's top speed.
@@ -114,6 +187,51 @@ void PitchCar(int object)
         float& shake = g_objects[object].m_pitchSpeed;
         shake -= g_timing.GetUnk0x0c() * g_objects[object].m_speed * 4.0f;
     }
+}
+
+// Lifts a car that is more than 1 below the road and turns its vertical speed around. Gives the height of the
+// road there. Nothing calls it.
+// FUNCTION: SPEL 0x00416c20
+float KeepAboveRoad(int object)
+{
+    int index, kind, triangle;
+    g_chunks[g_objects[object].m_chunk].FindTriangle(g_objectTypes[g_objects[object].m_type].m_position, &index, &kind,
+                                                     &triangle);
+    int chunk = g_chunkOrder[g_objects[object].m_chunk];
+    // The parentheses give the order of the original.
+    float height =
+        (g_chunks[chunk].GetTriangleHeight(g_objectTypes[g_objects[object].m_type].m_position, kind, triangle));
+    float& y = g_objectTypes[g_objects[object].m_type].m_position.y;
+    float lowest = height - 1.0f;
+    if (y < lowest)
+    {
+        y = lowest;
+        g_objects[object].m_unk0xb4 = -g_objects[object].m_unk0xb4;
+    }
+    return height;
+}
+
+// Changes the vertical speed of a car towards the height of the road just ahead of it, as on a spring.
+// The skid value of the player's car becomes 0 while the car is more than 2 above the road.
+// FUNCTION: SPEL 0x00416d50
+void PutOnGround(int object)
+{
+    Vector3 position = g_objectTypes[g_objects[object].m_type].m_position;
+    Vector3 velocity = g_objects[object].GetVelocity();
+    float angle = g_objectTypes[g_objects[object].m_type].m_angle;
+    Vector3 way;
+    way.x = Cosine(angle) * velocity.x - Sine(angle) * velocity.z;
+    way.z = Cosine(angle) * velocity.z + Sine(angle) * velocity.x;
+    position.x += (g_timing.GetUnk0x0c() * way.x) * 10.0f;
+    position.z += (g_timing.GetUnk0x0c() * way.z) * 10.0f;
+    int chunk = g_road.FindChunk(g_objects[object].m_chunk, position);
+    chunk = g_chunkOrder[chunk];
+    float height = g_chunks[chunk].GetHeight(position.x, position.z);
+    float force = g_objects[object].m_unk0xb4 * -3.0f - (position.y - height) * 3.0f;
+    float& speed = g_objects[object].m_unk0xb4;
+    speed += g_timing.GetUnk0x0c() * force;
+    if (height + 2.0f < position.y && object == g_playerObject)
+        g_skid = 0;
 }
 
 // The speed and the gear of the player's car, in the simple way.
@@ -193,11 +311,236 @@ void DrivePlayer(int object, float throttle, float brake)
         g_objects[object].m_speed = -13.333f;
 }
 
-// The comparison needs the stubs in this file: functions that call them also call others that do not
-// match yet, and without them these calls look the same.
-// STUB: SPEL 0x00417aa0
+// Turns the player's car, like SteerWhileSliding does for the computer's cars. With the handbrake on and the
+// throttle open a car that stands still spins its wheels, and shoots away when the handbrake goes off.
+// Nothing calls it.
+// FUNCTION: SPEL 0x00417260
+void SteerPlayer(int object, float steer, float throttle)
+{
+    float time = g_timing.GetUnk0x0c();
+    float value;
+    if ((!g_handbrake || g_unk0x00518abc <= 0.0f) && g_burnoutTime == 0.0f)
+    {
+        value = g_objects[object].m_turnSpeed;
+        g_objects[object].m_turnSpeed = value - (value * 10.0f) * time;
+    }
+    if (g_handbrake && g_objects[object].m_speed == 0.0f && throttle > 80.0f)
+    {
+        float swing = (float)sin(g_burnoutTime * FULL_TURN);
+        if (g_burnoutTime <= 4.0f)
+            throttle = (g_burnoutTime * 0.1f) * swing;
+        else
+            throttle = swing * 0.4f;
+        g_burnoutTime += (g_timing.GetUnk0x0c()); // the parentheses give the order of the original
+        g_objects[object].m_turnSpeed += throttle;
+    }
+    else
+    {
+        if (g_burnoutTime != 0.0f && throttle > 0.0f)
+        {
+            g_objects[object].m_speed = (g_burnoutTime * 0.25f) *
+                                        g_aiCarData[g_playerCar].m_maxSpeed[g_gearboxLevel][1] * throttle * 0.01f;
+            if (g_objects[object].m_speed > g_aiCarData[g_playerCar].m_maxSpeed[g_gearboxLevel][1])
+                g_objects[object].m_speed = g_aiCarData[g_playerCar].m_maxSpeed[g_gearboxLevel][1];
+        }
+        g_burnoutTime = 0.0f;
+    }
+    if (!g_handbrake)
+    {
+        g_unk0x00518ac4 = 0.0f;
+        g_slideStart = 0.0f;
+        g_slideTime = 0.0f;
+        float drag;
+        if (g_tyreLevel)
+            drag = g_objects[object].m_sideSpeed * 10.0f;
+        else
+            drag = g_objects[object].m_sideSpeed * 5.0f;
+        float& sideSpeed = g_objects[object].m_sideSpeed;
+        sideSpeed -= drag * time;
+    }
+    float steerSpeed;
+    if (fabs(g_objects[object].m_speed) < 2.0 && fabs(g_objects[object].m_sideSpeed) < 2.0)
+        steerSpeed = (float)sin(fabs(PI * g_objects[object].m_speed * 0.25f)) * g_aiCarData[g_playerCar].m_steerSpeed;
+    else
+        steerSpeed = g_aiCarData[g_playerCar].m_steerSpeed;
+    float speed = g_objects[object].m_speed * 50.0f;
+    float angle = ((float)(steer * 0.5) * FULL_TURN) / 360.0f;
+    if (angle > FULL_TURN)
+        angle -= FULL_TURN;
+    else if (angle < 0.0f)
+        angle += FULL_TURN;
+    float turn = speed * (sin(angle) * g_angleScale) * time + g_angleScale * steerSpeed * time * steer;
+    float change = turn;
+    if (turn > FULL_TURN)
+        turn -= FULL_TURN;
+    else if (turn < 0.0f)
+        turn += FULL_TURN;
+    int heading = (int)g_objectTypes[g_objects[object].m_type].m_angle % 4096;
+    if (heading < 0)
+        heading += 4096;
+    float direction = (heading / 4096.0f) * FULL_TURN;
+    if (!g_handbrake && g_slideTime == 0.0f)
+    {
+        if (g_isSliding && fabs(g_objects[object].m_sideSpeed) < 3.0)
+            g_isSliding = false;
+        float factor = 10.0 - fabs(g_objects[object].m_speed) * 0.15f;
+        if (factor < 2.5f)
+            factor = 2.5f;
+        if (turn > 0.0f && turn < FULL_TURN)
+        {
+            g_skid = (int)fabs((float)sin(turn) * 20.0f);
+            if (g_skid > 10)
+                g_skid = 10;
+            if (g_objects[object].m_speed < 10.0f && g_skid)
+            {
+                g_skid = 5;
+                if (g_objects[object].m_speed < 0.0f)
+                    g_objects[object].m_turnSpeed += factor * change;
+                else
+                    g_objects[object].m_turnSpeed -= factor * change;
+                value = g_objects[object].m_speed;
+                g_objects[object].m_speed = value - (value * 2.0f) * time;
+                float& roll = g_objectTypes[g_objects[object].m_type].m_roll;
+                roll += g_timing.GetUnk0x0c() * g_aiCarData[g_playerCar].m_rollRate * steer;
+            }
+            else
+            {
+                if (g_objects[object].m_speed < 0.0f)
+                    g_objects[object].m_turnSpeed += factor * change * 3.0f;
+                else
+                    g_objects[object].m_turnSpeed -= factor * change;
+                if (fabs(steer) > 20.0)
+                {
+                    value = g_objects[object].m_speed;
+                    g_objects[object].m_speed = value - (0.25f - g_objects[object].m_speed * 0.0015f) * value * time;
+                }
+                float& roll = g_objectTypes[g_objects[object].m_type].m_roll;
+                roll -= g_timing.GetUnk0x0c() * g_aiCarData[g_playerCar].m_rollRate * steer;
+            }
+        }
+        else
+        {
+            g_skid = 0;
+            if (g_objects[object].m_speed < 0.0f)
+                g_objects[object].m_turnSpeed += (g_objects[object].m_speed * -0.05f) * factor * change * 3.0f;
+            else
+                g_objects[object].m_turnSpeed -= factor * change;
+            float& roll = g_objectTypes[g_objects[object].m_type].m_roll;
+            roll += g_timing.GetUnk0x0c() * g_aiCarData[g_playerCar].m_rollRate * steer;
+        }
+        if (g_objects[object].m_speed < 1.0f)
+            g_skid = 0;
+        float part = g_objects[object].m_turnSpeed;
+        part *= time;
+        float sideSpeed = (float)(cos(part) * g_objects[object].m_sideSpeed -
+                                  sin(part) * g_objects[object].m_speed);
+        if (g_tyreLevel)
+            g_objects[object].m_sideSpeed = sideSpeed;
+        else
+            g_objects[object].m_sideSpeed = sideSpeed * 0.8f;
+    }
+    else
+    {
+        g_isSliding = true;
+        if (g_slideStart == 0.0f)
+            g_slideStart = direction;
+        g_slideSpeed = (float)sqrt(g_objects[object].m_sideSpeed * g_objects[object].m_sideSpeed +
+                                   g_objects[object].m_speed * g_objects[object].m_speed);
+        if (g_slideSpeed > 1.0f)
+        {
+            change = (float)sin(g_slideSpeed * PI * 0.004f) * (g_slideTime * steer * 0.09f) * 0.5f;
+            if (g_objects[object].m_speed < 0.0f && g_isStopped)
+                g_objects[object].m_turnSpeed = change;
+            else
+                g_objects[object].m_turnSpeed = -change;
+            if (steer != 0.0f)
+            {
+                g_slideTime += time;
+                if (g_slideTime > 1.0f)
+                    g_slideTime = 1.0f;
+            }
+            value = g_objects[object].m_sideSpeed;
+            g_objects[object].m_sideSpeed = value - value * time;
+            value = g_objects[object].m_speed;
+            g_objects[object].m_speed = value - value * time;
+            g_skid = (int)(g_slideSpeed * 2.0f);
+            if (g_skid > 10)
+                g_skid = 10;
+        }
+        else
+        {
+            if (g_burnoutTime == 0.0f)
+                g_skid = 0;
+            g_objects[object].m_sideSpeed = 0.0f;
+            g_objects[object].m_speed = 0.0f;
+            g_objects[object].m_turnSpeed = 0.0f;
+        }
+    }
+}
+
+// Slows a car down in all directions, also in its turning. The parentheses around the turn speed give the
+// order of the original.
+// FUNCTION: SPEL 0x00417aa0
 void StopCar(int object)
 {
+    float side = g_objects[object].m_sideSpeed * 10.0f;
+    float& sideSpeed = g_objects[object].m_sideSpeed;
+    sideSpeed -= g_timing.GetUnk0x0c() * side;
+    float forward = g_objects[object].m_speed * 10.0f;
+    float& speed = g_objects[object].m_speed;
+    speed -= g_timing.GetUnk0x0c() * forward;
+    float turn = (g_objects[object].m_turnSpeed) * 10.0f;
+    float& turnSpeed = g_objects[object].m_turnSpeed;
+    turnSpeed -= g_timing.GetUnk0x0c() * turn;
+}
+
+// Drives the player's car. With the tweak mode on, F writes the first texture to PICTURE.PCX, Ctrl,
+// Space and C tweak the player's car, and Ctrl, Space and R tweak the cars of the computer.
+// FUNCTION: SPEL 0x00417b50
+void DrivePlayer(int object, float steer, float throttle, float brake)
+{
+    if (g_turbo)
+        throttle = 100.0f;
+    if (IsKeyDown('F') && g_tweakMode == 1)
+    {
+        FILE* file = fopen("PICTURE.PCX", "wb");
+        DDSURFACEDESC description;
+        description.dwSize = sizeof(description);
+        g_textures[0].m_memorySurface->Lock(0, &description, 0, 0);
+        PictureHeader header;
+        header.m_id = 10;
+        header.m_version = 5;
+        header.m_encoding = 1;
+        header.m_reserved = 0;
+        header.m_planeCount = 1;
+        header.m_bitsPerPixel = 8;
+        header.m_left = 0;
+        header.m_top = 0;
+        header.m_horizontalDpi = description.dwHeight;
+        header.m_bytesPerLine = description.dwWidth;
+        header.m_right = description.dwWidth - 1;
+        header.m_bottom = description.dwHeight - 1;
+        fwrite(&header, sizeof(header), 1, file);
+        WritePicturePixels(file, (unsigned char*)description.lpSurface, description.dwWidth, description.dwHeight,
+                           description.lPitch);
+        unsigned char colors[PALETTE_SIZE][3];
+        for (int i = 0; i < PALETTE_SIZE; i++)
+        {
+            colors[i][0] = g_palette[i].peRed;
+            colors[i][1] = g_palette[i].peGreen;
+            colors[i][2] = g_palette[i].peBlue;
+        }
+        char marker = 12; // the palette follows
+        fwrite(&marker, 1, 1, file);
+        fwrite(colors, 1, sizeof(colors), file);
+        fclose(file);
+        g_textures[0].m_memorySurface->Unlock(0);
+    }
+    AddForces(object, throttle, brake, steer);
+    if (IsKeyDown(VK_CONTROL) && IsKeyDown(VK_SPACE) && IsKeyDown('C') && g_tweakMode == 1)
+        TweakPlayer();
+    if (IsKeyDown(VK_CONTROL) && IsKeyDown(VK_SPACE) && IsKeyDown('R') && g_tweakMode == 1)
+        TweakRacers();
 }
 
 // The direction in which the object sees the point, from -2048 to 2048: 4096 is a full turn.
@@ -292,6 +635,162 @@ void Accelerate(int record)
     }
     if (g_objects[object].m_speed < -13.333f)
         g_objects[object].m_speed = -13.333f;
+}
+
+// Turns the car of a record as far as it steers. Without the handbrake the car loses its turning and its
+// sideways speed again. With the handbrake it slides: it turns ever faster during the first second. The
+// car of an opponent then turns less and slows down less than a police car.
+// FUNCTION: SPEL 0x00418150
+void SteerWhileSliding(int record)
+{
+    float time = g_timing.GetUnk0x0c();
+    g_aiRecords[record].m_steer *= -1.0f;
+    int object = g_aiRecords[record].m_object;
+    int car = g_aiRecords[record].m_car;
+    float drag;
+    float value;
+    if (g_aiRecords[record].m_unk0x94 == 0)
+    {
+        drag = g_objects[object].m_turnSpeed;
+        float& turnSpeed = g_objects[object].m_turnSpeed;
+        drag *= 10.0f;
+        turnSpeed -= drag * time;
+    }
+    if (g_aiRecords[record].m_unk0x94 == 0)
+    {
+        g_aiRecords[record].m_slideTurn = 0.0f;
+        g_aiRecords[record].m_slideStart = 0.0f;
+        g_aiRecords[record].m_slideTime = 0.0f;
+        if (g_tyreLevel)
+            drag = g_objects[object].m_sideSpeed * 10.0f;
+        else
+            drag = g_objects[object].m_sideSpeed * 5.0f;
+        float& sideSpeed = g_objects[object].m_sideSpeed;
+        sideSpeed -= drag * time;
+    }
+    float steerSpeed;
+    if (fabs(g_objects[object].m_speed) < 2.0 && fabs(g_objects[object].m_sideSpeed) < 2.0)
+        steerSpeed = (float)sin(fabs(PI * g_objects[object].m_speed * 0.25f)) * g_aiCarData[car].m_steerSpeed;
+    else
+        steerSpeed = g_aiCarData[car].m_steerSpeed;
+    float speed = g_objects[object].m_speed * 50.0f;
+    // The parentheses keep the constants apart.
+    float angle = ((float)(g_aiRecords[record].m_steer * 0.5) * FULL_TURN) / 360.0f;
+    if (angle > FULL_TURN)
+        angle -= FULL_TURN;
+    else if (angle < 0.0f)
+        angle += FULL_TURN;
+    float turn = speed * (sin(angle) * g_angleScale) * time +
+                 g_angleScale * g_aiRecords[record].m_steer * steerSpeed * time;
+    float change = turn;
+    if (turn > FULL_TURN)
+        turn -= FULL_TURN;
+    else if (turn < 0.0f)
+        turn += FULL_TURN;
+    int heading = (int)g_objectTypes[g_objects[object].m_type].m_angle % 4096;
+    if (heading < 0)
+        heading += 4096;
+    float direction = (heading / 4096.0f) * FULL_TURN;
+    if (g_aiRecords[record].m_unk0x94 == 0 && g_aiRecords[record].m_slideTime == 0.0f)
+    {
+        float factor = 10.0 - fabs(g_objects[object].m_speed) * 0.15f;
+        if (factor < 2.5f)
+            factor = 2.5f;
+        if (turn > 0.0f && turn < FULL_TURN)
+        {
+            if (g_objects[object].m_speed < 10.0f && g_skid)
+            {
+                if (g_objects[object].m_speed < 0.0f)
+                    g_objects[object].m_turnSpeed += factor * change;
+                else
+                    g_objects[object].m_turnSpeed -= factor * change;
+                float& roll = g_objectTypes[g_objects[object].m_type].m_roll;
+                roll += g_timing.GetUnk0x0c() * g_aiCarData[g_playerCar].m_rollRate * g_aiRecords[record].m_steer;
+            }
+            else
+            {
+                if (g_objects[object].m_speed < 0.0f)
+                    g_objects[object].m_turnSpeed += factor * change;
+                else
+                    g_objects[object].m_turnSpeed -= factor * change;
+                float& roll = g_objectTypes[g_objects[object].m_type].m_roll;
+                roll -= g_timing.GetUnk0x0c() * g_aiCarData[g_playerCar].m_rollRate * g_aiRecords[record].m_steer;
+            }
+        }
+        else
+        {
+            if (g_objects[object].m_speed < 0.0f)
+                g_objects[object].m_turnSpeed += g_aiRecords[record].m_steer * 0.004f;
+            else
+                g_objects[object].m_turnSpeed -= factor * change;
+            float& roll = g_objectTypes[g_objects[object].m_type].m_roll;
+            roll += g_timing.GetUnk0x0c() * g_aiCarData[g_playerCar].m_rollRate * g_aiRecords[record].m_steer;
+            g_objects[object].m_speed -= drag * time * 0.5f;
+        }
+        float part = g_objects[object].m_turnSpeed;
+        part *= time;
+        float sideSpeed = (float)(cos(part) * g_objects[object].m_sideSpeed -
+                                  sin(part) * g_objects[object].m_speed);
+        if (g_tyreLevel)
+            g_objects[object].m_sideSpeed = sideSpeed;
+        else
+            g_objects[object].m_sideSpeed = sideSpeed * 0.8f;
+    }
+    else
+    {
+        if (g_aiRecords[record].m_slideStart == 0.0f)
+            g_aiRecords[record].m_slideStart = direction;
+        g_aiRecords[record].m_slideTime += time;
+        if (g_aiRecords[record].m_slideTime > 1.0f)
+            g_aiRecords[record].m_slideTime = 1.0f;
+        float total = (float)sqrt(g_objects[object].m_speed * g_objects[object].m_speed +
+                                  g_objects[object].m_sideSpeed * g_objects[object].m_sideSpeed);
+        if (total > 1.0f)
+        {
+            change = (float)sin(total * PI * 0.004f) *
+                     (g_aiRecords[record].m_slideTime * g_aiRecords[record].m_steer * 0.17999999f);
+            if (record < OPPONENT_COUNT)
+                change *= 0.5f;
+            else
+                change *= 1.25f;
+            if (g_objects[object].m_speed < 0.0f && g_isStopped)
+                g_objects[object].m_turnSpeed = change;
+            else
+                g_objects[object].m_turnSpeed = -change;
+            g_aiRecords[record].m_slideTurn += g_timing.GetUnk0x0c() * change;
+            if (record < OPPONENT_COUNT)
+            {
+                if (g_aiRecords[record].m_steer == 0.0f)
+                {
+                    value = g_objects[object].m_sideSpeed;
+                    g_objects[object].m_sideSpeed = value - (value * 2.0f) * time;
+                    value = g_objects[object].m_speed;
+                    g_objects[object].m_speed = value - (value * 2.0f) * time;
+                }
+                else
+                {
+                    value = g_objects[object].m_sideSpeed;
+                    g_objects[object].m_sideSpeed = value - value * time;
+                    value = g_objects[object].m_speed;
+                    g_objects[object].m_speed = value - value * time;
+                }
+            }
+            else
+            {
+                value = g_objects[object].m_sideSpeed;
+                g_objects[object].m_sideSpeed = value - (value * 3.0f) * time;
+                value = g_objects[object].m_speed;
+                g_objects[object].m_speed = value - (value * 3.0f) * time;
+            }
+        }
+        else
+        {
+            g_objects[object].m_sideSpeed = 0.0f;
+            g_objects[object].m_speed = 0.0f;
+            g_objects[object].m_turnSpeed = 0.0f;
+        }
+    }
+    g_aiRecords[record].m_steer *= -1.0f;
 }
 
 // FUNCTION: SPEL 0x004187f0
@@ -458,10 +957,40 @@ Vector3 GetDriveForce(int object, int wheel, float throttle, float brake)
     return force;
 }
 
-// STUB: SPEL 0x00418e80
+// What slows the player's car down: the wheels, the air and the slope of the road.
+// FUNCTION: SPEL 0x00418e80
 Vector3 GetResistance(int object)
 {
-    return Vector3(0.0f, 0.0f, 0.0f);
+    Vector3 rolling(0.0f, 0.0f, 0.0f);
+    Vector3 slope(0.0f, 0.0f, 0.0f);
+    Vector3 force;
+    float inverseMass = g_objects[object].m_inverseMass;
+    float mass = 1.0f / inverseMass;
+    float friction = g_carData[g_playerCar].m_tyreFriction[g_tyreLevel];
+    float speed = g_objects[object].m_speed;
+    float square = speed * speed;
+    force.z = square * g_carData[g_playerCar].m_airSurface * -0.456f;
+    if (g_objects[object].m_speed > 1e-5f)
+        rolling.z = friction * mass * -9.8f - square * friction * 2.8f;
+    else if (g_objects[object].m_speed < -1e-5f)
+        rolling.z = (square * 2.8f + mass * 9.8f) * friction;
+    force.x = 0.0f;
+    force.y = 0.0f;
+    force.z += rolling.z;
+    float up = g_objectTypes[g_objects[object].m_type].m_matrix._32;
+    slope.z = up * mass * -9.8f;
+    if (g_objects[object].m_speed > 5.0f)
+    {
+        float side = g_objectTypes[g_objects[object].m_type].m_matrix._12;
+        slope.x = side * mass * -1.96f;
+    }
+    if (!g_handbrake)
+    {
+        force.x = slope.x;
+        force.y = slope.y;
+        force.z += slope.z;
+    }
+    return force;
 }
 
 // The handbrake slows the car down until it stands still.
@@ -492,9 +1021,39 @@ void AddDriveForces(int object, float throttle, float brake)
     AddAxleForces(object, force, rear);
 }
 
-// STUB: SPEL 0x00419190
+// The automatic gearbox: the lowest gear with which the engine stays below its top speed.
+// FUNCTION: SPEL 0x00419190
 void ChooseGear(int object)
 {
+    int count = 5 + (g_gearboxLevel != 0);
+    float& speed = g_objects[object].m_speed;
+    if (speed < 0.0f)
+    {
+        g_rpm = 800.0f;
+        g_gear = 0;
+        return;
+    }
+    float perHour = speed * 3600.0f;
+    float perMinute = perHour * (1.0f / 60.0f);
+    float around = PI * g_carData[g_playerCar].m_wheelRadius * 2.0f;
+    float turns = perMinute / around * 3.07f;
+    g_rpm = turns * g_gearRatios[0] * 0.666f;
+    int gear = 0;
+    float maxRpm = g_carData[g_playerCar].m_maxRpm[g_engineLevel];
+    while (gear < count && g_rpm > maxRpm)
+    {
+        gear++;
+        g_rpm = turns * g_gearRatios[gear] * 0.666f;
+    }
+    if (gear >= count)
+    {
+        g_gear = count - 1;
+        g_rpm = turns * g_gearRatios[count - 1] * 0.666f;
+    }
+    else
+        g_gear = gear;
+    if (g_rpm < 800.0f)
+        g_rpm = 800.0f;
 }
 
 // The brake lights are on when the car drives the other way than the driver wants.
@@ -608,4 +1167,38 @@ float GetLength(int object)
 {
     int mesh = g_objects[object].GetMesh();
     return (g_meshes[mesh].m_bounds.m_corners[6].z - g_meshes[mesh].m_bounds.m_corners[0].z) * 0.1f;
+}
+
+// Whether a car faces the way that the lanes of the player go. On which side of the road it is does not
+// matter. The parentheses give the order of the original.
+// FUNCTION: SPEL 0x00419750
+int IsOnOwnSide(int object)
+{
+    int chunk = g_objects[object].m_chunk;
+    int waypoint;
+    if (!g_direction)
+    {
+        if (g_isBritish != 1)
+            waypoint = GetLaneWaypoint(chunk, 0, 1);
+        else
+            waypoint = GetLaneWaypoint(chunk, 0, 0);
+    }
+    else
+    {
+        if (g_isBritish != 1)
+            waypoint = GetLaneWaypoint(chunk, 0, 0);
+        else
+            waypoint = GetLaneWaypoint(chunk, 0, 1);
+    }
+    int next = GetNextWaypoint(waypoint, 0);
+    Vector3 position = g_waypoints[waypoint].m_position;
+    Vector3 ahead = g_waypoints[next].m_position;
+    Vector3 way;
+    way.x = (ahead.x - position.x);
+    way.z = (ahead.z - position.z);
+    D3DMATRIX matrix = g_objectTypes[g_objects[object].m_type].m_matrix;
+    float dot = (matrix._33 * way.z) + matrix._31 * way.x;
+    if (dot < 0.0f)
+        return 0;
+    return 1;
 }

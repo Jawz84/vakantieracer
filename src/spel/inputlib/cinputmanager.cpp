@@ -490,8 +490,17 @@ CInputDevice* CInputManager::GetDevice(const std::string& name)
 // TEMPLATE: SPEL 0x004b2640
 // ?RemoveObject@?$FactoryManager@VCInputDevice@@@@QAEXH@Z
 
+// TEMPLATE: SPEL 0x004b2970
+// ?Create@?$CommonCreator@VCKeyboardDevice@@VCInputDevice@@@@UAEPAVCInputDevice@@XZ
+
 // TEMPLATE: SPEL 0x004b2b10
 // ??1?$CommonCreator@VCKeyboardDevice@@VCInputDevice@@@@QAE@XZ
+
+// TEMPLATE: SPEL 0x004b2b60
+// ?Create@?$CommonCreator@VCMouseDevice@@VCInputDevice@@@@UAEPAVCInputDevice@@XZ
+
+// TEMPLATE: SPEL 0x004b2ce0
+// ?Create@?$CommonCreator@VCJoystickDevice@@VCInputDevice@@@@UAEPAVCInputDevice@@XZ
 
 // TEMPLATE: SPEL 0x004b2e60
 // ??1?$Container@VCBindedAction@@@@QAE@XZ

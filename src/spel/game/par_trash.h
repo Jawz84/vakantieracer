@@ -13,9 +13,11 @@ float GetLength(Vector3* vector);                       // 0x00449520
 void NormalizeVector(Vector3* vector);                  // 0x00449550
 void CopyVector(Vector3* source, Vector3* destination); // 0x00449590
 void SetIdentity(D3DMATRIX* matrix);                    // 0x004495b0
+void MultiplyMatrix(D3DMATRIX* result, D3DMATRIX* first, D3DMATRIX* second); // 0x004495f0
 void SetRotationX(D3DMATRIX* matrix, float angle);      // 0x00449750
 void SetRotationY(D3DMATRIX* matrix, float angle);      // 0x00449780
 void SetRotationZ(D3DMATRIX* matrix, float angle);      // 0x004497b0
+D3DMATRIX GetRotatedMatrix(D3DMATRIX matrix, Vector3* rotation); // 0x00449910
 
 // A full turn is as many as there are sines in the table.
 inline double GetSine(float angle)

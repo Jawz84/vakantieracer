@@ -33,4 +33,8 @@ private:
 // SYNTHETIC: SPEL 0x00459480
 // ??_GRaceConsole@@EAEPAXI@Z
 
+// The compiler made one function of the same code of the three types.
+// SYNTHETIC: SPEL 0x004594a0
+// ??1RIntType@@QAE@XZ
+
 #endif

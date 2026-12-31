@@ -41,6 +41,13 @@ int CBindedAction::AddCommand(InputCommandRef* command)
     return index;
 }
 
+// A bug of the original: it copies nothing.
+// FUNCTION: SPEL 0x004b4fc0
+CBindedAction& CBindedAction::operator=(const CBindedAction& other)
+{
+    return *this;
+}
+
 // FUNCTION: SPEL 0x004b4fd0
 Container<InputCommandRef*>& CBindedAction::GetCombination(int index)
 {

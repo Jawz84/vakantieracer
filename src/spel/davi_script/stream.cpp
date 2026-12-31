@@ -59,6 +59,12 @@ void ReadInt(std::istream& in, int& value)
     in.read((char*)&value, sizeof(value));
 }
 
+// The code is that of ReadInt, and the linker kept only one of the two.
+void ReadObject(std::istream& in, const void*& object)
+{
+    in.read((char*)&object, sizeof(object));
+}
+
 // FUNCTION: SPEL 0x004a4c30
 int ReadInt(std::istream& in)
 {

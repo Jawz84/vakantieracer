@@ -1,5 +1,7 @@
 // Setting up the race. Original file: RED\Game\prog\gm_init.cpp. The names are ours, except
 // set_game_render_states and set_game_display, which are in messages.
+//
+// FatalError gets the path and the line of the original source, so they are written out here.
 #include <iostream>
 
 // GLOBAL: SPEL 0x0054b90d
@@ -11,22 +13,80 @@
 #include <string.h>
 #include <windows.h>
 
+#include "../davisupportlib/format.h"
+#include "../dxdraw/clipblit.h"
 #include "../dxdraw/inifile.h"
 #include "../dxdraw/initlib.h"
+#include "../dxdraw/surface.h"
+#include "../engine/animsys.h"
 #include "../engine/d3dev.h"
+#include "../engine/d3dutils.h"
 #include "../engine/ifc_main.h"
+#include "../engine/math3d.h"
+#include "../engine/obj_dmg.h"
+#include "../engine/obj_mstx.h"
+#include "../engine/object3d.h"
+#include "../engine/texture.h"
+#include "ai_main.h"
+#include "ai_traf.h"
 #include "anm_type.h"
+#include "car_snd.h"
+#include "events.h"
+#include "gfx_dome.h"
+#include "gfx_flag.h"
+#include "gfx_main.h"
+#include "gfx_radr.h"
 #include "gm_body.h"
 #include "gm_clock.h"
 #include "gm_config.h"
+#include "overlay.h"
+#include "plr_car.h"
+#include "raceconsole.h"
 #include "settings.h"
+#include "snd_main.h"
 #include "triggers.h"
+#include "vehicles.h"
 
 // It belongs to anm_type.cpp. The build links the files by name, and there it would come right
 // behind the globals of ai_wmap.cpp, where the program has those of car_cops.cpp: the loops over
 // g_wayRecords compare with the address behind that array.
 // GLOBAL: SPEL 0x00563538
 AnimTypes g_animTypes;
+
+extern EngineSound g_unk0x0054cf48;
+
+int FindStart();                                                                            // 0x004414a0
+void CheckAnimationFiles();                                                                 // 0x00450110
+void ClearCarList();                                                                        // 0x00419ce0
+void FindArrestSamples();                                                                   // 0x004288a0
+void InitActions();                                                                         // 0x00429c00
+void InitGameCars();                                                                        // 0x004198c0
+void InitObjectHandlers();                                                                  // 0x0043ef80
+void InitPaths();                                                                           // 0x0044d0a0
+void InitRaceEmitter();                                                                     // 0x0044b520
+void InitShadows();                                                                         // 0x00431340
+void InitSkidMarks();                                                                       // 0x00431b10
+void InitSound();                                                                           // 0x0043c7a0
+void LoadFonts();                                                                           // 0x0042a5e0
+void LoadSettings();                                                                        // 0x00435af0
+void MakeShadow();                                                                          // 0x00419bd0
+void SetAddedColor(float red, float green, float blue);                                     // 0x004773f0
+void SetUnk0x00565a30(int unknown);                                                         // 0x00476b10
+void FUN_0042e2c0();                                                                        // 0x0042e2c0
+void init_all_triggers();                                                                   // 0x004411f0
+void init_clouds();                                                                         // 0x00433900
+void init_game_cameras();                                                                   // 0x00426000
+void init_moving_sky();                                                                     // 0x00432000
+void init_sparks();                                                                         // 0x00432b80
+void InitAnimations();                                                                      // 0x004505d0
+void LoadAnimations();                                                                      // 0x004508f0
+void SetTextureSource(int source);                                                          // 0x004870c0
+void SetTextureSquare(int isSquare);                                                        // 0x00487100
+void SetMainTextureParts(float parts);                                                      // 0x00487120
+void LoadMainTexture(const char* name);                                                     // 0x00487190
+void AllocateMeshes(int count);                                                             // 0x004890a0
+void SetTransparentColor(int color);                                                        // 0x00491500
+void SetDarkColors(int isDark);                                                             // 0x00496c50
 
 const int BLEND_COUNT = 13;
 
@@ -110,6 +170,47 @@ void CheckAlphaBlending()
         LogBlends();
     else
         g_alphaBlending = 0;
+}
+
+// FUNCTION: SPEL 0x00438020
+void InitGraphics()
+{
+    SetRotationOrder(0);
+    AllocateMeshes(1000);
+    CreateDamages(1000);
+    Log("Initing textures %d\n", 100);
+    if (!g_unk0x0054cbc2)
+    {
+        SetMainTextureParts(6.0f);
+        g_animSystem.SetUseMainTexture(1);
+    }
+    InitTextures(100);
+    Log("loading background pic\n");
+    if (!g_unk0x0054cbc2)
+        LoadMainTexture("init.pcx");
+    if (g_unk0x0054cbc2)
+    {
+        if (g_gamma)
+            SetDarkColors(0);
+        if (g_gamma)
+            SetDarkColors(1);
+        SetTextureSource(1);
+        SetTransparentColor(0x7f00ff);
+    }
+    LoadPalettes();
+    if (g_resizeTextures)
+        SetTextureSquare(1);
+    Log("Initing objects %d\n", 2500);
+    AllocateObjectTypes(2500);
+    CheckAlphaBlending();
+}
+
+// FUNCTION: SPEL 0x00438120
+void LoadAnimationTypes()
+{
+    Log("load_anim_config\n");
+    InitAnimations();
+    LoadAnimations();
 }
 
 // FUNCTION: SPEL 0x00438140
@@ -214,6 +315,28 @@ void InitTimers()
     CreateTimer(11, g_timeLeft, 1);
 }
 
+// Finds out whether a texture can be copied to a surface of another size. Nothing calls it. A bug of
+// the original: with g_resolution above 1 the texture has no value.
+// FUNCTION: SPEL 0x004385e0
+void CheckTextureCopy()
+{
+    int texture;
+    switch (g_resolution)
+    {
+    case 0:
+        texture = g_animSystem.FindTexture("LORADAR.PCX");
+        break;
+    case 1:
+        texture = g_animSystem.FindTexture("HIRADAR.PCX");
+        break;
+    }
+    IDirectDrawSurface* surface = CreateSurface(16, 16);
+    IDirectDrawSurface* source = g_textures[texture].m_memorySurface;
+    if (!StretchSurface(surface, source))
+        g_textureCopy = 0;
+    surface->Release();
+}
+
 // FUNCTION: SPEL 0x00438650
 void InitColorKey()
 {
@@ -229,4 +352,128 @@ void InitColorKey()
 void ResetLap()
 {
     g_lap = 0;
+}
+
+// Makes the variable Invulnerable of the console.
+// FUNCTION: SPEL 0x004386b0
+void InitConsole()
+{
+    RaceConsole::Create();
+    RaceConsole::Get()->Init();
+    RInt variable("Invulnerable", &g_isInvulnerable);
+    RaceConsole::Get()->m_variables.Add(&variable, "RInt");
+}
+
+// Everything that a race needs before it can start. Some messages name a function that is not called,
+// such as check_texture_copy.
+// FUNCTION: SPEL 0x00438820
+void InitGame()
+{
+    Log("==== Entry init_game ====\n");
+    InitConsole();
+    Log("set_game_display ( )\n");
+    set_game_display();
+    Log("ini_load_all ( )\n");
+    LoadSettings();
+    Log("init_3d_library ( )\n");
+    InitGraphics();
+    if (g_unk0x0054cbc6)
+    {
+        g_maxTrafficRight = 10;
+        g_maxTrafficLeft = 14;
+    }
+    else
+    {
+        g_maxTrafficRight = 5;
+        g_maxTrafficLeft = 7;
+    }
+    Log("set_game_render_states ( )\n");
+    set_game_render_states();
+    g_d3dDevice.SetProjection(GetProjectionMatrix(1.5f, 12500.0f, PI * 0.45f));
+    Log("init_game_info()\n");
+    ResetLap();
+    CheckAnimationFiles();
+    Log("init_2d_graphics ( )\n");
+    LoadAnims();
+    Log("init_color_key_bufferscreen()\n");
+    InitColorKey();
+    Log("init_ascii_fonts()\n");
+    LoadFonts();
+    Log("init_moving_sky( )\n");
+    init_moving_sky();
+    Log("init_game_actions()\n");
+    InitActions();
+    Log("InitSndFxEngine()\n");
+    InitSound();
+    int type = g_vehicles.Get(FormatString("RACER_%d", g_playerCar)).m_type;
+    g_configFiles.Register("CAR_SND.INI", "Car Sound Settings");
+    g_unk0x0054cf48.Load(type, "Car Sound Settings");
+    FindArrestSamples();
+    Log("init_3d_anim_config ( )\n");
+    LoadAnimationTypes();
+    g_overlay.Load(0);
+    g_overlay.Init();
+    FUN_0042e2c0();
+    g_configFiles.Register("ANMTYPES.INI", "Animation Definitions");
+    g_animTypes.Load("Animation Definitions");
+    Log("check_texture_copy ( )\n");
+    Log("rceng_init_engine ( )\n");
+    int texture1 = LoadTextureOnce(g_stages[g_stage].m_textures[0], g_unk0x0054cbc2, 1);
+    int texture2 = LoadTextureOnce(g_stages[g_stage].m_textures[1], g_unk0x0054cbc2, 1);
+    int texture3 = LoadTextureOnce(g_stages[g_stage].m_textures[3], g_unk0x0054cbc2, 1);
+    int texture4 = LoadTextureOnce(g_stages[g_stage].m_textures[2], g_unk0x0054cbc2, 1);
+    SetEngine(2500, texture1, texture2, texture3, texture4);
+    FUN_0042e2c0();
+    Log("init_track_object_types()\n");
+    InitObjectHandlers();
+    Log("init_all_triggers()\n");
+    init_all_triggers();
+    Log("clear_car_list ( )\n");
+    ClearCarList();
+    Log("init_car_shadow_object ( )\n");
+    MakeShadow();
+    InitShadows();
+    Log("init_ai_states(  )\n");
+    InitAiStates(50);
+    Log("init_cop_ai_states( )\n");
+    Log("rceng_load_etappe ( )\n");
+    LoadStage(g_stages[g_stage].m_mapName);
+    if (!g_startChunk)
+        g_startChunk = FindStart();
+    if (!g_collisionsOff)
+        SetUnk0x00565a30(1);
+    else
+        SetUnk0x00565a30(0);
+    Log("init_particle_emitters()\n");
+    InitRaceEmitter();
+    if (g_radar)
+    {
+        Log("init_radar()\n");
+        g_radarPicture.Create(g_unk0x0054cbc2, g_hasOpponents);
+    }
+    Log("init_sparks()\n");
+    init_sparks();
+    Log("init_clouds()\n");
+    init_clouds();
+    Log("init_finish_flag()\n");
+    InitFlag();
+    Log("init_skidmarks()\n");
+    InitSkidMarks();
+    FUN_0042e2c0();
+    Log("init_bkg ()\n");
+    InitSkyMesh();
+    Log("init_game_cars ( )\n");
+    InitGameCars();
+    Log("init_3d_paths()\n");
+    InitPaths();
+    Log("init_etappe_timer()\n");
+    InitTimers();
+    FUN_0042e2c0();
+    Log("init_game_cameras ( )\n");
+    init_game_cameras();
+    SetAddedColor(g_stages[g_stage].m_ambientRed, g_stages[g_stage].m_ambientGreen,
+                  g_stages[g_stage].m_ambientBlue);
+    g_overlay.Start();
+    g_finishText = 1;
+    SetSoundVolume();
 }

@@ -39,6 +39,9 @@
 // LIBRARY: SPEL 0x0045c6f0
 // ??Hstd@@YA?AV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@0@ABV10@PBD@Z
 
+// LIBRARY: SPEL 0x0045c560
+// ?substr@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QBE?AV12@II@Z
+
 // std::operator+(const std::string&, const std::string&)
 // LIBRARY: SPEL 0x0045f000
 // ??Hstd@@YA?AV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@0@ABV10@0@Z
@@ -127,6 +130,9 @@
 // LIBRARY: SPEL 0x004bdfbc
 // ?uncaught_exception@std@@YA_NXZ
 
+// LIBRARY: SPEL 0x004c8fa0
+// __chkstk
+
 // LIBRARY: SPEL 0x004c9d86
 // _fgetc
 
@@ -204,6 +210,7 @@
 
 // GLOBAL: SPEL 0x004e1588
 // IID_IDirectSound3DBuffer
+
 
 // The streams of <istream>, <ostream>, <fstream> and <locale>, in the same way.
 // LIBRARY: SPEL 0x0049db50
@@ -392,6 +399,12 @@
 // LIBRARY: SPEL 0x0049f540
 // ?_Tidy@?$_Tidyfac@V?$codecvt@DDH@std@@@std@@SAXXZ
 
+// LIBRARY: SPEL 0x0049f620
+// ??0?$basic_ostream@DU?$char_traits@D@std@@@std@@QAE@ABV01@@Z
+
+// LIBRARY: SPEL 0x0049f6f0
+// ??_G?$basic_ostream@DU?$char_traits@D@std@@@std@@UAEPAXI@Z
+
 // LIBRARY: SPEL 0x0049f960
 // ?put@?$basic_ostream@DU?$char_traits@D@std@@@std@@QAEAAV12@D@Z
 
@@ -577,6 +590,12 @@
 
 // GLOBAL: SPEL 0x004e1188
 // std::basic_ifstream<char, struct std::char_traits<char>>::`vbtable'
+
+// GLOBAL: SPEL 0x004e1190
+// std::basic_ostream<char, struct std::char_traits<char>>::`vbtable'
+
+// VTABLE: SPEL 0x004e1664
+// class std::basic_ostream<char, struct std::char_traits<char>>
 
 // VTABLE: SPEL 0x004e165c
 // class std::basic_istream<char, struct std::char_traits<char>>

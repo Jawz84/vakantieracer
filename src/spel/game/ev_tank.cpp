@@ -1,7 +1,11 @@
 // The fuel station, where the car is repaired. Original file: RED\Game\prog\ev_tank.cpp. The ones
 // before 0x0042a380 lie between ev_main.cpp and it, so for these the file is a guess. The names
-// are ours.
+// are ours. Nothing calls InitTank and UpdateTank.
+//
+// FatalError gets the path and the line of the original source, so they are written out here.
+#include "../dxdraw/initlib.h"
 #include "../engine/camera.h"
+#include "../engine/math3d.h"
 #include "../engine/object.h"
 #include "../engine/timing.h"
 #include "cm_main.h"
@@ -9,6 +13,8 @@
 #include "gm_clock.h"
 #include "plr_car.h"
 #include "plr_main.h"
+
+#define SOURCE "D:\\Work\\RED\\Game\\prog\\ev_tank.cpp"
 
 struct Tank
 {
@@ -33,7 +39,34 @@ Tank g_tank;
 
 void FUN_0043b090(); // empty
 
-void MakeTankPoints(); // 0x00429fd0
+// Makes the way of the camera: round the car, higher and further away with each point.
+// FUNCTION: SPEL 0x00429fd0
+void MakeTankPoints()
+{
+    int camera = g_raceCameras.m_numbers[g_tank.m_oldCamera];
+    g_cameras[camera].Update();
+    Vector3 offset;
+    if (g_cameras[camera].m_position_lock)
+        offset = g_cameras[camera].GetPositionLockOffset();
+    else
+    {
+        offset.x = 0.0f;
+        offset.y = 0.0f;
+        offset.z = -1.0f;
+    }
+    int angle = (int)((atan2(offset.z, offset.x) - PI * 0.5f) * g_sineScale / TWO_PI) + 1024;
+    Vector3 point;
+    point.y = offset.y;
+    for (int i = 0; i < g_tank.m_pointCount; i++)
+    {
+        point.x = Cosine(angle) * g_tank.m_distance;
+        point.z = Sine(angle) * g_tank.m_distance;
+        point.y += g_tank.m_heightStep;
+        angle -= (int)g_tank.m_angleStep;
+        g_tank.m_distance += 2.0f;
+        g_tank.m_points[i] = point;
+    }
+}
 
 // FUNCTION: SPEL 0x0042a120
 void InitTank()
@@ -83,4 +116,43 @@ void StartTankRepair()
     g_tank.m_point = g_tank.m_pointCount - 1;
     if (g_turboLevel)
         SetUnk0x0054d00c(100);
+}
+
+// FUNCTION: SPEL 0x0042a380
+int UpdateTank()
+{
+    int camera = g_raceCameras.m_numbers[TANK_CAMERA];
+    switch (g_tank.m_state)
+    {
+    case 0:
+        g_cameras[camera].SetPositionLockOffset(g_tank.m_points[g_tank.m_point]);
+        g_tank.m_point++;
+        if (g_tank.m_point >= g_tank.m_pointCount)
+            StartTankRepair();
+        break;
+    case 1:
+        if (g_unk0x0054cff8 > 0)
+        {
+            if (IsTimerExpired(2))
+            {
+                SubtractUnk0x0054cff8(10);
+                SetTimerLimit(2, 200);
+            }
+        }
+        else
+            g_tank.m_state = 2;
+        break;
+    case 2:
+        g_cameras[camera].SetPositionLockOffset(g_tank.m_points[g_tank.m_point]);
+        g_tank.m_point -= 2;
+        if (g_tank.m_point < 0)
+            return 1;
+        break;
+    case 3:
+        break;
+    default:
+        FatalError("%s (%d) Illegal mode for fuel station: %d", SOURCE, 297, g_tank.m_state);
+        break;
+    }
+    return 0;
 }

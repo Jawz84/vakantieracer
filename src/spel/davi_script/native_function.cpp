@@ -2,6 +2,7 @@
 // The original has no path of this file; its name and all the names in it are ours.
 #include "function.h"
 #include "items.h"
+#include "stream.h"
 
 // FUNCTION: SPEL 0x004ab460
 std::ostream& NativeFunction::Print(std::ostream& out) const

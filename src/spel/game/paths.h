@@ -1,7 +1,10 @@
 // The paths of cameras, of police cars, helicopters and other scenery, and of cars that leave the
-// road. Defined in pth_main.cpp; the names are ours.
+// road. Defined in pth_main.cpp and the other pth_ files; the
+// names are ours.
 #ifndef PATHS_H
 #define PATHS_H
+
+#include "../engine/vector.h"
 
 const int PATH_COUNT = 40;
 const int PATH_POINT_COUNT = 50;
@@ -33,9 +36,11 @@ struct PathState
     int m_isRunning;
     int m_stepCount; // from the time of the path and the time of a frame
     int m_step;
-    char m_unk0x0c[0x18 - 0x0c];
+    float m_tension;
+    int m_object;
+    int m_camera;
     int m_path;
-    char m_unk0x1c[0x20 - 0x1c];
+    int m_isRepeated;
     int m_isClosed; // 1 when the last point is joined to the first
 };
 
@@ -44,5 +49,8 @@ extern int g_pathCount;          // 0x00563438
 
 int StartCameraPath(int path); // 0x0044c0d0
 int FindPath(int index);       // 0x0044ce20
+void RoundSteps(PathState* state); // 0x0044d160
+Vector3 GetPathPosition(int index, int stepCount, int step, float tension, int isClosed); // 0x0044d1c0
+int AddActivePath(PathState* state);                                                      // 0x0044d7d0
 
 #endif

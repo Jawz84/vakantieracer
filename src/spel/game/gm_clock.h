@@ -18,6 +18,7 @@ extern Timer g_timers[TIMER_COUNT]; // 0x0054b768
 int CheckTimerIndex(int index);
 void ResetTimer(int index);
 void PauseTimer(int index);
+void ResumeTimer(int index);
 int GetTimer(int index);
 void SetTimerLimit(int index, int limit);
 void CreateTimer(int index, int limit, int countsDown);

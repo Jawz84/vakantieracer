@@ -4,18 +4,15 @@
 
 #include <ddraw.h>
 
+#include "clipblit.h"
+#include "forms.h"
 #include "inifile.h"
 #include "initlib.h"
+#include "mouse.h"
 #include "sprite.h"
 #include "surface.h"
 
 #define SOURCE "C:\\libraries\\dxdraw\\Mouse.cpp"
-
-const int MOUSE_WINDOWS = 1;
-const int MOUSE_ANIMATION = 2;
-
-void DrawImage(int screen, int image, int x, int y, int flags); // 0x00497cb0
-int GetVisibleScreen();                                         // 0x0049c6b0
 
 extern HWND g_window; // 0x0058b46c
 
@@ -258,7 +255,7 @@ void draw_mouse(int screen)
         FatalError(" %s(%d) : (draw_mouse) No mouse animation is set", SOURCE, 744);
     int image = g_animations[g_mouseAnimation].m_frames[g_mouseFrame].m_image;
     store_mouse_button(screen);
-    DrawImage(screen, image, g_mouseX, g_mouseY, 3);
+    DrawImage(screen, image, g_mouseX, g_mouseY, DRAW_CLIPPED | DRAW_FROM_CORNER);
 }
 
 // FUNCTION: SPEL 0x0049c4d0

@@ -72,11 +72,16 @@ public:
             FatalError(" %s(%d) : device was not initialised\n", DX3D_DIRECTORY "d3dev.h", 184);
     }
 
+    void EnableFog(int isOn); // in viewport.h
+    void SetFogColor(int color);
+    void SetFogStart(float start);
+    void SetFogEnd(float end);
     void SetProjection(D3DMATRIX projection);
     void SetWorld(D3DMATRIX world);
     void SetView(D3DMATRIX view);
     void SetTexture(int texture);
     void SetMaterial(int material);
+    void SetZBuffer(int isOn);
     void SetTextureFilter(int filter);
     void SetShadeMode(int mode);
     void SetFillMode(int mode);
@@ -153,6 +158,49 @@ inline void D3dDevice::SetProjection(D3DMATRIX projection)
         FatalError(" %s(%d) : *FOG* error setting transform state <%s>\n", D3DEV_SOURCE, 89, GetDirect3DError(error));
 }
 
+// The fog material gets the color as well.
+inline void D3dDevice::SetFogColor(int color)
+{
+    m_fogColor = color;
+    if (m_isFogOn)
+    {
+        int error = m_device->SetRenderState(D3DRENDERSTATE_FOGCOLOR, m_fogColor);
+        if (error)
+            FatalError(" %s(%d) : *FOG* error setting render state <%s>\n", D3DEV_SOURCE, 122, GetDirect3DError(error));
+        int red = m_fogColor >> 16;
+        int green = (m_fogColor >> 8) & 255;
+        int blue = m_fogColor & 255;
+        Vector3 fog;
+        fog.x = red / 255.0f;
+        fog.y = green / 255.0f;
+        fog.z = blue / 255.0f;
+        g_materials[g_fogMaterial]->SetColor(fog);
+    }
+}
+
+inline void D3dDevice::SetFogStart(float start)
+{
+    m_fogStart = start;
+    if (m_isFogOn)
+    {
+        int error = m_device->SetLightState(D3DLIGHTSTATE_FOGSTART, *(DWORD*)&m_fogStart);
+        if (error)
+            FatalError(" %s(%d) : *FOG* error setting render state <%s>\n", D3DEV_SOURCE, 168, GetDirect3DError(error));
+    }
+}
+
+// FUNCTION: SPEL 0x00441170
+inline void D3dDevice::SetFogEnd(float end)
+{
+    m_fogEnd = end;
+    if (m_isFogOn)
+    {
+        int error = m_device->SetLightState(D3DLIGHTSTATE_FOGEND, *(DWORD*)&m_fogEnd);
+        if (error)
+            FatalError(" %s(%d) : *FOG* error setting render state <%s>\n", D3DEV_SOURCE, 184, GetDirect3DError(error));
+    }
+}
+
 inline void D3dDevice::EnableAlphaBlend()
 {
     if (!m_isAlphaBlendOn)
@@ -197,6 +245,18 @@ inline void D3dDevice::SetMaterial(int material)
                                             g_materials.GetData(material, D3DEV_SOURCE, 408)->m_handle);
         if (error)
             FatalError(" %s(%d) : *MATERIAL* error setting light state <%s>\n", D3DEV_SOURCE, 409,
+                       GetDirect3DError(error));
+    }
+}
+
+inline void D3dDevice::SetZBuffer(int isOn)
+{
+    if (m_isZBufferOn != isOn)
+    {
+        m_isZBufferOn = isOn;
+        int error = m_device->SetRenderState(D3DRENDERSTATE_ZENABLE, isOn);
+        if (error)
+            FatalError(" %s(%d) : *ZBUFFER* error setting render state <%s>\n", D3DEV_SOURCE, 336,
                        GetDirect3DError(error));
     }
 }

@@ -11,12 +11,28 @@
 // _Wios_init
 
 #include <windows.h>
+#include <string>
 
 #include "../dxdraw/initlib.h"
+#include "../engine/ifc_main.h"
+#include "../engine/object.h"
+#include "../engine/rd_drmap.h"
 #include "ai.h"
+#include "car_main.h"
+#include "car_whl.h"
+#include "settings.h"
+#include "snd_main.h"
+#include "vehicles.h"
 
 #define SOURCE "D:\\Work\\RED\\Game\\prog\\Car_cops.cpp"
 #define NOT_INITTED "\n%s (%d) Array of active cops not initted yet!"
+
+extern int g_copNameCount;       // 0x004f0bb8
+extern std::string g_copNames[]; // 0x00513d38
+
+float GetWidth(int object);  // 0x004196d0
+float GetLength(int object); // 0x00419710
+void SetShadow(int object);  // 0x00419c80
 
 // Their objects, or -1.
 // GLOBAL: SPEL 0x00516d9c
@@ -128,4 +144,45 @@ void InitAllCops()
 {
     InitCops();
     InitActiveCops();
+}
+
+// Turns an object into a police car of the first kind.
+// FUNCTION: SPEL 0x00414e60
+void MakeCop(int object)
+{
+    Vector3 velocity(0.0f, 0.0f, 0.0f);
+    g_objects[object].m_unk0x34 = g_objects[object].m_chunk;
+    if (g_direction == 0)
+    {
+        if (g_isBritish == 1)
+            g_objects[object].m_isOpposite = 0;
+        else
+            g_objects[object].m_isOpposite = 1;
+    }
+    else
+    {
+        if (g_isBritish == 1)
+            g_objects[object].m_isOpposite = 1;
+        else
+            g_objects[object].m_isOpposite = 0;
+    }
+    Object& cop = g_objects[object];
+    cop.m_waypoint = FindNearestWaypoint(object, cop.m_isOpposite);
+    g_objects[object].m_unk0x68 = UpdateCop;
+    if (g_copNameCount == -1)
+        FatalError("%s (%d) Cop names not initted yet!", SOURCE, 356);
+    if (g_copNameCount < 2)
+        FatalError("%s (%d) Minimal %d cops need to be defined (first is default, second is roadblock cop)!", SOURCE,
+                   362, 2);
+    int mass = g_vehicles.Get(g_copNames[0]).m_mass;
+    float length = GetLength(object);
+    float width = GetWidth(object);
+    SetObjectBody(object, velocity, 0.0f, (float)mass, 0.3f, length, width);
+    AddToWaypoint(object, 0);
+    SetShadow(object);
+    AddCopLights(object);
+    AddToCarList(object, CAR_COP);
+    AddMovingObject(object);
+    g_objects[object].m_unk0x64 = 1;
+    SetObjectSound(object, "POLITIE_SIRENE");
 }

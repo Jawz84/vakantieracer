@@ -27,17 +27,6 @@
 
 const int AI_RULE_COUNT = 25;
 
-// When the condition gives the value, a record goes from one state to another.
-struct AiRule
-{
-    AiRule();
-
-    int m_from;
-    int m_to;
-    int m_value;
-    int (*m_condition)(int record);
-};
-
 extern int g_activeCops[ACTIVE_COP_COUNT]; // 0x00516d9c
 
 int GetCopType(int object);         // 0x00403910

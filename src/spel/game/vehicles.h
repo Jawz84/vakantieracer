@@ -8,6 +8,20 @@
 // A line of the file with the cars.
 struct Vehicle
 {
+    const std::string& GetDriver()
+    {
+        return m_driver;
+    }
+
+    int GetMass()
+    {
+        return m_mass;
+    }
+    int GetType()
+    {
+        return m_type;
+    }
+
     std::string m_name;
     std::string m_model;
     std::string m_driver;

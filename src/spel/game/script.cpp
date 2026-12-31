@@ -5,6 +5,9 @@
 // FatalError gets the path and the line of the original source, so they are written out here.
 #include "script.h"
 
+#include <io.h>
+#include <string.h>
+
 #include "../dxdraw/initlib.h"
 #include "../engine/math3d.h"
 #include "../engine/object.h"
@@ -14,6 +17,7 @@
 #include "plr_car.h"
 #include "plr_main.h"
 #include "settings.h"
+#include "tob_main.h"
 
 #define SOURCE "D:\\Work\\RED\\Game\\prog\\script.cpp"
 
@@ -23,8 +27,6 @@ void FastForward(float seconds, float speed); // 0x0043d610
 
 // GLOBAL: SPEL 0x00563960
 BonusScript g_bonusScript;
-
-ScriptValue ChangeFOV(void*, ScriptArgs* arguments); // 0x0045b800
 
 // FUNCTION: SPEL 0x0045aa40
 ScriptValue GetVectorX(Vector3* vector)
@@ -354,6 +356,14 @@ ScriptValue PerSecToPerFrame(ScriptArgs* arguments)
     return value * (1.0f * g_timing.GetUnk0x0c());
 }
 
+// FUNCTION: SPEL 0x0045b800
+ScriptValue ChangeFOV(void*, ScriptArgs* arguments)
+{
+    g_wantedFieldOfView = (float)arguments->Get(0).GetDouble();
+    g_fieldOfViewDelay = (float)arguments->Get(1).GetDouble();
+    return ScriptValue();
+}
+
 // GLOBAL: SPEL 0x005032f0
 ScriptItem g_scriptItems[] = {
     {"D3DVECTOR", "x", GetVectorX, SetVectorX},
@@ -397,6 +407,48 @@ BonusScript::BonusScript()
 {
 }
 
+// FUNCTION: SPEL 0x0045b910
+BonusScript::~BonusScript()
+{
+}
+
+// Loads a compiled script. If its source file is there too, errors are shown.
+// data/spel.csv has the last catch block (0x0045baf0) and the end (0x0045bb07) as functions of their
+// own, so the comparison misses them here.
+// FUNCTION: SPEL 0x0045b920
+void BonusScript::Load(std::string file)
+{
+    _finddata_t data;
+    _finddata_t sourceData;
+    const char* extension = strrchr(file.c_str(), '.');
+    if (!extension)
+        return;
+    std::string source = file.substr(0, extension - file.c_str()) + ".ds";
+    long handle = _findfirst(file.c_str(), &data);
+    if (handle == -1)
+        FatalError("Scriptfile not found %s\n", file.c_str());
+    _findclose(handle);
+    handle = _findfirst(source.c_str(), &sourceData);
+    if (handle == -1)
+    {
+        _findclose(handle);
+        ScriptProgram::Load(file, g_bonusScriptItems);
+        return;
+    }
+    try
+    {
+        ScriptProgram::Load(file, g_bonusScriptItems);
+    }
+    catch (std::string message)
+    {
+        FatalError("DaviScript error %s\n", message.c_str());
+    }
+    catch (char* message)
+    {
+        FatalError("DaviScript error %s\n", message);
+    }
+}
+
 // FUNCTION: SPEL 0x0045bb80
 void BonusScript::Load()
 {
@@ -419,4 +471,14 @@ void BonusScript::CallFadeOut(int object, const std::string& name)
 // STUB: SPEL 0x0045c200
 void BonusScript::CallTurnOff(int object, const std::string& name)
 {
+}
+
+// Calls the function that the script has for each frame of this kind of bonus. The bonus keeps the
+// function that was found. The operator [] is needed for the match.
+// FUNCTION: SPEL 0x0045c3d0
+void BonusScript::CallFrame(int object, const std::string& name)
+{
+    if (!g_objectArray[object].m_frameScript)
+        g_objectArray[object].m_frameScript = FindMethod("CBonus", "OnFramecall_" + name);
+    CallMethod(&object, g_objectArray[object].m_frameScript);
 }

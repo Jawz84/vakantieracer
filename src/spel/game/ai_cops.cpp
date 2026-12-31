@@ -128,6 +128,7 @@ inline int GetItemMesh(int item)
 void ApplyRules(int record);                  // 0x004060a0
 void AddRoadBlockCop(int object, int target); // 0x00406210
 
+
 // The police car that chases an object, or -1.
 // FUNCTION: SPEL 0x00403320
 int FindChasingCop(int target)
