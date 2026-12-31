@@ -24,15 +24,7 @@ int g_view = -1;
 int g_cameraObject = -1;
 
 // GLOBAL: SPEL 0x00519cb0
-Vector3 g_cameraDampening;
-
-// FUNCTION: SPEL 0x00426ce0
-void InitCameraDampening()
-{
-    g_cameraDampening.x = 0.245f;
-    g_cameraDampening.y = 0.1f;
-    g_cameraDampening.z = 0.7f;
-}
+Vector3 g_cameraDampening(0.245f, 0.1f, 0.7f);
 
 // FUNCTION: SPEL 0x00426d00
 void init_player_camera()

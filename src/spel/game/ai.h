@@ -101,6 +101,17 @@ struct Racer
     int m_damageMeshes[DAMAGE_REGION_COUNT];
 };
 
+// When the condition gives the value, a record goes from one state to another.
+struct AiRule
+{
+    AiRule();
+
+    int m_from;
+    int m_to;
+    int m_value;
+    int (*m_condition)(int record);
+};
+
 struct TrafficRecord
 {
     TrafficRecord();

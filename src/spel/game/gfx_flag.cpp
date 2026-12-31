@@ -18,13 +18,18 @@
 const int FLAG_ROWS = 10;
 const int FLAG_COLUMNS = 17;
 
+struct FlagStrip
+{
+    D3DLVERTEX m_vertices[FLAG_COLUMNS * 2]; // triangles
+};
+
 struct Flag
 {
     int m_texture;
     int m_unk0x04;
     D3DMATRIX m_matrix;
-    D3DLVERTEX m_vertices[FLAG_ROWS][FLAG_COLUMNS * 2]; // each row is a strip of triangles
-    int m_frameCount;                                   // of one wave
+    FlagStrip m_strips[FLAG_ROWS];
+    int m_frameCount; // of one wave
     int m_frame;
     int m_isShown;
 };
@@ -62,10 +67,10 @@ void WaveFlag()
             int phase = 4096 / g_flag.m_frameCount * g_flag.m_frame;
             int index = column * 2;
             float wave = Sine(row * 64 + column * 128 + phase);
-            SetWave(g_flag.m_vertices[row][index], wave);
+            SetWave(g_flag.m_strips[row].m_vertices[index], wave);
             index++;
             wave = Sine(row * 64 + column * 128 + phase + 64);
-            SetWave(g_flag.m_vertices[row][index], wave);
+            SetWave(g_flag.m_strips[row].m_vertices[index], wave);
         }
     }
 }
@@ -97,22 +102,22 @@ void MakeFlag()
             position.x = column * 0.625f - 5.0f;
             position.y = row * 0.75f - 3.75f;
             position.z = 5.0f;
-            g_flag.m_vertices[row][index].x = position.x;
-            g_flag.m_vertices[row][index].y = position.y;
-            g_flag.m_vertices[row][index].z = position.z;
-            g_flag.m_vertices[row][index].color = 0xffffffff;
-            g_flag.m_vertices[row][index].specular = 0;
-            g_flag.m_vertices[row][index].tu = (column * 0.06249997f) * (1.0f / 16.0f) + 0.445313f;
-            g_flag.m_vertices[row][index].tv = 0.046875f - (row * 0.046875f) * (1.0f / 10.0f);
+            g_flag.m_strips[row].m_vertices[index].x = position.x;
+            g_flag.m_strips[row].m_vertices[index].y = position.y;
+            g_flag.m_strips[row].m_vertices[index].z = position.z;
+            g_flag.m_strips[row].m_vertices[index].color = 0xffffffff;
+            g_flag.m_strips[row].m_vertices[index].specular = 0;
+            g_flag.m_strips[row].m_vertices[index].tu = (column * 0.06249997f) * (1.0f / 16.0f) + 0.445313f;
+            g_flag.m_strips[row].m_vertices[index].tv = 0.046875f - (row * 0.046875f) * (1.0f / 10.0f);
             index++;
             position.y = (row + 1) * 0.75f - 3.75f;
-            g_flag.m_vertices[row][index].x = position.x;
-            g_flag.m_vertices[row][index].y = position.y;
-            g_flag.m_vertices[row][index].z = position.z;
-            g_flag.m_vertices[row][index].color = 0xffffffff;
-            g_flag.m_vertices[row][index].specular = 0;
-            g_flag.m_vertices[row][index].tu = (column * 0.06249997f) * (1.0f / 16.0f) + 0.445313f;
-            g_flag.m_vertices[row][index].tv = 0.046875f - ((row + 1) * 0.046875f) * (1.0f / 10.0f);
+            g_flag.m_strips[row].m_vertices[index].x = position.x;
+            g_flag.m_strips[row].m_vertices[index].y = position.y;
+            g_flag.m_strips[row].m_vertices[index].z = position.z;
+            g_flag.m_strips[row].m_vertices[index].color = 0xffffffff;
+            g_flag.m_strips[row].m_vertices[index].specular = 0;
+            g_flag.m_strips[row].m_vertices[index].tu = (column * 0.06249997f) * (1.0f / 16.0f) + 0.445313f;
+            g_flag.m_strips[row].m_vertices[index].tv = 0.046875f - ((row + 1) * 0.046875f) * (1.0f / 10.0f);
         }
     }
 }
@@ -157,7 +162,7 @@ void DrawFlag()
     g_d3dDevice.SetWorld(g_flag.m_matrix);
     for (int row = 0; row < FLAG_ROWS; row++)
     {
-        if (GetDevice()->DrawPrimitive(D3DPT_TRIANGLESTRIP, D3DVT_LVERTEX, g_flag.m_vertices[row], FLAG_COLUMNS * 2, D3DDP_WAIT))
+        if (GetDevice()->DrawPrimitive(D3DPT_TRIANGLESTRIP, D3DVT_LVERTEX, g_flag.m_strips[row].m_vertices, FLAG_COLUMNS * 2, D3DDP_WAIT))
             FatalError("%s (%d) DramPrimitive error\n", SOURCE, 361);
     }
     if (!g_isPaletteMode && g_alphaBlending)

@@ -1,5 +1,13 @@
 // The other racers at the start of a race and at the finish. These functions lie between car_phys.cpp
 // and car_snd.cpp, so the name of the file is a guess; the other names are ours.
+#include <iostream>
+
+// GLOBAL: SPEL 0x00519a1d
+// _Ios_init
+
+// GLOBAL: SPEL 0x00519a1c
+// _Wios_init
+
 #include "../davisupportlib/format.h"
 #include "../dxdraw/initlib.h"
 #include "../engine/ifc_main.h"
@@ -27,6 +35,14 @@ inline void SetObjectBits(int object, int bits)
 inline void SetUnk0x64(int object, int value)
 {
     g_objects[object].m_unk0x64 = value;
+}
+
+// Nothing that was found calls it, and it does nothing with the chunks it works out.
+// FUNCTION: SPEL 0x0041cf80
+void WrapOpponentChunks()
+{
+    for (int i = 0; i < g_opponentCount; i++)
+        WrapChunk(g_startChunk - g_racers[i].m_position);
 }
 
 // FUNCTION: SPEL 0x0041cfc0

@@ -1,6 +1,14 @@
 // The player's car. Original file: RED\Game\prog\plr_car.cpp. The names are ours, except
 // init_player_car, mesh_damage_collision_func, handle_mesh_damage and player_car_collision, which are in
 // messages of the program.
+#include <iostream>
+
+// GLOBAL: SPEL 0x0054cf41
+// _Ios_init
+
+// GLOBAL: SPEL 0x0054cf40
+// _Wios_init
+
 #include <stdio.h>
 #include <windows.h>
 
@@ -36,7 +44,6 @@
 
 const int HIT_COUNT = 3;
 
-extern int g_isAtZeroChunk;         // 0x0054d048
 extern float g_rpm;                 // 0x005177d8
 extern EngineSound g_unk0x0054cf48; // 0x0054cf48
 extern int g_unk0x0054d034;         // 0x0054d034
@@ -165,6 +172,10 @@ int g_isDrivenByAi = 0;
 // Nothing sets it.
 // GLOBAL: SPEL 0x0054d044
 float g_unk0x0054d044 = 0.0f;
+
+// Set by trigger 9. Nothing reads it.
+// GLOBAL: SPEL 0x0054d048
+int g_isAtZeroChunk = 0;
 
 // Set to 1 when a chase of the player starts and when it ends.
 // GLOBAL: SPEL 0x0054d050

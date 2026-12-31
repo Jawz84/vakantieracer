@@ -259,17 +259,9 @@ void LoadBritish();
 void LoadAiSettings();
 void write_player_info();
 void WriteRacers();
-void ReadCopNames();   // 0x00403d40
-void ExitAnimations(); // 0x004505f0
+void ReadCopNames(); // 0x00403d40
 
-// This one and the next three lie between gm_clock.cpp and Gm_ini.cpp, so the file is a guess.
-// FUNCTION: SPEL 0x004358c0
-void ReleaseAnimations()
-{
-    Log("release_anim_config\n");
-    ExitAnimations();
-}
-
+// This one and the next two lie between gm_clock.cpp and Gm_ini.cpp, so the file is a guess.
 // FUNCTION: SPEL 0x00435a20
 void ClearFinished()
 {

@@ -1,18 +1,17 @@
 // The time checks, and the functions of the other triggers in the road. Original file:
 // RED\Game\prog\tr_tchk.cpp. Only CheckLapTime names it, in a message: the rest lies between
-// Tr_finis.cpp and Main.cpp, in files whose names are not known. The names are ours, except
-// init_all_triggers. docs/reference/race.md lists the triggers.
+// Tr_finis.cpp and Main.cpp, in files whose names are not known. Triggers 13 and 9 have files of
+// their own, tr_start.cpp and tr_zero.cpp. The names are ours, except init_all_triggers.
+// docs/reference/race.md lists the triggers.
 //
 // FatalError gets the path and the line of the original source, so they are written out here.
 #include "../dxdraw/initlib.h"
 #include "../engine/ifc_main.h"
 #include "../engine/object.h"
-#include "../engine/rd_main.h"
 #include "../engine/viewport.h"
 #include "../engine/waypoint.h"
 #include "ai.h"
 #include "ai_radio.h"
-#include "car_race.h"
 #include "events.h"
 #include "gm_clock.h"
 #include "plr_car.h"
@@ -23,10 +22,6 @@
 #define SOURCE "D:\\Work\\RED\\Game\\prog\\tr_tchk.cpp"
 
 const int TRIGGER_COUNT = 58;
-
-// Set by trigger 9. Nothing reads it.
-// GLOBAL: SPEL 0x0054d048
-int g_isAtZeroChunk = 0;
 
 // Nothing sets it to 1, so the color of the fog never changes.
 // GLOBAL: SPEL 0x0054e2e8
@@ -83,9 +78,6 @@ int g_checkpointCount = 0;
 // In km/h.
 // GLOBAL: SPEL 0x004feaa8
 int g_speedLimit = -1;
-
-// GLOBAL: SPEL 0x004feed4
-int g_isStartAhead = 1;
 
 // GLOBAL: SPEL 0x004feab0
 void (*g_triggers[256])(int object) = {
@@ -282,34 +274,6 @@ void TriggerPlace57(int)
     g_copRadio.SetPlace(57);
 }
 
-// Trigger 13. It starts the clocks, once.
-// FUNCTION: SPEL 0x00441470
-void TriggerStart(int)
-{
-    if (g_isStartAhead)
-    {
-        ResetTimer(0);
-        ResetTimer(11);
-        StartRaceTimer();
-        StartOpponentTimers();
-        g_isStartAhead = 0;
-    }
-}
-
-// The place in the track before the start line, or 0.
-// FUNCTION: SPEL 0x004414a0
-int FindStart()
-{
-    int count = g_chunkOrderCount;
-    for (int i = 0; i < count; i++)
-    {
-        Chunk* chunk = &g_chunks[g_chunkOrder[i]];
-        if (chunk->m_triggers[0] == 13 || chunk->m_triggers[1] == 13)
-            return WrapChunk(i - 1);
-    }
-    return 0;
-}
-
 // Trigger 2.
 // FUNCTION: SPEL 0x00441540
 void TriggerRepair(int object)
@@ -376,12 +340,4 @@ void TriggerCheckpoint(int object)
         g_message = 44;
         g_unk0x0054e3ec = 1;
     }
-}
-
-// Trigger 9.
-// FUNCTION: SPEL 0x004417e0
-void TriggerZeroChunk(int object)
-{
-    if (object == g_playerObject)
-        g_isAtZeroChunk = 1;
 }

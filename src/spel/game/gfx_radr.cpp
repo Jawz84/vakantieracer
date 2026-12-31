@@ -3,6 +3,14 @@
 // compiler only gives the instructions of the original with them.
 //
 // FatalError gets the path and the line of the original source, so they are written out here.
+#include <iostream>
+
+// GLOBAL: SPEL 0x0051f3a9
+// _Ios_init
+
+// GLOBAL: SPEL 0x0051f3a8
+// _Wios_init
+
 #include "gfx_radr.h"
 
 #include "../dxdraw/initlib.h"

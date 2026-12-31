@@ -44,6 +44,8 @@ const int TRAFFIC_SLOPPY = 0x40;
 const int TRAFFIC_BLIND = 0x80;
 const int TRAFFIC_VLUCHTSTROOK = 0x1000;
 
+const int TRAFFIC_RULE_COUNT = 15;
+
 // What the search for a way tried at one waypoint.
 #pragma pack(push, 1)
 struct WayStep
@@ -52,6 +54,10 @@ struct WayStep
     int m_waypoint;
 };
 #pragma pack(pop)
+
+// Only the start-up code touches these rules, so what they are for is a guess.
+// GLOBAL: SPEL 0x005165d0
+AiRule g_trafficRules[TRAFFIC_RULE_COUNT];
 
 // GLOBAL: SPEL 0x005158c0
 TrafficRecord g_trafficCars[TRAFFIC_COUNT];
