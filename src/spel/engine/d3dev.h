@@ -11,12 +11,22 @@
 
 #define D3DEV_SOURCE DX3D_DIRECTORY "d3dev.inl"
 
+// The kinds of drivers, by the GUIDs that go with them.
+enum DeviceType
+{
+    DEVICE_HAL = 1,
+    DEVICE_RGB = 3,
+    DEVICE_RAMP
+};
+
 // Original file: D3devdsc.cpp.
 class DeviceDescription
 {
 public:
     DeviceDescription();                                          // 0x0048ff50
     ~DeviceDescription();
+    void Set(const D3DDEVICEDESC& hal, const D3DDEVICEDESC& hel); // 0x0048ff80
+    void Print();                                                 // 0x00490580
 
     D3DDEVICEDESC m_hal;
     D3DDEVICEDESC m_hel;
@@ -28,7 +38,22 @@ class D3dDevice : public DeviceDescription
 public:
     D3dDevice();                    // 0x0048c680
     ~D3dDevice();                   // 0x0048c810
+    void Restore();                 // 0x0048c860
     int Create(GUID guid);          // 0x0048cce0
+    int Open(int screen);           // 0x0048cdd0
+    int Open(int screen, int type); // 0x0048cf30
+    void Close();                   // 0x0048d040
+    void ReadDescription();         // 0x0048d070
+
+    int IsInitialized() { return m_isInitialized; }
+
+    // The file and the line of the caller are not in the message.
+    // FUNCTION: SPEL 0x00489a90
+    void CheckInitialized(const char* file, int line)
+    {
+        if (IsInitialized() != 1)
+            FatalError(" %s(%d) : device was not initialised\n", DX3D_DIRECTORY "d3dev.h", 184);
+    }
 
     void SetView(D3DMATRIX view);
     void SetTextureFilter(int filter);
@@ -67,6 +92,9 @@ public:
 
 extern D3dDevice g_d3dDevice; // 0x0058af78
 
+int OpenDevice(int screen);               // 0x0048c640
+int OpenDevice(int screen, int type);     // 0x0048c650
+void CloseDevice();                       // 0x0048c670
 const char* GetDirect3DError(int error);  // 0x0048c370
 
 inline IDirect3DDevice2* GetDevice()

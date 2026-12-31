@@ -683,6 +683,15 @@
 // GLOBAL: SPEL 0x004e15b8
 // IID_IDirectInputDevice2A
 
+// GLOBAL: SPEL 0x004e1528
+// IID_IDirect3DRampDevice
+
+// GLOBAL: SPEL 0x004e1538
+// IID_IDirect3DRGBDevice
+
+// GLOBAL: SPEL 0x004e1548
+// IID_IDirect3DHALDevice
+
 // The interfaces of DirectDraw.
 // GLOBAL: SPEL 0x004e1568
 // IID_IDirectDrawSurface2
