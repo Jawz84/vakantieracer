@@ -42,6 +42,11 @@ int HandleTrailer(int object);
 // GLOBAL: SPEL 0x00519a50
 Trailer g_trailerRecords[TRAILER_COUNT];
 
+// FUNCTION: SPEL 0x0041ec30
+Trailer::~Trailer()
+{
+}
+
 // FUNCTION: SPEL 0x0041ec40
 bool Trailer::SetObject(int object)
 {
