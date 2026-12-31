@@ -37,3 +37,11 @@ int OverlayUnknownError()
     FatalError("%s (%d) Unknown error!", SOURCE, 132);
     return 0x46a9ed;
 }
+
+// name guessed
+// FUNCTION: SPEL 0x0046aab3
+int OverlayUnknownError151()
+{
+    FatalError("%s (%d) Unknown error!", SOURCE, 151);
+    return 0x46aa84;
+}
