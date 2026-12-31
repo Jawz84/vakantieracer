@@ -47,6 +47,19 @@ void CHudComposite::Add(CHudObject* object)
     m_children.Add(object);
 }
 
+// FUNCTION: SPEL 0x0045e9b0
+void CHudComposite::SetTransform(const HudTransform& parent)
+{
+    m_transform.m_width = m_width * parent.m_width;
+    m_transform.m_screenWidth = parent.m_screenWidth;
+    m_transform.m_height = m_height * parent.m_height;
+    m_transform.m_position.x = GetPosition().x * parent.m_width + parent.m_position.x;
+    m_transform.m_position.y = GetPosition().y * parent.m_height + parent.m_position.y;
+    m_transform.m_position.z = GetPosition().z + parent.m_position.z;
+    m_transform.m_scale = parent.m_scale * GetScale();
+    m_transform.m_rotation = parent.m_rotation + GetRotation();
+}
+
 // This one compares without case, and the one below with it.
 // FUNCTION: SPEL 0x0045ea90
 CHudObject* CHudComposite::Find(const std::string& name)
@@ -116,6 +129,18 @@ void CHudComposite::SetHeight(float height)
     m_height = height;
 }
 
+// FUNCTION: SPEL 0x0045ebe0
+void CHudComposite::SetColor(const HudColor& color)
+{
+    if (!g_isHudColored)
+        return;
+
+    int count = m_children.GetCount();
+    for (int i = 0; i < count; i++)
+        m_children[i]->SetColor(color);
+    CHudObject::SetColor(color);
+}
+
 // FUNCTION: SPEL 0x0045ec30
 void CHudComposite::Print() const
 {
@@ -131,3 +156,6 @@ void CHudComposite::Print() const
 // Template code of <vector> for the children.
 // TEMPLATE: SPEL 0x004b3e10
 // ?insert@?$vector@PAVCHudObject@@V?$allocator@PAVCHudObject@@@std@@@std@@QAEXPAPAVCHudObject@@IABQAV3@@Z
+
+// TEMPLATE: SPEL 0x0045efc0
+// ??1?$CHudList@PAVCHudObject@@@@QAE@XZ
