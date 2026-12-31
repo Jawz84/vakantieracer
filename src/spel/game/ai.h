@@ -45,6 +45,8 @@ struct AiState
 // Where a car is on its way.
 struct AiWay
 {
+    void ResetWay(int record); // 0x0040df20
+
     int m_waypoint; // that it drives to
     int m_chunk;
     int m_previousChunk;
@@ -121,6 +123,7 @@ extern TrafficRecord g_trafficCars[TRAFFIC_COUNT]; // 0x005158c0
 extern Racer g_racers[OPPONENT_COUNT];             // 0x004f3e10
 extern int g_opponentCount;                        // 0x005166c8
 extern int g_playerPosition;                       // 0x0054d03c
+extern int g_pastPlaces[OPPONENT_COUNT + 1][20];   // 0x005168ac: in each 5% of the race, -1 for not yet known
 extern float g_stopSpeed;                          // 0x00515860
 extern float g_chaseTimeEasy;                      // 0x00515864
 extern float g_chaseTimeHard;                      // 0x00515868

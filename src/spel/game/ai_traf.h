@@ -16,7 +16,10 @@ struct TrafficType
 
 extern TrafficType g_trafficTypes[TRAFFIC_TYPE_COUNT]; // 0x005162e8
 extern int g_trafficTypeCount;                         // 0x005166c0
+extern int g_maxTrafficRight;                          // 0x004f36f0
+extern int g_maxTrafficLeft;                           // 0x004f36f4
 
+void ReadTrafficTypes();                                              // 0x0040b320
 int ChooseTrafficType();                                              // 0x0040b600
 bool AddTraffic(int object, int type, int state, int side, int path); // 0x0040b810
 void RecycleTraffic(int player);                                      // 0x00412d50
