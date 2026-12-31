@@ -5,6 +5,7 @@
 #define ARRAY_CHECKS
 
 #include "d3dutils.h"
+#include "draworder.h"
 #include "math3d.h"
 #include "mesh_list.h"
 #include "object3d.h"
@@ -12,7 +13,6 @@
 #define SOURCE "C:\\libraries\\dx3d\\Object3d.cpp"
 
 int NewObjectType();
-void AllocateUnk0x0058b2b0(int count); // 0x0048e9e0
 
 // GLOBAL: SPEL 0x005087ac
 int g_rotationOrder = 1;
@@ -39,7 +39,7 @@ void SetRotationOrder(int order)
 int AllocateObjectTypes(int count)
 {
     g_objectTypeArray.Allocate(count);
-    AllocateUnk0x0058b2b0(1000);
+    AllocateDrawOrder(1000);
     return 0;
 }
 

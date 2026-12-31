@@ -6,3 +6,26 @@
 // GLOBAL: SPEL 0x005697c0
 // g_damages
 T_ARRAY<Damage*> g_damages("g_damages", "c_damage*");
+
+// FUNCTION: SPEL 0x004800e0
+void CreateDamages(int count)
+{
+    Log("Initing %d damage objects.\n", count);
+    g_damages.Allocate(count);
+    Log("Initialising...\n");
+    for (int i = 0; i < count; i++)
+    {
+        g_damages.New();
+        g_damages[i] = 0;
+    }
+    Log("Done.\n");
+}
+
+// FUNCTION: SPEL 0x004802c0
+void DeleteDamages()
+{
+    for (int i = 0; i < g_damages.m_count; i++)
+        if (g_damages[i])
+            delete g_damages[i];
+    g_damages.Delete();
+}

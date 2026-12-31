@@ -45,6 +45,9 @@ public:
 
 extern Road g_road;        // 0x00565178
 
+// The first number of the .rmp file. It is -1 when the corners in there have a color.
+extern int g_roadFormat; // 0x00565b60
+
 #define g_chunkOrder g_road.m_chunks.m_items
 #define g_chunkOrderCount g_road.m_chunks.m_count
 

@@ -33,4 +33,7 @@ struct Damage
 // One for each mesh, 0 when it cannot be damaged.
 extern T_ARRAY<Damage*> g_damages; // 0x005697c0
 
+void CreateDamages(int count); // 0x004800e0
+void DeleteDamages();          // 0x004802c0
+
 #endif

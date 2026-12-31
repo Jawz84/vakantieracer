@@ -5,6 +5,9 @@
 
 #include "waypoint.h"
 
+// GLOBAL: SPEL 0x00565b60
+int g_roadFormat;
+
 // The corner of an extra triangle, as GetLandVertex gives one of a land triangle.
 // FUNCTION: SPEL 0x0047b9f0
 D3DLVERTEX* Road::GetRecord(int first, int index)
