@@ -2,6 +2,8 @@
 #ifndef AI_RADIO_H
 #define AI_RADIO_H
 
+struct Vehicle;
+
 const int RACER_COUNT = 7;
 
 // The numbers of sounds that are played one after the other.
@@ -33,9 +35,14 @@ public:
     ~CopRadio();
     int GetPlace();
     void SetPlace(int trigger);
+    void LoadCar(const Vehicle& vehicle);
     int FindPlace(int trigger);
+    void LoadPlace(int place);
+    void Load();
+    int LoadHorn(int racer);
     int LoadCollision(int racer, int index);
     int LoadPassing(int racer, int index);
+    void LoadRacers();
     void Say(int message, int object);
     void Reset();
     void SetVolumes();

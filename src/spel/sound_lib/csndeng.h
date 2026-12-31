@@ -26,6 +26,8 @@ public:
     void GetListener(D3DMATRIX* matrix, D3DVECTOR* velocity);
     void SetListener(const D3DMATRIX* matrix, const D3DVECTOR* velocity);
 
+    int AddSource(const char* name) { return m_sources.Add(name); }
+
     static const float s_speedOfSound;
     static const float s_version;
 

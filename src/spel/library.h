@@ -54,6 +54,10 @@
 // LIBRARY: SPEL 0x00405980
 // ?assign@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QAEAAV12@ABV12@II@Z
 
+// std::string::find(const char*, size_type, size_type)
+// LIBRARY: SPEL 0x00412c40
+// ?find@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QBEIPBDII@Z
+
 // std::string::string(const allocator&)
 // LIBRARY: SPEL 0x004b3470
 // ??0?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QAE@ABV?$allocator@D@1@@Z
