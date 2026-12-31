@@ -31,6 +31,9 @@ int g_skyType = 0;
 // GLOBAL: SPEL 0x0051a7c4
 int g_isSkyMade = 0;
 
+// SYNTHETIC: SPEL 0x0042a510
+// $CRT_CPP_Initializer
+
 // FUNCTION: SPEL 0x0042a950
 void MakeSky(int mesh, int texture)
 {

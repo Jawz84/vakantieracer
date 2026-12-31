@@ -2,6 +2,7 @@
 // of the emitter names it; for the others the file is likely. CreateCarPartSystem is a name from a message,
 // the other names are ours.
 #include <stdlib.h>
+#include <string> // the original has its start-up function here (0x004434b0)
 
 #include "../dxdraw/initlib.h"
 #include "../engine/animsys.h"
@@ -68,6 +69,9 @@ extern const float PART_BOUNCE = 0.8f;
 
 // GLOBAL: SPEL 0x005000f4
 const char* g_partName = "Par_Damage";
+
+// SYNTHETIC: SPEL 0x004423c0
+// $CRT_CPP_Initializer
 
 // The velocity turned by a random angle, and up to 15 faster or slower to each side.
 // FUNCTION: SPEL 0x00442ba0

@@ -72,6 +72,9 @@ int ClearWays();                                                        // 0x004
 // GLOBAL: SPEL 0x005166c8
 int g_opponentCount;
 
+// SYNTHETIC: SPEL 0x00409e80
+// $CRT_CPP_Initializer
+
 // Whether a point lies behind a car, seen along the road.
 // FUNCTION: SPEL 0x00409f80
 int IsBehind(int object, Vector3 position)

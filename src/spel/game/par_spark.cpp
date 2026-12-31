@@ -105,6 +105,9 @@ inline void AddVector(Vector3* vector, const Vector3& other)
     vector->z = (vector->z) + other.z;
 }
 
+// SYNTHETIC: SPEL 0x00447e80
+// $CRT_CPP_Initializer
+
 // The sparks start at the car, at the place of the last collision. The normalized speed is not used.
 // FUNCTION: SPEL 0x004487b0
 CEmitter* CreateSparkSystem(D3DMATRIX matrix, Vector3 velocity, Vector3 angle)

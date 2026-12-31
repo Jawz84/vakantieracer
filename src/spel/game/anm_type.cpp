@@ -14,6 +14,9 @@
 
 #define SOURCE "D:\\Work\\RED\\Game\\prog\\anm_type.cpp"
 
+// SYNTHETIC: SPEL 0x0044f0d0
+// $CRT_CPP_Initializer
+
 // The functions before ReadNames lie between anm_main.cpp and anm_type.cpp, so for these the file is
 // a guess.
 // FUNCTION: SPEL 0x004509a0

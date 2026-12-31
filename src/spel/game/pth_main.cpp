@@ -2,6 +2,7 @@
 //
 // FatalError gets the path and the line of the original source, so they are written out here.
 #include <stdio.h>
+#include <string> // the original has its start-up function here (0x0044da60)
 #include <windows.h>
 
 #include "../dxdraw/initlib.h"

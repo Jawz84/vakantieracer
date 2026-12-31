@@ -6,6 +6,7 @@
 //
 // FatalError gets the path and the line of the original source, so they are written out here.
 #include <stdlib.h>
+#include <string> // the original has its start-up function here (0x00433d00)
 
 #include "../dxdraw/initlib.h"
 #include "../engine/animsys.h"

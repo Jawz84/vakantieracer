@@ -66,6 +66,9 @@ inline void SetObjectBits(int object, int bits)
     g_objects[object].m_unk0x18 |= bits;
 }
 
+// SYNTHETIC: SPEL 0x00415910
+// $CRT_CPP_Initializer
+
 // Makes a car behind the start, further away than the player can see. RecycleTraffic brings it closer. With
 // lanes 0 and 1 it drives on the lanes along the chunks, with 2 and 3 on the opposite ones.
 // FUNCTION: SPEL 0x00416460

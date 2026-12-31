@@ -1,5 +1,6 @@
 // The particle systems. Original file: RED\Game\prog\Par_Main.cpp. See the header for the names.
 #include <new>
+#include <string> // the original has its start-up function here (0x00447e80)
 
 #include "../engine/animsys.h"
 #include "../engine/d3dev.h"
@@ -70,6 +71,9 @@ int g_waterSystemCount = 0;
 
 // GLOBAL: SPEL 0x0055add8
 int g_waterwaveSystemCount = 0;
+
+// SYNTHETIC: SPEL 0x00445120
+// $CRT_CPP_Initializer
 
 // The line is a number, but the texts of all messages in the catch blocks ask for a string.
 // Kind 0 is the system without a class of its own.

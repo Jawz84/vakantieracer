@@ -43,6 +43,9 @@ public:
 };
 #pragma pack(pop)
 
+// SYNTHETIC: SPEL 0x00449490
+// $CRT_CPP_Initializer
+
 // The order of the code only matches with the brackets around the casts.
 // FUNCTION: SPEL 0x0044a460
 CEmitter* CreateWaterSystem(D3DMATRIX matrix, Vector3 velocity, Vector3 angle)

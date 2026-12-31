@@ -7,6 +7,7 @@
 #include <stdarg.h>
 #include <stdio.h>
 #include <string.h>
+#include <string> // the original has its start-up function here (0x0042e020)
 
 #include "../dxdraw/clipblit.h"
 #include "../dxdraw/initlib.h"
@@ -107,6 +108,9 @@ unsigned int g_itemGreenMask = 0;
 
 // GLOBAL: SPEL 0x0051d450
 unsigned int g_itemBlueMask = 0;
+
+// SYNTHETIC: SPEL 0x0042d160
+// $CRT_CPP_Initializer
 
 // FUNCTION: SPEL 0x0042d670
 IDirectDrawSurface* GetScreenSurface(int focus)

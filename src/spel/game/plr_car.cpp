@@ -164,9 +164,6 @@ int g_unk0x0054cffc = 0;
 // GLOBAL: SPEL 0x0054d014
 int g_playerChunk = 0;
 
-// GLOBAL: SPEL 0x0054d018
-PlayerMotion g_playerMotion;
-
 // GLOBAL: SPEL 0x0054d040
 int g_isDrivenByAi = 0;
 
@@ -221,6 +218,9 @@ inline void SetThrottle(float throttle)
 {
     g_throttle = throttle;
 }
+
+// SYNTHETIC: SPEL 0x00439dc0
+// $CRT_CPP_Initializer
 
 // Makes the car of the player, with its trailer and its loose parts, and reads how the cars of this league drive.
 // FUNCTION: SPEL 0x00439fa0
@@ -905,13 +905,4 @@ int player_car_collision(int object)
     g_objects[object].GetVelocity() = velocity;
     g_unk0x0054cfc4 = 1;
     return 1;
-}
-
-// Nothing calls it.
-// FUNCTION: SPEL 0x0043c040
-void CheckRange(const char* file, int line, int value, int minimum, int maximum)
-{
-    if (value < minimum || value > maximum)
-        FatalError("%s (%d) incorrect value set\nvalue=%d, (min_value:%d, max_value:%d)!", file, line, value,
-                   minimum, maximum);
 }
