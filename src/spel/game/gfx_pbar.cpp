@@ -5,13 +5,20 @@
 // FatalError gets the path and the line of the original source, so they are written out here.
 #include <windows.h>
 
+#include "../dxdraw/clipblit.h"
 #include "../dxdraw/inifile.h"
 #include "../dxdraw/initlib.h"
+#include "../dxdraw/rcpcx.h"
+#include "../dxdraw/sprite.h"
+#include "../dxdraw/surface.h"
+#include "gfx_main.h"
 #include "gm_config.h"
+#include "settings.h"
 
 #define SOURCE "D:\\Work\\RED\\Game\\prog\\gfx_pbar.cpp"
 
 const int MAX_STEPS = 1000;
+const int PROGRESS_BAR_ITEM = 14; // of g_overlayItems
 
 // When each step was reached, in milliseconds after the start.
 // GLOBAL: SPEL 0x0051d454
@@ -94,4 +101,42 @@ void EndProgress()
         WriteSteps();
     }
     g_isProgressStarted = 0;
+}
+
+// STUB: SPEL 0x0042e2c0
+void FUN_0042e2c0()
+{
+}
+
+// The picture of the stage, over the whole screen.
+// FUNCTION: SPEL 0x0042e3d0
+void ShowWaitScreen()
+{
+    int width, height;
+    GetPictureSize(g_waitScreens[g_stage], &width, &height);
+    DrawWaitScreen(SCREEN_BUFFER, g_stage);
+    StretchScreen(SCREEN_BUFFER, SCREEN_BACK, 0, 0, width, height, 0, 0, g_screenWidth, g_screenHeight, 0);
+}
+
+// Nothing calls it. A bug of the original: it takes the place with the resolution as the first index
+// of g_overlayItems, which has only two tables, for 256 colors and for high color.
+// FUNCTION: SPEL 0x0042e440
+void ShowProgressBar(int percent)
+{
+    int animation = g_overlayItems[!g_isPaletteMode][PROGRESS_BAR_ITEM].m_animation;
+    int x = g_overlayItems[g_resolution][PROGRESS_BAR_ITEM].m_x;
+    int y = g_overlayItems[g_resolution][PROGRESS_BAR_ITEM].m_y;
+    int image = GetFrameImage(SOURCE, 317, animation, 0);
+    IDirectDrawSurface* surface = g_images[image].m_surface;
+    int width = g_images[image].m_width;
+    int height = g_images[image].m_height;
+    int filled = width * percent / 100;
+    if (filled <= 1)
+        filled = 2;
+    if (filled > width)
+        filled = width;
+    ShowWaitScreen();
+    if (percent > 0)
+        CopySurface(surface, g_backSurface, 0, 0, filled, height - 1, x, y, x + filled, y + height - 1, 0);
+    ShowBackScreen();
 }
