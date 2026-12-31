@@ -2350,7 +2350,8 @@ address|size|region|hint|symbol|type|near|calls|twin|suggested|purpose
 00464010|1123|game|Hud_IniFiller.cpp||||15|||
 00464480|897|game|Hud_IniFiller.cpp||||10|||
 00464810|1475|game|Hud_IniFiller.cpp||||19|||
-00464de0|1722|game|Hud_IniFiller.cpp||||10|||
+00464de0|1701|game|Hud_IniFiller.cpp||||10|||
+00465490|10|game|Hud_IniFiller.cpp||||0|||
 004654a0|10|game|Hud_IniFiller.cpp||||0|||
 004654b0|633|game|Hud_IniFiller.cpp||||7|||
 00465730|718|game|Hud_IniFiller.cpp||||8|||
@@ -2361,7 +2362,7 @@ address|size|region|hint|symbol|type|near|calls|twin|suggested|purpose
 00465f90|7|game||||Hud_IniFiller.cpp-Hud_Manager.cpp|0|004470e0||
 00465fa0|30|game||||Hud_IniFiller.cpp-Hud_Manager.cpp|1|00458f30||
 00465fc0|68|game||||Hud_IniFiller.cpp-Hud_Manager.cpp|0|||
-00466010|378|game||||Hud_IniFiller.cpp-Hud_Manager.cpp|3|||
+00466010|378|game||||Hud_IniFiller.cpp-Hud_Manager.cpp|3||hud_exception_create|creates a CHudException with its message
 00466190|223|game||||Hud_IniFiller.cpp-Hud_Manager.cpp|2|||
 00466270|83|game||||Hud_IniFiller.cpp-Hud_Manager.cpp|0|||
 004662d0|105|game||||Hud_IniFiller.cpp-Hud_Manager.cpp|0|||
@@ -2382,7 +2383,7 @@ address|size|region|hint|symbol|type|near|calls|twin|suggested|purpose
 004675c7|19|game|Hud_Manager.cpp||||1|00441c17||
 004675e0|450|game|Hud_Manager.cpp||||4|||
 004677b0|795|game|Hud_Manager.cpp||||12|||
-00467ad0|1706|game|Hud_Manager.cpp||||13|||
+00467ad0|1706|game|Hud_Manager.cpp||||13||hud_add_string|creates a fixed or proportional overlay string and adds it to a composite
 00468180|13|game|Hud_Manager.cpp||||0|||
 00468190|20|game|Hud_Manager.cpp||||1|||
 004681b0|13|game|Hud_Manager.cpp||||0|||
@@ -2578,7 +2579,7 @@ address|size|region|hint|symbol|type|near|calls|twin|suggested|purpose
 004709a0|25|game||||Ovl_WaitScreen.cpp-csndsrc.cpp|1|00401d70||
 004709c0|12|game||||Ovl_WaitScreen.cpp-csndsrc.cpp|0|00401020||
 004709d0|5|game||||Ovl_WaitScreen.cpp-csndsrc.cpp|1|00403290||
-004709e0|248|game||||Ovl_WaitScreen.cpp-csndsrc.cpp|2|||
+004709e0|248|game||||Ovl_WaitScreen.cpp-csndsrc.cpp|2||format_string|formats a text (up to 1024 characters) into a std::string
 00470ae0|25|game||||Ovl_WaitScreen.cpp-csndsrc.cpp|1|00401d70||
 00470b00|12|game||||Ovl_WaitScreen.cpp-csndsrc.cpp|0|00401020||
 00470b10|140|game||||Ovl_WaitScreen.cpp-csndsrc.cpp|2|||
@@ -3913,7 +3914,7 @@ address|size|region|hint|symbol|type|near|calls|twin|suggested|purpose
 004b4940|10|game||||CKeyboardDevice.cpp-CInputCommand.cpp|2|00401000||
 004b4950|28|game||||CKeyboardDevice.cpp-CInputCommand.cpp|0|00401050||
 004b4970|10|game||||CKeyboardDevice.cpp-CInputCommand.cpp|0|00401010||
-004b4980|378|game||||CKeyboardDevice.cpp-CInputCommand.cpp|3|00466010||
+004b4980|378|game||||CKeyboardDevice.cpp-CInputCommand.cpp|3|00466010|input_exception_create|creates a CInputException with its message
 004b4b00|25|game||||CKeyboardDevice.cpp-CInputCommand.cpp|1|00401d70||
 004b4b20|12|game||||CKeyboardDevice.cpp-CInputCommand.cpp|0|00401020||
 004b4b30|10|game||||CKeyboardDevice.cpp-CInputCommand.cpp|2|00401000||
@@ -3924,8 +3925,8 @@ address|size|region|hint|symbol|type|near|calls|twin|suggested|purpose
 004b4b80|28|game||||CKeyboardDevice.cpp-CInputCommand.cpp|0|00401050||
 004b4ba0|10|game||||CKeyboardDevice.cpp-CInputCommand.cpp|0|00401010||
 004b4bb0|56|game||||CKeyboardDevice.cpp-CInputCommand.cpp|0|||
-004b4bf0|126|game|CInputCommand.cpp||||3|||
-004b4c70|24|game|CInputCommand.cpp||||0|||
+004b4bf0|126|game|CInputCommand.cpp||||3||input_command_get_id|the ID of an input command; throws when it is still -1
+004b4c70|24|game|CInputCommand.cpp||||0||input_command_set_rates|stores an input command's attack and release rates and a flag
 004b4c90|10|game||||CInputCommand.cpp-CBindedAction.cpp|0|||
 004b4ca0|25|game||||CInputCommand.cpp-CBindedAction.cpp|1|00401d70||
 004b4cc0|12|game||||CInputCommand.cpp-CBindedAction.cpp|0|00401020||
