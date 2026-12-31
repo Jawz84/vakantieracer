@@ -14,6 +14,15 @@ public:
     ConnectedType();
     ~ConnectedType();
 
+    void SetName(const std::string& name);
+    bool SetType(int type);
+    void SetOffset(const Vector3& offset);
+    void SetUnk0x20(int value);
+    std::string* GetName();
+    int GetType();
+    Vector3 GetOffset();
+    int GetUnk0x20();
+
     int m_type; // -1 when the entry is free
     std::string m_name;
     Vector3 m_offset;
@@ -26,6 +35,16 @@ public:
     ConnectedTypes();
     ~ConnectedTypes();
 
+    void SetName(int index, const std::string& name);
+    void SetOffset(int index, const Vector3& offset);
+    void SetUnk0x20(int index, int value);
+    std::string* GetName(int index);
+    int GetType(int index);
+    Vector3 GetOffset(int index);
+    int GetUnk0x20(int index);
+    bool IsUsed(int index);
+    bool ReadTypes();
+    void AddPart(int object, int index, int (*handler)(int));         // 0x0041a7e0
     void AddParts(int object, std::string name, int (*handler)(int)); // 0x0041a990
 
     ConnectedType m_types[CONNECTED_TYPE_COUNT];
@@ -33,5 +52,6 @@ public:
 
 ConnectedTypes* GetConnectedTypes();
 int HandlePart(int object);       // 0x0041ab70
+int UpdateSuspension(int object); // 0x0041ba00
 
 #endif

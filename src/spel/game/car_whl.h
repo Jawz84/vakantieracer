@@ -4,6 +4,7 @@
 
 void InitWheels(int type, int object);
 void HandleWheels(int object, int isBraking);
+void ReadFloatArgument(int index, float* value);
 void AddCarLights(int type, int object);
 void HandleTrafficLights(int object, int isBraking);
 void AddCopLights(int object);

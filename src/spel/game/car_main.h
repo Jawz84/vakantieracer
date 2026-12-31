@@ -6,8 +6,11 @@
 
 const int CAR_LIST_COUNT = 250;
 
+// The kinds of cars.
+const int CAR_PLAYER = 1;
 const int CAR_TRAFFIC = 2;
 const int CAR_OPPONENT = 3;
+const int CAR_COP = 4;
 
 struct CarListEntry
 {
