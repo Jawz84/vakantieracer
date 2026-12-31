@@ -3,6 +3,7 @@
 #define CAR_WHL_H
 
 void InitWheels(int type, int object);
+void HandleSteeredWheels(int object, int isBraking);
 void HandleWheels(int object, int isBraking);
 void ReadFloatArgument(int index, float* value);
 void AddCarLights(int type, int object);
