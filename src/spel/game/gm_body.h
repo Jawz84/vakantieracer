@@ -12,4 +12,6 @@ int GetUnk0x81();                   // 0x00433fd0: the volume of the other sound
 int GetDebug();                     // 0x00434130
 int GetRenderfocus();               // 0x00434220: the screen that is drawn on
 
+void LoadPalettes();                          // 0x00434710
+
 #endif

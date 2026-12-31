@@ -44,6 +44,9 @@ Settings g_settings = {
     0, 0, 2, // m_renderfocus
 };
 
+// GLOBAL: SPEL 0x0054b760
+void* g_instance = 0;
+
 // FUNCTION: SPEL 0x00433d30
 void skelet2d_set_resolution(int value)
 {

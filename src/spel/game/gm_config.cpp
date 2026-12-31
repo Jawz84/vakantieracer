@@ -2,9 +2,11 @@
 // between gm_clock.cpp and Gm_ini.cpp; the name of this file is a guess. The names are ours.
 #include "gm_config.h"
 
+#include <io.h>
 #include <stdio.h>
 #include <string.h>
 
+#include "../davisupportlib/format.h"
 #include "../dxdraw/initlib.h"
 
 // GLOBAL: SPEL 0x0054b8d0
@@ -18,6 +20,28 @@ ConfigFiles::ConfigFiles()
 // FUNCTION: SPEL 0x00435180
 ConfigFiles::~ConfigFiles()
 {
+}
+
+// Registers a file under a description, unless that description has one already.
+// FUNCTION: SPEL 0x00435240
+bool ConfigFiles::Register(const char* file, const char* description)
+{
+    int index = FindIndex(description);
+    if (index != -1)
+    {
+        if (strcmp(file, m_files[index]->c_str()) != 0)
+            FatalError("There is already another config file registered under the description '%s'", description);
+        return true;
+    }
+    if (_access(file, 0) == -1)
+        FatalError("The config file %s belonging to the description '%s' does not exist", file, description);
+    std::string* newFile = new std::string;
+    std::string* newDescription = new std::string;
+    *newFile = FormatString(file);
+    *newDescription = FormatString(description);
+    m_files.Add(newFile);
+    m_descriptions.Add(newDescription);
+    return true;
 }
 
 // FUNCTION: SPEL 0x004354a0
@@ -75,6 +99,12 @@ void ConfigFiles::Clear()
     m_descriptions.Clear();
 }
 
+// TEMPLATE: SPEL 0x004357b0
+// ?insert@?$list@PAV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V?$allocator@PAV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@@std@@QAE?AViterator@12@V312@ABQAV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@2@@Z
+
+// TEMPLATE: SPEL 0x00435810
+// ?_Buynode@?$list@PAV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V?$allocator@PAV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@@std@@IAEPAU_Node@12@PAU312@0@Z
+
 // The functions of the list, which the linker put after RaceConsole.cpp.
 // TEMPLATE: SPEL 0x0045a940
 // ?erase@?$list@PAV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V?$allocator@PAV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@@std@@QAE?AViterator@12@V312@@Z
@@ -93,6 +123,10 @@ void ConfigFiles::Clear()
 
 // TEMPLATE: SPEL 0x0045a9f0
 // ?GetLast@?$List@PAV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@@UAEAAPAV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@XZ
+
+// The linker put this one after Hud_Manager.cpp.
+// TEMPLATE: SPEL 0x00468900
+// ?_Construct@std@@YAXPAPAV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@1@ABQAV21@@Z
 
 // VTABLE: SPEL 0x004e064c
 // class IList<std::basic_string<char, struct std::char_traits<char>, class std::allocator<char>> *>
