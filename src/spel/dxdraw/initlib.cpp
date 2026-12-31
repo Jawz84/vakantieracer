@@ -3,10 +3,14 @@
 #include "initlib.h"
 
 #include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <time.h>
 #include <windows.h>
 
 #include <ddraw.h>
 
+#include "clipblit.h"
 #include "pformat.h"
 #include "surface.h"
 
@@ -19,11 +23,22 @@ enum Variable
     VARIABLE_DRIVER
 };
 
+struct Driver; // in hwinfo.cpp; it starts with its GUID
+
 int FreeAllImages();                   // 0x00499d70
 int StopTimers();                      // 0x0049bc80
 void ReleaseInput();                   // 0x0049bd40
 void ReleaseUnk0x0059acb4();           // 0x0049bdc0
 int HandleMessageOrMouse();            // 0x0049ae80
+void ReadPixelFormat();                // 0x004972c0
+int InitPalette();                     // 0x00493dd0
+int FindDrivers();                     // 0x0049a970
+Driver* ChooseDriver(int choice);      // 0x0049a990
+int FindDisplayModes();                // 0x0049aaf0
+int IsDisplayModeAvailable(int index); // 0x0049ab50
+int GetSystemInformation();            // 0x0049a430
+// 0x0049aed0
+LRESULT CALLBACK HandleWindowMessage(HWND window, UINT message, WPARAM wParam, LPARAM lParam);
 
 // GLOBAL: SPEL 0x0050a9c4
 int g_displayMode = 3;
@@ -79,14 +94,23 @@ int g_transparentIndex = 255;
 // GLOBAL: SPEL 0x0058b3f4
 int g_frontPitch = 0;
 
+// GLOBAL: SPEL 0x0058b408
+IDirectDrawSurface2* g_frontSurface2 = 0;
+
 // GLOBAL: SPEL 0x0058b454
 IDirectDraw* g_directDraw = 0;
 
 // GLOBAL: SPEL 0x0058b458
 IDirectDrawSurface* g_bufferScreen = 0;
 
+// GLOBAL: SPEL 0x0058b45c
+IDirectDraw2* g_directDraw2 = 0;
+
 // GLOBAL: SPEL 0x0058b460
 int g_backPitch = 0;
+
+// GLOBAL: SPEL 0x0058b464
+IDirectDrawSurface2* g_bufferSurface2 = 0;
 
 // GLOBAL: SPEL 0x0058b46c
 HWND g_window = 0;
@@ -100,6 +124,9 @@ IDirectDrawSurface* g_frontSurface = 0;
 // GLOBAL: SPEL 0x0058b478
 IDirectDrawSurface* g_backSurface = 0;
 
+// GLOBAL: SPEL 0x0058b480
+IDirectDrawSurface2* g_backSurface2 = 0;
+
 // GLOBAL: SPEL 0x0058b484
 int g_canLockFront = 0;
 
@@ -108,6 +135,9 @@ int g_canLockBack = 0;
 
 // GLOBAL: SPEL 0x0058b48c
 int g_canLockBuffer = 0;
+
+// GLOBAL: SPEL 0x0058b490
+int g_hasWindow = 0;
 
 // GLOBAL: SPEL 0x0058b494
 int g_directDrawIsMade = 0;
@@ -120,6 +150,9 @@ int g_hasBack = 0;
 
 // GLOBAL: SPEL 0x0058b4a0
 int g_hasBuffer = 0;
+
+// GLOBAL: SPEL 0x0058b4a4
+int g_isCooperative = 0;
 
 // GLOBAL: SPEL 0x0058b4a8
 int g_unk0x0058b4a8 = 0;
@@ -467,4 +500,270 @@ void FillRectangle(int screen, int left, int top, int right, int bottom, int col
 void ClearScreen(int screen, int color)
 {
     FillRectangle(screen, 0, 0, g_screenWidth, g_screenHeight, color);
+}
+
+// Makes the front, the back and the third screen, as far as they are not there.
+// FUNCTION: SPEL 0x004923c0
+void CreateScreens()
+{
+    IDirectDrawClipper* clipper = 0;
+    DDCOLORKEY key;
+    DDSCAPS capabilities;
+    DDSURFACEDESC description;
+    HRESULT result;
+    key.dwColorSpaceLowValue = key.dwColorSpaceHighValue = g_transparentIndex;
+    if (IsWindowed())
+        g_canFlip = 0;
+    if (!g_hasFront)
+    {
+        // Once more without flipping when the screen cannot be locked.
+        for (;;)
+        {
+            memset(&description, 0, sizeof(description));
+            description.dwSize = sizeof(description);
+            if (g_canFlip)
+            {
+                description.dwFlags = DDSD_CAPS | DDSD_BACKBUFFERCOUNT;
+                description.ddsCaps.dwCaps = DDSCAPS_PRIMARYSURFACE | DDSCAPS_FLIP | DDSCAPS_COMPLEX | DDSCAPS_3DDEVICE;
+            }
+            else
+            {
+                description.dwFlags = DDSD_CAPS;
+                description.ddsCaps.dwCaps = DDSCAPS_PRIMARYSURFACE | DDSCAPS_3DDEVICE;
+            }
+            description.dwBackBufferCount = g_canFlip;
+            Log("creating\n");
+            result = g_directDraw->CreateSurface(&description, &g_frontSurface, 0);
+            if (result != DD_OK)
+                FatalError(" %s(%d) : could not create primary surface (%s).", SOURCE, 1813, GetDirectDrawError(result));
+            result = g_frontSurface->QueryInterface(IID_IDirectDrawSurface2, (void**)&g_frontSurface2);
+            if (result != DD_OK)
+                FatalError(" %s(%d) : could not create dd2 surface for screen\n", SOURCE, 1816, GetDirectDrawError(result));
+            Log("locking\n");
+            if (CanLockScreen(SCREEN_FRONT))
+            {
+                g_canLockFront = 1;
+                void* pixels = LockSurface(g_frontSurface, &g_frontPitch);
+                Log("locking inter\n");
+                UnlockSurface(g_frontSurface, pixels);
+                Log("locking done\n");
+                break;
+            }
+            if (!g_canFlip || g_unk0x0058b4a8)
+                break;
+            g_frontSurface->Release();
+            g_frontSurface2->Release();
+            g_canFlip = 0;
+        }
+        Log("getting pixel format\n");
+        ReadPixelFormat();
+        if (g_pixelFormat != PIXEL_FORMAT_NONE)
+        {
+            if (g_pixelFormat != PIXEL_FORMAT_24_TO_16)
+                key.dwColorSpaceLowValue = key.dwColorSpaceHighValue = ConvertColor(g_transparentIndex, 8);
+            else
+                key.dwColorSpaceLowValue = key.dwColorSpaceHighValue = ConvertColor(g_transparentColor, 24);
+        }
+        else
+            key.dwColorSpaceLowValue = key.dwColorSpaceHighValue = g_transparentIndex;
+        result = g_frontSurface->SetColorKey(DDCKEY_SRCBLT, &key);
+        if (result != DD_OK)
+            FatalError(" %s(%d) : failed to set color key(%s)\n", SOURCE, 1867, GetDirectDrawError(result));
+        g_hasFront = 1;
+    }
+    if (!g_hasBack)
+    {
+        if (g_canFlip)
+        {
+            Log("back screen 1\n");
+            capabilities.dwCaps = DDSCAPS_BACKBUFFER;
+            result = g_frontSurface->GetAttachedSurface(&capabilities, &g_backSurface);
+            if (result != DD_OK)
+                FatalError(" %s(%d) : unable to create attached surface (%s).", SOURCE, 1880, GetDirectDrawError(result));
+            result = g_backSurface->QueryInterface(IID_IDirectDrawSurface2, (void**)&g_backSurface2);
+            if (result != DD_OK)
+                FatalError(" %s(%d) : unable to create attached surface (%s).", SOURCE, 1884, GetDirectDrawError(result));
+            Log("back screen locking 1\n");
+            if (CanLockScreen(SCREEN_BACK))
+            {
+                g_canLockBack = 1;
+                void* pixels = LockSurface(g_backSurface, &g_backPitch);
+                UnlockSurface(g_backSurface, pixels);
+                Log("back screen locking done1\n");
+            }
+        }
+        else
+        {
+            Log("back screen2\n");
+            g_backSurface =
+                CreateSurface(g_screenWidth, g_screenHeight,
+                              (IsWindowed() ? DDSCAPS_VIDEOMEMORY : DDSCAPS_SYSTEMMEMORY) | DDSCAPS_3DDEVICE);
+            result = g_backSurface->QueryInterface(IID_IDirectDrawSurface2, (void**)&g_backSurface2);
+            if (result != DD_OK)
+                FatalError(" %s(%d) : unable to create attached surface (%s).", SOURCE, 1908, GetDirectDrawError(result));
+            if (CanLockScreen(SCREEN_BACK))
+            {
+                g_canLockBack = 1;
+                void* pixels = LockSurface(g_backSurface, &g_backPitch);
+                UnlockSurface(g_backSurface, pixels);
+                Log("back screen locking done2\n");
+            }
+        }
+        if (g_pixelFormat != PIXEL_FORMAT_NONE)
+        {
+            if (g_pixelFormat != PIXEL_FORMAT_24_TO_16)
+                key.dwColorSpaceLowValue = key.dwColorSpaceHighValue = ConvertColor(g_transparentIndex, 8);
+            else
+                key.dwColorSpaceLowValue = key.dwColorSpaceHighValue = ConvertColor(g_transparentColor, 24);
+        }
+        else
+            key.dwColorSpaceLowValue = key.dwColorSpaceHighValue = g_transparentIndex;
+        result = g_backSurface->SetColorKey(DDCKEY_SRCBLT, &key);
+        if (result != DD_OK)
+            FatalError(" %s(%d) : failed to set color key(%s)\n", SOURCE, 1947, GetDirectDrawError(result));
+        g_hasBack = 1;
+    }
+    if (!g_hasBuffer)
+    {
+        g_bufferScreen = CreateSurface(g_screenWidth, g_screenHeight, DDSCAPS_SYSTEMMEMORY | DDSCAPS_3DDEVICE);
+        result = g_bufferScreen->QueryInterface(IID_IDirectDrawSurface2, (void**)&g_bufferSurface2);
+        if (result != DD_OK)
+            FatalError(" %s(%d) : query interface for surface 1 ptr (%s).", SOURCE, 1956, GetDirectDrawError(result));
+        if (CanLockScreen(SCREEN_BUFFER))
+        {
+            g_canLockBuffer = 1;
+            void* pixels = LockSurface(g_bufferScreen, &g_bufferPitch);
+            UnlockSurface(g_bufferScreen, pixels);
+        }
+        if (g_pixelFormat != PIXEL_FORMAT_NONE)
+        {
+            if (g_pixelFormat != PIXEL_FORMAT_24_TO_16)
+                key.dwColorSpaceLowValue = key.dwColorSpaceHighValue = ConvertColor(g_transparentIndex, 8);
+            else
+                key.dwColorSpaceLowValue = key.dwColorSpaceHighValue = ConvertColor(g_transparentColor, 24);
+        }
+        else
+            key.dwColorSpaceLowValue = key.dwColorSpaceHighValue = g_transparentIndex;
+        result = g_bufferScreen->SetColorKey(DDCKEY_SRCBLT, &key);
+        if (result != DD_OK)
+            FatalError(" %s(%d) : failed to set color key(%s)\n", SOURCE, 1993, GetDirectDrawError(result));
+        g_hasBuffer = 1;
+    }
+    if (IsWindowed())
+    {
+        result = DirectDrawCreateClipper(0, &clipper, 0);
+        if (result != DD_OK)
+            FatalError(" %s(%d) : failed create Clipper object (%s)\n", SOURCE, 2005, GetDirectDrawError(result));
+        result = clipper->SetHWnd(0, g_window);
+        if (result != DD_OK)
+            FatalError(" %s(%d) : failed set Clipper HWND (%s)\n", SOURCE, 2012, GetDirectDrawError(result));
+        result = g_frontSurface->SetClipper(clipper);
+        if (result != DD_OK)
+            FatalError(" %s(%d) : failed set Prim surf Clipper (%s)\n", SOURCE, 2019, GetDirectDrawError(result));
+        clipper->Release();
+    }
+    Log("init palette done\n");
+    InitPalette();
+    ClearScreen(SCREEN_BUFFER, 0);
+    ClearScreen(SCREEN_BACK, 0);
+    ShowBackScreen();
+}
+
+// Makes the window, and starts DirectDraw in the chosen mode.
+// FUNCTION: SPEL 0x004929e0
+int InitDirectDraw(HINSTANCE instance, int show, const char* className, const char* title)
+{
+    time_t now;
+    time(&now);
+    srand(now);
+    if (!g_hasWindow)
+    {
+        WNDCLASS windowClass;
+        windowClass.style = CS_HREDRAW | CS_VREDRAW;
+        windowClass.lpfnWndProc = HandleWindowMessage;
+        windowClass.cbClsExtra = 0;
+        windowClass.cbWndExtra = 0;
+        windowClass.hInstance = instance;
+        windowClass.hIcon = LoadIcon(instance, IDI_APPLICATION);
+        windowClass.hCursor = LoadCursor(0, IDC_ARROW);
+        windowClass.hbrBackground = 0;
+        windowClass.lpszMenuName = 0;
+        windowClass.lpszClassName = className;
+        RegisterClass(&windowClass);
+        int width;
+        int height;
+        DWORD extendedStyle;
+        DWORD style;
+        if (IsWindowed())
+        {
+            width = g_screenWidth;
+            height = g_screenHeight;
+            extendedStyle = WS_EX_OVERLAPPEDWINDOW;
+            style = WS_CAPTION;
+            g_cooperativeLevel = DDSCL_NORMAL;
+        }
+        else
+        {
+            extendedStyle = WS_EX_APPWINDOW;
+            style = WS_POPUP;
+            width = GetSystemMetrics(SM_CXSCREEN);
+            height = GetSystemMetrics(SM_CYSCREEN);
+        }
+        Log("*** init xvgalib *** : version %s\n", "Mar 15 2000");
+        g_window = CreateWindowEx(extendedStyle, className, title, style, 0, 0, width, height, 0, 0, instance, 0);
+        if (!g_window)
+        {
+            Log("failure to make window\n");
+            return 0;
+        }
+        // The inside of the window gets the size of the screen.
+        RECT area;
+        GetClientRect(g_window, &area);
+        MoveWindow(g_window, area.left, area.top, width + (width - (area.right - area.left)),
+                   height + (height - (area.bottom - area.top)), TRUE);
+        Log("window defined\n");
+        ShowWindow(g_window, show);
+        UpdateWindow(g_window);
+        g_hasWindow = 1;
+    }
+    HRESULT result;
+    Log("starting direct draw driver search\n");
+    FindDrivers();
+    Log("Finished search\n");
+    if (!g_directDrawIsMade)
+    {
+        Log("create direct draw object\n");
+        Driver* driver = ChooseDriver(g_driverChoice);
+        result = DirectDrawCreate((GUID*)driver, &g_directDraw, 0);
+        if (result != DD_OK)
+            FatalError(" %s(%d) : could not create dd object (%s).", SOURCE, 2193, GetDirectDrawError(result));
+        g_directDrawIsMade = 1;
+    }
+    if (!g_isCooperative)
+    {
+        Log("set cooperative level\n");
+        result = g_directDraw->SetCooperativeLevel(g_window, g_cooperativeLevel);
+        if (result != DD_OK)
+            FatalError(" %s(%d) : could not set cooperative level (%s).", SOURCE, 2203, GetDirectDrawError(result));
+        g_isCooperative = 1;
+    }
+    result = g_directDraw->QueryInterface(IID_IDirectDraw2, (void**)&g_directDraw2);
+    if (result != DD_OK)
+        FatalError(" %s(%d) : could not query interface dd object (%s).", SOURCE, 2209, GetDirectDrawError(result));
+    FindDisplayModes();
+    if (!IsDisplayModeAvailable(g_displayMode))
+        Log("could not find mode\n");
+    Log("set display mode %dx%dx%d\n", g_screenWidth, g_screenHeight, g_screenBits);
+    if (!IsWindowed())
+    {
+        result = g_directDraw2->SetDisplayMode(g_screenWidth, g_screenHeight, g_screenBits, 0, 0);
+        if (result != DD_OK)
+            FatalError(" %s(%d) : could not set display mode (%s).", SOURCE, 2225, GetDirectDrawError(result));
+    }
+    SetClipLimits(0, 0, g_screenWidth, g_screenHeight);
+    CreateScreens();
+    Log("init input\n");
+    Log("system info\n");
+    GetSystemInformation();
+    return 1;
 }

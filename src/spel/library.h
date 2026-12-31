@@ -3,6 +3,9 @@
 // LIBRARY: SPEL 0x004c8b9f
 // _atoi
 
+// LIBRARY: SPEL 0x004c7933
+// _srand
+
 // The compiler makes this one. It calls the constructor of each item of an array.
 // SYNTHETIC: SPEL 0x00405930
 // ??_H@YGXPAXIHP6EX0@Z@Z
@@ -676,3 +679,10 @@
 
 // GLOBAL: SPEL 0x004e15b8
 // IID_IDirectInputDevice2A
+
+// The interfaces of DirectDraw.
+// GLOBAL: SPEL 0x004e1568
+// IID_IDirectDrawSurface2
+
+// GLOBAL: SPEL 0x004e1578
+// IID_IDirectDraw2
