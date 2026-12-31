@@ -74,7 +74,7 @@ float g_rateDecrease = (FAST_RATE - SLOW_RATE) / (HIGH_SPEED - LOW_SPEED);
 // GLOBAL: SPEL 0x0056394c
 Controls* g_controls = 0;
 
-// SYNTHETIC: SPEL 0x00451280
+// SYNTHETIC: SPEL 0x004575a0
 // $CRT_CPP_Initializer
 
 // It lies between anm_type.cpp and input.CPP, so the file is a guess.
@@ -395,6 +395,9 @@ void Controls::Init(void* instance)
     }
     m_mouse.Init();
 }
+
+// SYNTHETIC: SPEL 0x004575d0
+// Controls::~Controls
 
 // FUNCTION: SPEL 0x00456170
 void Controls::Delete()

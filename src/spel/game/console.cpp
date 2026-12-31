@@ -20,9 +20,6 @@
 #include <ctype.h>
 #include <stdio.h>
 
-// SYNTHETIC: SPEL 0x004575a0
-// $CRT_CPP_Initializer
-
 // FUNCTION: SPEL 0x00457690
 Console::Console()
 {

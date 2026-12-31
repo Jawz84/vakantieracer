@@ -46,6 +46,9 @@ private:
     List<std::string> m_unk0x40;
 };
 
+// SYNTHETIC: SPEL 0x0044f0d0
+// $CRT_CPP_Initializer
+
 // FUNCTION: SPEL 0x0044f150
 AnimationCheck::AnimationCheck()
 {
