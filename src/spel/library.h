@@ -683,6 +683,10 @@
 // GLOBAL: SPEL 0x004e15b8
 // IID_IDirectInputDevice2A
 
+// The interfaces and the kinds of drivers of Direct3D.
+// GLOBAL: SPEL 0x004e1518
+// IID_IDirect3DTexture2
+
 // GLOBAL: SPEL 0x004e1528
 // IID_IDirect3DRampDevice
 

@@ -15,6 +15,8 @@ enum TextureFormatType
 };
 
 void FindTextureFormats();              // 0x0048fc20
+DDPIXELFORMAT* GetTexturePixelFormat(); // 0x0048fc30
+int GetTextureFormatType();             // 0x0048fcd0
 void SelectTextureFormat(int type);     // 0x0048fd70
 
 #endif

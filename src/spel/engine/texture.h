@@ -8,12 +8,20 @@
 
 #include <d3d.h>
 
+// Where the pictures of the textures come from.
+enum TextureSource
+{
+    TEXTURE_SOURCE_PCX,
+    TEXTURE_SOURCE_TGA
+};
+
 class Texture
 {
 public:
     Texture();                                     // 0x00487ea0
     ~Texture();                                    // 0x00487ed0
     int Load(const char* name, int capabilities);  // 0x00488060
+    int AddTo(const char* name, int capabilities); // 0x00488490
     void Release();                                // 0x00488950
 
     D3DTEXTUREHANDLE m_handle;
@@ -41,6 +49,8 @@ extern T_ARRAY<Texture> g_textures; // 0x0058aec8
 extern float g_mainTexturePartWidth;  // 0x0058af18
 extern float g_mainTexturePartHeight; // 0x0058af1c
 
+void InitTextures(int count);            // 0x00487400
+int RestoreTextures();                   // 0x00487440
 int LoadTexture(const char* name);       // 0x00487680
 int LoadMemoryTexture(const char* name); // 0x00487a30
 int AddToMainTexture(const char* name);  // 0x00487d40
