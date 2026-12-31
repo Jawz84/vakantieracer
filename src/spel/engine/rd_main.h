@@ -25,7 +25,9 @@ public:
 
     void Allocate(int roadCount, int landCount, int railCount, int extraCount);
     D3DLVERTEX* GetRecord(int first, int index); // like GetLandVertex, for the extra ones
+    void Load(const char* name);
     void Draw(int chunk, int range);
+    int FindChunk(int chunk, Vector3 position);
 
     int m_unk0x00;
     T_ARRAY<int> m_chunks; // the chunk at each place along the road

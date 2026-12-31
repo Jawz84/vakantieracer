@@ -14,6 +14,7 @@ struct Waypoint
 
     int GetObject(int index);
     void AddObject(int object);
+    void RemoveObject(int object);
 
     int m_flags;
     int m_type;
@@ -40,6 +41,7 @@ struct Chunk
     Chunk();
     ~Chunk() {}
 
+    void Load(FILE* file);
     float GetHeight(float x, float z);
     int GetTriangleCount(int kind);
 
@@ -80,6 +82,7 @@ extern T_ARRAY<Chunk> g_chunkArray;       // 0x00565ae8
 
 // An operator of the array instead of these does not give the code of the original.
 #define g_waypoints g_waypointArray.m_items
+#define g_waypointCount g_waypointArray.m_count
 #define g_chunks g_chunkArray.m_items
 #define g_chunkCount g_chunkArray.m_count
 
