@@ -20,8 +20,6 @@
 
 #define SOURCE "D:\\Work\\RED\\Engine\\prog\\obj_main.CPP"
 
-const int SUB_OBJECT_COUNT = 10;
-
 int SlideAlongRail(int object, float time, Vector3* slideVelocity, float hitPart, int* hit);
 void DrawObjectsNormal(int chunk, int range, int unused1, int unused2);
 void DrawObjectsTextured(int chunk, int range, int unused1, int unused2);

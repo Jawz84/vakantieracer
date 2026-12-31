@@ -11,6 +11,8 @@
 
 class ScriptFunction;
 
+const int SUB_OBJECT_COUNT = 10;
+
 // Where an object is and how it moves.
 struct MotionState
 {
@@ -44,11 +46,11 @@ struct Object
         m_type = -1;
         m_ai = -1;
         m_state = 0;
-        m_unk0x50 = 1;
-        m_unk0x58 = 1;
         m_sample = 0;
         m_unk0x68 = 0;
+        m_unk0x50 = 1;
         m_unk0x70 = 0;
+        m_unk0x58 = 1;
         m_handler = 0;
         m_getForce = 0;
         m_isOpposite = 0;
@@ -85,7 +87,8 @@ struct Object
     void ClearSubObjects()
     {
         m_subObjectCount = 0;
-        memset(m_subObjects, 0, sizeof(m_subObjects));
+        for (int i = 0; i < SUB_OBJECT_COUNT; i++)
+            m_subObjects[i] = 0;
     }
 
     const std::string& GetName();
@@ -169,7 +172,7 @@ struct Object
     int (*m_handler)(int object);
     int (*m_unk0x70)(int object); // called when it starts to hit something
     void (*m_getForce)(MotionState* state, int object);
-    int m_subObjects[10];
+    int m_subObjects[SUB_OBJECT_COUNT];
     int m_subObjectCount;
     union
     {

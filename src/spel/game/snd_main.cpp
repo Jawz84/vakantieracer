@@ -34,8 +34,6 @@ int g_sampleCount = 0;
 // GLOBAL: SPEL 0x0054d330
 SampleName* g_sampleNames = 0;
 
-int IsSameName(const char* a, const char* b); // 0x0043c990
-
 // FUNCTION: SPEL 0x0043c7a0
 void InitSound()
 {
@@ -88,6 +86,22 @@ void SetMusicVolume()
 {
     int group = g_sndEngine.GetGroup("MUSIC");
     g_sndEngine.SetGroupVolume(group, GetUnk0x7d());
+}
+
+// The copies of the arguments are needed for the match.
+// FUNCTION: SPEL 0x0043c990
+int IsSameName(const char* a, const char* b)
+{
+    const char* first = a;
+    const char* second = b;
+    while (*first == *second)
+    {
+        if (!*first)
+            return 1;
+        first++;
+        second++;
+    }
+    return 0;
 }
 
 // FUNCTION: SPEL 0x0043c9c0
