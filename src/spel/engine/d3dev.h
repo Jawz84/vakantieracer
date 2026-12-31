@@ -137,23 +137,29 @@ inline void D3dDevice::SetWorld(D3DMATRIX world)
     CheckInitialized(D3DEV_SOURCE, 17);
 #endif
     m_world = world;
-    int error = m_device->SetTransform(D3DTRANSFORMSTATE_WORLD, &m_world);
+    int error = GetDevice()->SetTransform(D3DTRANSFORMSTATE_WORLD, &m_world);
     if (error)
         FatalError(" %s(%d) : *FOG* error setting transform state <%s>\n", D3DEV_SOURCE, 20, GetDirect3DError(error));
 }
 
 inline void D3dDevice::SetView(D3DMATRIX view)
 {
+#ifdef ARRAY_CHECKS
+    CheckInitialized(D3DEV_SOURCE, 51);
+#endif
     m_view = view;
-    int error = m_device->SetTransform(D3DTRANSFORMSTATE_VIEW, &m_view);
+    int error = GetDevice()->SetTransform(D3DTRANSFORMSTATE_VIEW, &m_view);
     if (error)
         FatalError(" %s(%d) : *FOG* error setting transform state <%s>\n", D3DEV_SOURCE, 54, GetDirect3DError(error));
 }
 
 inline void D3dDevice::SetProjection(D3DMATRIX projection)
 {
+#ifdef ARRAY_CHECKS
+    CheckInitialized(D3DEV_SOURCE, 86);
+#endif
     m_projection = projection;
-    int error = m_device->SetTransform(D3DTRANSFORMSTATE_PROJECTION, &m_projection);
+    int error = GetDevice()->SetTransform(D3DTRANSFORMSTATE_PROJECTION, &m_projection);
     if (error)
         FatalError(" %s(%d) : *FOG* error setting transform state <%s>\n", D3DEV_SOURCE, 89, GetDirect3DError(error));
 }
