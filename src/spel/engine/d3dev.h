@@ -26,6 +26,22 @@ public:
     DeviceDescription();                                          // 0x0048ff50
     ~DeviceDescription();
     void Set(const D3DDEVICEDESC& hal, const D3DDEVICEDESC& hel); // 0x0048ff80
+    int IsHardware();                                             // 0x0048ffc0
+    int GetMinTextureWidth();                                     // 0x0048ffd0
+    int GetMaxTextureWidth();                                     // 0x00490010
+    int GetMinTextureHeight();                                    // 0x00490050
+    int GetMaxTextureHeight();                                    // 0x00490090
+    int HasSystemMemoryTextures();                                // 0x004900d0
+    int HasVideoMemoryTextures();                                 // 0x00490130
+    int CanClip();                                                // 0x00490190
+    int IsRgb();                                                  // 0x004901e0
+    int GetZBufferDepths();                                       // 0x00490240
+    int CanRender(int bits);                                      // 0x004902a0
+    int GetMaxLights();                                           // 0x004903b0
+    int HasDirectionalLights();                                   // 0x00490400
+    int HasParallelLights();                                      // 0x00490460
+    int HasPointLights();                                         // 0x004904c0
+    int HasSpotLights();                                          // 0x00490520
     void Print();                                                 // 0x00490580
 
     D3DDEVICEDESC m_hal;
