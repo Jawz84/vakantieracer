@@ -44,6 +44,11 @@ public:
         return m_items.size() - 1;
     }
 
+    void AddFirst(const T& item)
+    {
+        m_items.push_front(item);
+    }
+
     void Remove(int index)
     {
         m_items.erase(GetPosition(index));
