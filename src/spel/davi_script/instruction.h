@@ -76,6 +76,8 @@ public:
     virtual void Read(std::istream& in, ScriptLinks& links);                    // 0x004ae560
 
 private:
+    bool Test(ScriptFrame& frame) const;
+
     int m_condition;
     int m_operator;
     ScriptType m_type; // void: a number on the stack is the condition

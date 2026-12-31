@@ -34,6 +34,7 @@ public:
     ~ScriptVariableType() {}
     ScriptValue GetDefault() const;                  // 0x004a8980
     std::string GetName() const;                     // 0x004a8b90
+    ScriptType GetBase() const { return m_base; }
     void Read(std::istream& in, ScriptLinks& links); // 0x004a8d30
     void Write(std::ostream& out) const;             // 0x004a8d60
 

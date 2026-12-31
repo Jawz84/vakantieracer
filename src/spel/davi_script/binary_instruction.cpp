@@ -24,6 +24,50 @@ void ReadByte(std::istream& in, int& value)
     value = in.get();
 }
 
+// The function only matches with the cast to the enum and with the default that does nothing.
+// FUNCTION: SPEL 0x004afda0
+std::string GetOperatorName(int operation)
+{
+    switch ((ScriptOperator)operation)
+    {
+    case OPERATOR_ADD:
+        return "+";
+    case OPERATOR_MULTIPLY:
+        return "*";
+    case OPERATOR_SUBTRACT:
+        return "-";
+    case OPERATOR_DIVIDE:
+        return "/";
+    case OPERATOR_GREATER_EQUAL:
+        return ">=";
+    case OPERATOR_LESS_EQUAL:
+        return "<=";
+    case OPERATOR_GREATER:
+        return ">";
+    case OPERATOR_LESS:
+        return "<";
+    case OPERATOR_EQUAL:
+        return "==";
+    case OPERATOR_NOT_EQUAL:
+        return "<>";
+    case OPERATOR_OR:
+        return "OR";
+    case OPERATOR_AND:
+        return "AND";
+    case OPERATOR_MOD:
+        return "MOD";
+    case OPERATOR_DIV:
+        return "DIV";
+    case OPERATOR_POWER:
+        return "^";
+    case OPERATOR_NONE:
+        return "<No op>";
+    default:
+        break;
+    }
+    return "";
+}
+
 // FUNCTION: SPEL 0x004b01f0
 void BinaryInstruction::Describe(std::string& operation, std::string& operands) const
 {
