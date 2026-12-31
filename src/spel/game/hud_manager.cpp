@@ -7,6 +7,8 @@
 #include "../engine/math3d.h"
 #include "hud_utils.h"
 
+#include <string.h>
+
 #define SOURCE "D:\\Work\\RED\\Game\\prog\\Hud_Manager.cpp"
 
 // Init reads these from memory, so they are variables, not numbers in the code: VC6 folds a product of two
@@ -162,11 +164,30 @@ void CHudManager::Draw()
     }
 }
 
-// The comparison needs this stub: a function that calls it also calls others that are not written yet.
-// STUB: SPEL 0x004675e0
+// FUNCTION: SPEL 0x004675e0
 CHudFont* CHudManager::FindFont(const std::string& name)
 {
-    return 0;
+    int count = m_fonts.GetCount();
+    for (int i = 0; i < count; i++) {
+        CheckPointer(m_fonts[i], "Invalid font while looking for " + name, std::string(SOURCE), 385);
+        if (m_fonts[i]->m_name == name) {
+            return m_fonts[i];
+        }
+    }
+    return NULL;
+}
+
+// FUNCTION: SPEL 0x004677b0
+CHudFont* CHudManager::AddFont(const std::string& name)
+{
+    if (FindFont(name)) {
+        HUD_THROW(408, "Trying to add font with duplicate name " + name);
+    }
+
+    CHudFont* font = new CHudFont(name);
+    CheckPointer(font, "Unable to create new font " + name, std::string(SOURCE), 412);
+    m_fonts.Insert(font);
+    return font;
 }
 
 // SYNTHETIC: SPEL 0x004687a0
@@ -201,6 +222,39 @@ CHudString* CHudManager::AddString(CHudComposite* composite, const std::string& 
     string->CreateCharacters(this);
     m_strings.Add(string);
     return string;
+}
+
+// FUNCTION: SPEL 0x00468180
+void CHudManager::SetTextureFilter(bool isOn)
+{
+    m_isTextureFilterOn = isOn;
+}
+
+// FUNCTION: SPEL 0x00468190
+void CHudManager::SetColored(bool isColored)
+{
+    m_isColored = isColored;
+    SetHudColored(isColored);
+}
+
+// FUNCTION: SPEL 0x004681b0
+void CHudManager::SetAlphaBlend(bool isOn)
+{
+    m_isAlphaBlendOn = isOn;
+}
+
+// The case of the letters does not count.
+// FUNCTION: SPEL 0x004681c0
+CHudString* CHudManager::FindString(const std::string& name)
+{
+    int count = m_strings.Count();
+    for (int i = 0; i < count; i++) {
+        CheckPointer(m_strings[i], "Invalid string while looking for " + name, std::string(SOURCE), 522);
+        if (_strcmpi(m_strings[i]->GetName().c_str(), name.c_str()) == 0) {
+            return m_strings[i];
+        }
+    }
+    return NULL;
 }
 
 // Sets the state of the device for the overlay, and returns the matrices it had.

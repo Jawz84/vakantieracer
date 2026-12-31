@@ -689,6 +689,10 @@
 // GLOBAL: SPEL 0x0059bdbc
 // std::fpos<int>::_Stz
 
+// What the HUD uses: the font list of CHudManager::AddFont.
+// LIBRARY: SPEL 0x0046c3d0
+// ?insert@?$vector@PAVCHudFont@@V?$allocator@PAVCHudFont@@@std@@@std@@QAEPAPAVCHudFont@@PAPAV3@ABQAV3@@Z
+
 // What the input library uses: throwing strings, vectors and DirectInput.
 // LIBRARY: SPEL 0x004aac10
 // ?_Destroy@?$vector@VInputCommandRef@@V?$allocator@VInputCommandRef@@@std@@@std@@IAEXPAVInputCommandRef@@0@Z
