@@ -6,6 +6,10 @@
 // GLOBAL: SPEL 0x004f65e0
 int g_view = -1;
 
+// The object that the camera of the race looks at.
+// GLOBAL: SPEL 0x004f65e4
+int g_cameraObject = -1;
+
 // STUB: SPEL 0x004270b0
 void SetView(int view)
 {
