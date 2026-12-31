@@ -1,9 +1,11 @@
 // The camera. Original file: RED\Engine\prog\cam_main.cpp. The class and the names that its
-// messages do not have are ours.
+// messages do not have are ours. The functions before 0x0047f160 lie between Bbox.cpp and it, and the ones from
+// 0x0047f410 on between it and obj_mstx.cpp; that they belong here is a guess.
 //
 // FatalError gets the path and the line of the original source, so they are written out here.
 #include "../dxdraw/initlib.h"
 #include "camera.h"
+#include "math3d.h"
 
 #define SOURCE "D:\\Work\\RED\\Engine\\prog\\cam_main.cpp"
 #define MODE_FLAGS                                                                                 \
@@ -24,6 +26,61 @@ Vector3 g_unk0x569790(0.0f, 0.0f, 0.0f);
 // GLOBAL: SPEL 0x00569760
 Vector3 g_noOffset(0.0f, 0.0f, 0.0f);
 
+// FUNCTION: SPEL 0x0047eb30
+void AllocateCameras(int count)
+{
+    Log("Initing T_ARRAY for cameras.\n");
+    g_cameraArray.Allocate(count);
+    Log("CAMERA: %d cameras inited.\n", count);
+}
+
+// FUNCTION: SPEL 0x0047eb60
+int AddCamera()
+{
+    int camera = g_cameraArray.New();
+    Log("Camera %d added. This-pointer = %08X.\n", camera, &g_cameras[camera]);
+    return camera;
+}
+
+// Its code is not that of the original yet: there the second array calls T_ARRAY::Init as a function.
+// It is here because T_ARRAY<Camera>::Allocate and T_ARRAY<Vector3>::New need it.
+// FUNCTION: SPEL 0x0047ec20
+Camera::Camera()
+    : m_followPositions("Follow positions", "D3DVECTOR"), m_followMatrices("Follow orientations", "D3DMATRIX")
+{
+    m_unk0x00 = -1;
+    m_unk0x04 = -1;
+    m_position = g_noOffset;
+    m_matrix = g_identityMatrix;
+    m_target = g_noOffset;
+    m_up = g_noOffset;
+    m_dampening = 0;
+    m_targetDampening = 0;
+    m_position_lock = 0;
+    m_target_lock = 0;
+    m_follow = 0;
+    m_isTilting = 1;
+    m_unk0x84 = 0;
+    m_dampeningFactor = Vector3(1.0f, 1.0f, 1.0f);
+    m_targetDampeningFactor = Vector3(1.0f, 1.0f, 1.0f);
+    m_lastPosition = g_noOffset;
+    m_lastTarget = Vector3(0.0f, 0.0f, 1.0f);
+    m_positionLockType = -1;
+    m_positionLockOffset = g_noOffset;
+    m_targetLockType = -1;
+    m_targetLockOffset = g_noOffset;
+    m_followType = -1;
+    m_followOffset = g_noOffset;
+    m_followIndex = 0;
+    m_followPositions.Allocate(5);
+    m_followMatrices.Allocate(5);
+    for (int i = 0; i < 5; i++)
+    {
+        m_followPositions.New();
+        m_followMatrices.New();
+    }
+}
+
 // FUNCTION: SPEL 0x0047f160
 void Camera::SetPosition(Vector3 position)
 {
@@ -31,6 +88,30 @@ void Camera::SetPosition(Vector3 position)
         FatalError("%s(%d) : Cannot set position in current camera mode." MODE_FLAGS, SOURCE, 160, m_dampening,
                    m_position_lock, m_target_lock, m_follow);
     m_position = position;
+}
+
+// FUNCTION: SPEL 0x0047f1b0
+void Camera::SetMatrix(D3DMATRIX matrix)
+{
+    if (m_position_lock == 1 || m_target_lock == 1 || m_follow == 1)
+        FatalError("%s(%d) : Cannot set orientation in current camera mode." MODE_FLAGS, SOURCE, 189, m_dampening,
+                   m_position_lock, m_target_lock, m_follow);
+    m_matrix = matrix;
+}
+
+// FUNCTION: SPEL 0x0047f210
+void Camera::SetDampening(Vector3 dampening)
+{
+    m_dampeningFactor = dampening;
+    m_lastPosition = m_position;
+    m_dampening = 1;
+}
+
+// FUNCTION: SPEL 0x0047f250
+void Camera::StopDampening()
+{
+    m_dampening = 0;
+    m_dampeningFactor = Vector3(1.0f, 1.0f, 1.0f);
 }
 
 // FUNCTION: SPEL 0x0047f290
@@ -83,6 +164,14 @@ Vector3 Camera::GetTargetLockOffset()
         FatalError("%s(%d) : Cannot get target lock offset in current camera mode." MODE_FLAGS, SOURCE, 385,
                    m_targetDampening, m_position_lock, m_target_lock, m_follow);
     return m_targetLockOffset;
+}
+
+// FUNCTION: SPEL 0x0047f410
+void Camera::UnlockTarget()
+{
+    m_target_lock = 0;
+    m_targetLockType = -1;
+    m_targetLockOffset = g_noOffset;
 }
 
 // The comparison needs this stub: the functions that place a camera call two that are not written

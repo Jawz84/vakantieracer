@@ -18,12 +18,16 @@ public:
     }
 
     void SetPosition(Vector3 position);
+    void SetMatrix(D3DMATRIX matrix);
+    void SetDampening(Vector3 dampening);
+    void StopDampening();
     void LockPosition(int objectType, Vector3 offset);
     Vector3 GetPositionLockOffset();
     void SetPositionLockOffset(Vector3 offset);
     void UnlockPosition();
     void LockTarget(int objectType, Vector3 offset);
     Vector3 GetTargetLockOffset();
+    void UnlockTarget();
     void Update();
 
     int m_unk0x00;
@@ -58,5 +62,8 @@ extern T_ARRAY<Camera> g_cameraArray; // 0x005696f8
 
 // With the operator of the array instead of this, PlacePathCamera (pth_cam.cpp) does not match.
 #define g_cameras g_cameraArray.m_items
+
+void AllocateCameras(int count);
+int AddCamera();
 
 #endif
