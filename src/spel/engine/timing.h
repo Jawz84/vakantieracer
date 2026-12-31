@@ -5,6 +5,7 @@
 class Timing
 {
 public:
+    void Start();
     void Update();
     float GetUnk0x08(); // the time of the last update, in seconds
     float GetUnk0x0c(); // the time of a frame, in seconds

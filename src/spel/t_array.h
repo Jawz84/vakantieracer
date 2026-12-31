@@ -129,6 +129,24 @@ public:
             m_used[i] = 0;
     }
 
+    // The same, with all items in use right away.
+    void AllocateUsed(int count)
+    {
+        if (m_state != 0)
+            Delete();
+        if (count < 0)
+            FatalError(" %s(%d) : T_ARRAY(construction) illegal array size %s %s[0..%d]\n", ARRAY_SOURCE, 263,
+                       m_type, m_name, count);
+        m_items = new T[count];
+        m_count = count;
+        m_free = 0;
+        m_used = new char[count];
+        Log("T_ARRAY : alloc %-16.16s %-16.16s[%d] ok\n", m_type, m_name, m_count);
+        m_state = 1;
+        for (int i = 0; i < count; i++)
+            m_used[i] = 1;
+    }
+
     void Delete()
     {
         if (m_state == 1)
