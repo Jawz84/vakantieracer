@@ -7,6 +7,18 @@
 // The version of the compiler that this runtime belongs to.
 const int COMPILER_VERSION = 11;
 
+// The linker kept one empty function for this and others, at 0x004b80b0. That it stands here is a
+// guess: the constructor of ScriptModule only matches when it is not the first function of its file.
+void ScriptSymbolList::Unk0x004b80b0()
+{
+}
+
+// FUNCTION: SPEL 0x004a40a0
+ScriptModule::ScriptModule(std::istream& in) : ScriptSymbol(TAG_PROGRAM)
+{
+    Load(in);
+}
+
 // FUNCTION: SPEL 0x004a4210
 ScriptModule::~ScriptModule()
 {

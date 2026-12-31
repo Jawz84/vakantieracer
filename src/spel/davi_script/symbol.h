@@ -100,6 +100,9 @@ ScriptSymbol* ReadVariable(std::istream& in, ScriptLinks& links, ScriptSymbol* p
 // Where a running function is.
 struct ScriptFrame
 {
+    ScriptFrame(ScriptStack& stack) : m_stack(&stack), m_base(stack.GetCount()), m_next(0) {}
+    ~ScriptFrame() {}
+
     ScriptStack* m_stack;
     int m_base; // of the arguments and variables in the stack
     int m_next; // instruction
