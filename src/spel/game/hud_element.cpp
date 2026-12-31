@@ -1,11 +1,17 @@
 // A part of the HUD that is one object of the engine. Original file:
 // RED\Game\prog\Hud_Element.cpp.
 #include "../dxdraw/initlib.h"
+#include "../engine/animsys.h"
 #include "../engine/math3d.h"
+#include "../engine/mesh.h"
+#include "../engine/mesh_list.h"
 #include "../engine/object.h"
 #include "../engine/object3d.h"
 #include "hud_object.h"
+#include "hud_utils.h"
 #include "settings.h"
+
+#define SOURCE "D:\\Work\\RED\\Game\\prog\\Hud_Element.cpp"
 
 // GLOBAL: SPEL 0x00563978
 Vector3 g_hudScale = Vector3(0.0025651786f, 0.0025651786f, 1.0f);
@@ -55,6 +61,29 @@ void CHudElement::SetObject(int object)
         g_objectTypes[object].m_shadeMode = 1;
 }
 
+// FUNCTION: SPEL 0x0045f490
+void CHudElement::SetAnimation(const std::string& name)
+{
+    SetAnimation(g_animSystem.Find(name.c_str()));
+}
+
+// Makes the object of the engine the first time.
+// FUNCTION: SPEL 0x0045f4c0
+void CHudElement::SetAnimation(int animation)
+{
+    if (m_object == -1)
+    {
+        m_object = CreateObjectType(animation, 0, DoNothing);
+        if (m_object == -1)
+            HUD_THROW(183, "Unable to create object for animation " + IntToString(animation));
+        if (g_alphaBlending)
+            g_objectTypes[m_object].m_shadeMode = 1;
+        g_objectTypes[m_object].m_isVisible = 1;
+    }
+    if (g_objectTypes[m_object].m_list != animation)
+        g_objectTypes[m_object].m_list = animation;
+}
+
 // FUNCTION: SPEL 0x0045f7a0
 CHudElement* CHudElement::AsElement()
 {
@@ -72,6 +101,50 @@ const CHudElement* CHudElement::AsElement() const
 void SetHudScale(const Vector3& scale)
 {
     g_hudScale = scale;
+}
+
+// Colors the corners of each mesh that has a color for its corners.
+// FUNCTION: SPEL 0x0045f800
+void CHudElement::SetColor(const HudColor& color)
+{
+    if (m_object != -1)
+    {
+        ObjectType& object = g_objectTypes[m_object];
+        switch (object.m_kind)
+        {
+        case 1:
+        {
+            int value = color.m_value;
+            Mesh& mesh = g_meshes[object.m_mesh];
+            if (mesh.m_vertexType == MESH_LVERTEX)
+            {
+                for (int i = 0; i < mesh.m_vertexCount; i++)
+                    mesh.m_vertices[i].color = value;
+            }
+            break;
+        }
+        case 2:
+        {
+            int list = object.m_list;
+            int count = g_meshLists[list].m_count;
+            for (int i = 0; i < count; i++)
+            {
+                int value = color.m_value;
+                Mesh& mesh = g_meshes[g_meshItems[g_meshLists[list].m_items[i]].m_mesh];
+                if (mesh.m_vertexType == MESH_LVERTEX)
+                {
+                    for (int j = 0; j < mesh.m_vertexCount; j++)
+                        mesh.m_vertices[j].color = value;
+                }
+            }
+            break;
+        }
+        default:
+            HUD_THROW(299, "Unreachable code reached: " + GetName() + ": Unknown object type (" +
+                               IntToString(object.m_kind) + ")");
+        }
+    }
+    CHudObject::SetColor(color);
 }
 
 // FUNCTION: SPEL 0x0045f7e0
