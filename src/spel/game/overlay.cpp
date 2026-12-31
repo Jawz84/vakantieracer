@@ -21,3 +21,11 @@ int OverlayExitUnknownError()
     FatalError("Unknown error in CRaceOverlay::Exit %s (%d)", SOURCE, 79);
     return 0x46a7ad;
 }
+
+// name guessed
+// FUNCTION: SPEL 0x0046a865
+int OverlayRenderUnknownError()
+{
+    FatalError("Unknown error in m_Manager.Render %s (%d)", SOURCE, 103);
+    return 0x46a836;
+}
