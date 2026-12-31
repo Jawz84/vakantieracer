@@ -21,6 +21,7 @@ void InitFinish();        // 0x00428920
 int UpdateFinish();       // 0x00428a30
 void EndFinish();         // 0x00428af0
 void InitGameOver();      // 0x00429800
+int UpdateGameOver();     // 0x00429930
 void EndGameOver();       // 0x00429a30
 void InitIntro();         // 0x00429f50
 int UpdateIntro();        // 0x00429f60
@@ -30,6 +31,17 @@ void InitStartEngines();  // 0x00429e30
 int UpdateStartEngines(); // 0x00429e60
 void EndStartEngines();   // 0x00429e90
 
+extern int g_isAction9Active; // 0x00519cd8
+extern int g_isAction9Done;   // 0x00519cdc
+
+void InitAction9();       // 0x004282a0
+int UpdateAction9();      // 0x004282c0
+void EndAction9();        // 0x004282d0
+void InitFlash();
+void EndFlash();
+int UpdateFlash();
+
+extern int g_isFogChanging; // 0x0054e2e8
 extern int g_fogInterval;   // 0x0054e2f0
 extern int g_fogFrame;      // 0x0054e2f4
 extern int g_fogRed;        // 0x0054e2f8

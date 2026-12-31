@@ -4,6 +4,13 @@
 
 #include "../engine/vector.h"
 
+// Copies of the position and the speed of the player's object.
+struct PlayerMotion
+{
+    Vector3 m_position;
+    Vector3 m_velocity;
+};
+
 extern float g_steer;        // 0x0054ce18: from -100 to 100
 extern int g_handbrake;      // 0x0054cfb8
 extern int g_turbo;          // 0x0054cfbc
@@ -12,6 +19,7 @@ extern int g_playerObject;   // 0x0054cff0
 extern int g_playerCar;      // 0x0054cff4
 extern int g_unk0x0054cffc;
 extern int g_playerChunk;    // 0x0054d014
+extern PlayerMotion g_playerMotion; // 0x0054d018
 extern float g_unk0x0054d050;
 extern int g_engineLevel;    // 0x0054d0a0
 extern int g_tyreLevel;      // 0x0054d0a4

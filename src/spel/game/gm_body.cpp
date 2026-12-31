@@ -2,9 +2,11 @@
 // The skelet2d_ names come from the messages below, the other names are ours.
 //
 // FatalError gets the path and the line of the original source, so they are written out here.
+#include <windows.h>
 #include <string.h>
 
 #include "../dxdraw/initlib.h"
+#include "gm_body.h"
 
 #define SOURCE "D:\\Work\\RED\\Game\\prog\\gm_body.cpp"
 #define ALREADY_CALLED "%s(%d) - Function: %s - Unable to adjust settings, 'skelet2d_init' already called.\n"
@@ -30,6 +32,9 @@ struct Settings
     int m_unk0x85;
     int m_debug;
     int m_windowed;
+    int m_driver;      // the number of the DirectDraw driver
+    GUID m_driverGuid; // another driver, that the settings name
+    char m_driverName[200];
 };
 #pragma pack(pop)
 
@@ -69,8 +74,7 @@ char*GetProgramName()
     return g_settings.m_programName;
 }
 
-// Does not match yet. The original copies the five bytes of ".img" and ".ind" through registers, as
-// memcpy does, but finds the end of the text as strcat does. Neither gives the same code.
+// Does not match yet. With /Ox instead of /O2 this gives the code of the original.
 // FUNCTION: SPEL 0x00433dd0
 void skelet2d_set_image_filename(const char* name)
 {

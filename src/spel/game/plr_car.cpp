@@ -81,6 +81,9 @@ int g_unk0x0054cffc = 0;
 // GLOBAL: SPEL 0x0054d014
 int g_playerChunk = 0;
 
+// GLOBAL: SPEL 0x0054d018
+PlayerMotion g_playerMotion;
+
 // GLOBAL: SPEL 0x0054d040
 int g_isDrivenByAi = 0;
 

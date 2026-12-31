@@ -10,4 +10,6 @@ struct IDirectDrawSurface;
 
 extern char g_waitScreens[MAX_STAGES][13];                // 0x0051d2b4
 
+IDirectDrawSurface* GetScreenSurface(int focus);                                // 0x0042d670
+
 #endif

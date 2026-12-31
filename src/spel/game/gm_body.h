@@ -10,5 +10,6 @@ void SetUnk0x7d(int value);         // 0x00433fa0
 int GetUnk0x7d();                   // 0x00433fb0: the volume of the music
 int GetUnk0x81();                   // 0x00433fd0: the volume of the other sounds
 int GetDebug();                     // 0x00434130
+int GetRenderfocus();               // 0x00434220: the screen that is drawn on
 
 #endif

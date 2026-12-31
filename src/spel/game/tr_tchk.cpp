@@ -27,6 +27,10 @@ const int TRIGGER_COUNT = 58;
 // GLOBAL: SPEL 0x0054d048
 int g_isAtZeroChunk = 0;
 
+// Nothing sets it to 1, so the color of the fog never changes.
+// GLOBAL: SPEL 0x0054e2e8
+int g_isFogChanging = 0;
+
 // The color changes once in so many frames.
 // GLOBAL: SPEL 0x0054e2f0
 int g_fogInterval = 0;

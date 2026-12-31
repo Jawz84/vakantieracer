@@ -72,6 +72,7 @@ public:
             FatalError(" %s(%d) : device was not initialised\n", DX3D_DIRECTORY "d3dev.h", 184);
     }
 
+    void SetFogColor(int color);
     void SetProjection(D3DMATRIX projection);
     void SetWorld(D3DMATRIX world);
     void SetView(D3DMATRIX view);
@@ -151,6 +152,26 @@ inline void D3dDevice::SetProjection(D3DMATRIX projection)
     int error = m_device->SetTransform(D3DTRANSFORMSTATE_PROJECTION, &m_projection);
     if (error)
         FatalError(" %s(%d) : *FOG* error setting transform state <%s>\n", D3DEV_SOURCE, 89, GetDirect3DError(error));
+}
+
+// The fog material gets the color as well.
+inline void D3dDevice::SetFogColor(int color)
+{
+    m_fogColor = color;
+    if (m_isFogOn)
+    {
+        int error = m_device->SetRenderState(D3DRENDERSTATE_FOGCOLOR, m_fogColor);
+        if (error)
+            FatalError(" %s(%d) : *FOG* error setting render state <%s>\n", D3DEV_SOURCE, 122, GetDirect3DError(error));
+        int red = m_fogColor >> 16;
+        int green = (m_fogColor >> 8) & 255;
+        int blue = m_fogColor & 255;
+        Vector3 fog;
+        fog.x = red / 255.0f;
+        fog.y = green / 255.0f;
+        fog.z = blue / 255.0f;
+        g_materials[g_fogMaterial]->SetColor(fog);
+    }
 }
 
 inline void D3dDevice::EnableAlphaBlend()
