@@ -39,6 +39,9 @@
 // LIBRARY: SPEL 0x0045c6f0
 // ??Hstd@@YA?AV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@0@ABV10@PBD@Z
 
+// LIBRARY: SPEL 0x0045c560
+// ?substr@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QBE?AV12@II@Z
+
 // std::operator+(const std::string&, const std::string&)
 // LIBRARY: SPEL 0x0045f000
 // ??Hstd@@YA?AV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@0@ABV10@0@Z
@@ -126,6 +129,9 @@
 
 // LIBRARY: SPEL 0x004bdfbc
 // ?uncaught_exception@std@@YA_NXZ
+
+// LIBRARY: SPEL 0x004c8fa0
+// __chkstk
 
 // LIBRARY: SPEL 0x004c9d86
 // _fgetc
