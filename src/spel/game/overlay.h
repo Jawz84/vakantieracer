@@ -7,6 +7,7 @@ class Overlay
 {
 public:
     void Load(int unknown); // 0x0046a650
+    void Draw();            // 0x0046a800
     void Init();            // 0x0046a880
     void Start();           // 0x0046aa40
 };

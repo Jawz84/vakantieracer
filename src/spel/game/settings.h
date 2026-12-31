@@ -86,5 +86,6 @@ extern int g_isInvulnerable;             // 0x0054cc5a
 extern int g_radar;                      // 0x0054cc5e
 extern float g_unk0x0054cc62;
 extern int g_checkpointSpeed;            // 0x004feee4
+extern int g_unk0x0054cbb6;
 
 #endif

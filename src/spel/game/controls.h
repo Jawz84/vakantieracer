@@ -24,6 +24,7 @@ class Controls
 public:
     Controls();
 
+    void UpdateDevices(); // 0x00456fa0
     void Update(int object);
 
     bool IsHornPressed();

@@ -46,3 +46,9 @@ Controls* GetControls()
     }
     return g_controls;
 }
+
+// Not written yet. The comparison of handle_game needs this stub.
+// STUB: SPEL 0x00456fa0
+void Controls::UpdateDevices()
+{
+}

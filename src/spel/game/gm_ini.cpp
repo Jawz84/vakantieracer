@@ -87,6 +87,9 @@ int g_fuelPrice = 0;
 // GLOBAL: SPEL 0x0054cbb2
 int g_unk0x0054cbb2 = 0;
 
+// GLOBAL: SPEL 0x0054cbb6
+int g_unk0x0054cbb6 = 0;
+
 // GLOBAL: SPEL 0x0054cbba
 int g_textureCopy = 0;
 
