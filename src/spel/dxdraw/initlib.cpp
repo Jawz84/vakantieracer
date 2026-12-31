@@ -75,14 +75,24 @@ DisplayMode g_displayModes[DISPLAY_MODE_COUNT] = {
 // GLOBAL: SPEL 0x0050ab70
 int g_transparentIndex = 255;
 
+// The number of bytes from one line of the front screen to the next, and those of the others.
+// GLOBAL: SPEL 0x0058b3f4
+int g_frontPitch = 0;
+
 // GLOBAL: SPEL 0x0058b454
 IDirectDraw* g_directDraw = 0;
 
 // GLOBAL: SPEL 0x0058b458
 IDirectDrawSurface* g_bufferScreen = 0;
 
+// GLOBAL: SPEL 0x0058b460
+int g_backPitch = 0;
+
 // GLOBAL: SPEL 0x0058b46c
 HWND g_window = 0;
+
+// GLOBAL: SPEL 0x0058b470
+int g_bufferPitch = 0;
 
 // GLOBAL: SPEL 0x0058b474
 IDirectDrawSurface* g_frontSurface = 0;
