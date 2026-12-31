@@ -46,6 +46,7 @@ public:
     bool ReadTypes();
     void AddPart(int object, int index, int (*handler)(int));         // 0x0041a7e0
     void AddParts(int object, std::string name, int (*handler)(int)); // 0x0041a990
+    void Close();
 
     ConnectedType m_types[CONNECTED_TYPE_COUNT];
 };

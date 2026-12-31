@@ -37,6 +37,7 @@ void init_player_car(); // 0x00439fa0
 float GetWidth(int object);  // 0x004196d0
 float GetLength(int object); // 0x00419710
 void SetShadow(int object);  // 0x00419c80
+void DeleteShadow();         // 0x00419ca0
 
 // GLOBAL: SPEL 0x00518ae0
 CarListEntry g_carList[CAR_LIST_COUNT] = {0};
@@ -65,6 +66,12 @@ void InitGameCars()
     MakeOpponents();
     InitAiRecords();
     InitAllCops();
+}
+
+// FUNCTION: SPEL 0x004198f0
+void CloseGameCars()
+{
+    DeleteShadow();
 }
 
 // FUNCTION: SPEL 0x00419900

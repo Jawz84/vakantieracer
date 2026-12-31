@@ -34,8 +34,8 @@
 
 void StartProgress();                         // 0x0042e1c0
 void EndProgress();                           // 0x0042e1f0
-void FUN_0042e2c0();                          // 0x0042e2c0
-void FUN_004358e0();                          // 0x004358e0
+void ShowNextStep();                          // 0x0042e2c0
+void CloseGame();                             // 0x004358e0
 void ClearFinished();                         // 0x00435a20
 void LoadGraphicsOptions();                   // 0x00436230
 void InitGame();                              // 0x00438820
@@ -118,7 +118,7 @@ void init_main(HINSTANCE instance, int show)
     Log("Initing game timer.\n");
     g_timing.Start();
     Log("Calling 'handle_progress_bar'\n");
-    FUN_0042e2c0();
+    ShowNextStep();
     Log("Calling 'end_progress_bar'\n");
     EndProgress();
     Log("Calling 'start_framecount_timing'\n");
@@ -132,7 +132,7 @@ void exit_main()
 {
     StopFrameCount();
     Log("Exiting game\n");
-    FUN_004358e0();
+    CloseGame();
     Log("Exiting race engine lib\n");
     Log("Exiting objects\n");
     DeleteObjectTypes();

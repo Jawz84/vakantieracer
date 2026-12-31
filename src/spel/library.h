@@ -1,4 +1,6 @@
 // Functions of Microsoft's library that tools/inventory.py could not name, for the comparison.
+// ??_E and ??_G are both names of a deleting destructor. The comparison knows one of the two for an address;
+// here stands the one that it finds.
 
 // LIBRARY: SPEL 0x004c8b9f
 // _atoi
@@ -164,7 +166,7 @@
 // ?_Doraise@out_of_range@std@@MBEXXZ
 
 // LIBRARY: SPEL 0x0049d390
-// ??_Glogic_error@std@@UAEPAXI@Z
+// ??_Elogic_error@std@@UAEPAXI@Z
 
 // LIBRARY: SPEL 0x0049d3b0
 // ??0out_of_range@std@@QAE@ABV01@@Z
@@ -256,7 +258,7 @@
 // ?seekoff@?$basic_streambuf@DU?$char_traits@D@std@@@std@@MAE?AV?$fpos@H@2@JW4seekdir@ios_base@2@H@Z
 
 // LIBRARY: SPEL 0x0049dfb0
-// ??_Gios_base@std@@UAEPAXI@Z
+// ??_Eios_base@std@@UAEPAXI@Z
 
 // LIBRARY: SPEL 0x0049dfd0
 // ?seekpos@?$basic_streambuf@DU?$char_traits@D@std@@@std@@MAE?AV?$fpos@H@2@V32@H@Z
@@ -304,13 +306,13 @@
 // ??_G?$basic_ios@DU?$char_traits@D@std@@@std@@UAEPAXI@Z
 
 // LIBRARY: SPEL 0x0049eae0
-// ??_G?$basic_istream@DU?$char_traits@D@std@@@std@@UAEPAXI@Z
+// ??_E?$basic_istream@DU?$char_traits@D@std@@@std@@UAEPAXI@Z
 
 // LIBRARY: SPEL 0x0049eb10
-// ??_G?$basic_streambuf@DU?$char_traits@D@std@@@std@@UAEPAXI@Z
+// ??_E?$basic_streambuf@DU?$char_traits@D@std@@@std@@UAEPAXI@Z
 
 // LIBRARY: SPEL 0x0049eb30
-// ??_G?$basic_ifstream@DU?$char_traits@D@std@@@std@@UAEPAXI@Z
+// ??_E?$basic_ifstream@DU?$char_traits@D@std@@@std@@UAEPAXI@Z
 
 // LIBRARY: SPEL 0x0049eb60
 // ??_G?$basic_filebuf@DU?$char_traits@D@std@@@std@@UAEPAXI@Z
@@ -355,7 +357,7 @@
 // ?_Doraise@bad_cast@std@@MBEXXZ
 
 // LIBRARY: SPEL 0x0049f290
-// ??_Gbad_cast@std@@UAEPAXI@Z
+// ??_Ebad_cast@std@@UAEPAXI@Z
 
 // LIBRARY: SPEL 0x0049f2b0
 // ??0bad_cast@std@@QAE@ABV01@@Z
@@ -403,7 +405,7 @@
 // ??0?$basic_ostream@DU?$char_traits@D@std@@@std@@QAE@ABV01@@Z
 
 // LIBRARY: SPEL 0x0049f6f0
-// ??_G?$basic_ostream@DU?$char_traits@D@std@@@std@@UAEPAXI@Z
+// ??_E?$basic_ostream@DU?$char_traits@D@std@@@std@@UAEPAXI@Z
 
 // LIBRARY: SPEL 0x0049f960
 // ?put@?$basic_ostream@DU?$char_traits@D@std@@@std@@QAEAAV12@D@Z
@@ -454,7 +456,7 @@
 // ?do_toupper@?$ctype@D@std@@MBEPBDPADPBD@Z
 
 // LIBRARY: SPEL 0x004a2380
-// ??_G?$ctype@D@std@@UAEPAXI@Z
+// ??_E?$ctype@D@std@@UAEPAXI@Z
 
 // LIBRARY: SPEL 0x004a23a0
 // ??1?$ctype@D@std@@UAE@XZ
@@ -532,7 +534,7 @@
 // ?do_truename@?$numpunct@D@std@@MBE?AV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@2@XZ
 
 // LIBRARY: SPEL 0x004a3990
-// ??_G?$numpunct@D@std@@UAEPAXI@Z
+// ??_E?$numpunct@D@std@@UAEPAXI@Z
 
 // LIBRARY: SPEL 0x004a39b0
 // ??1?$numpunct@D@std@@UAE@XZ

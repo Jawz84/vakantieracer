@@ -371,6 +371,12 @@ void ConnectedTypes::AddParts(int object, std::string name, int (*handler)(int))
     }
 }
 
+// FUNCTION: SPEL 0x0041ab60
+void ConnectedTypes::Close()
+{
+    DeleteConnectedTypes();
+}
+
 // The constructor of the vector gives other code.
 inline Vector3 MakeVector(float value)
 {

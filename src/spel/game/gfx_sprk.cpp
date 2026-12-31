@@ -2,7 +2,8 @@
 // names are ours, except init_sparks.
 //
 // D3DVAL, Direct3D's cast to a float, stands around some values, because the compiler only gives the
-// order of instructions of the original with it.
+// order of instructions of the original with it. The brackets around GetUnk0x0c in MakeSpark are there for
+// the same reason.
 //
 // FatalError gets the path and the line of the original source, so they are written out here.
 #include <stdlib.h>
@@ -88,6 +89,18 @@ int FindFreeSpark()
     return -1;
 }
 
+// From 0 to 1.
+inline float GetRandomPart()
+{
+    return D3DVAL(rand() / 32767.0f);
+}
+
+// Half to one and a half times the speed.
+inline float VarySpeed(float speed)
+{
+    return speed * (GetRandomPart() + 0.5f);
+}
+
 // FUNCTION: SPEL 0x00432620
 void MakeSpark(int index, Vector3 position, Vector3 speed)
 {
@@ -97,13 +110,13 @@ void MakeSpark(int index, Vector3 position, Vector3 speed)
     matrix._43 = rand() % 10 * 0.5f + position.z - 2.5f;
     g_sparks[CheckSparkIndex(index)].m_matrix = matrix;
     g_sparks[CheckSparkIndex(index)].m_isActive = 1;
-    g_sparks[CheckSparkIndex(index)].m_life = 2.5f / g_timing.GetUnk0x0c();
+    g_sparks[CheckSparkIndex(index)].m_life = 2.5f / (g_timing.GetUnk0x0c());
 
     speed *= D3DVAL(g_unk0x0054cffc * 3.0f);
     Vector3 start;
-    start.x = D3DVAL(speed.x * D3DVAL(rand() / 32767.0f + 0.5f));
+    start.x = VarySpeed(speed.x);
     start.y = 0.0f;
-    start.z = D3DVAL(speed.z * D3DVAL(rand() / 32767.0f + 0.5f));
+    start.z = VarySpeed(speed.z);
     g_sparks[CheckSparkIndex(index)].m_speed = start;
     float life = g_sparks[CheckSparkIndex(index)].m_life;
     g_sparks[CheckSparkIndex(index)].m_speed /= life;

@@ -72,7 +72,7 @@ void LoadSettings();                                                            
 void MakeShadow();                                                                          // 0x00419bd0
 void SetAddedColor(float red, float green, float blue);                                     // 0x004773f0
 void SetUnk0x00565a30(int unknown);                                                         // 0x00476b10
-void FUN_0042e2c0();                                                                        // 0x0042e2c0
+void ShowNextStep();                                                                        // 0x0042e2c0
 void init_all_triggers();                                                                   // 0x004411f0
 void init_clouds();                                                                         // 0x00433900
 void init_game_cameras();                                                                   // 0x00426000
@@ -413,7 +413,7 @@ void InitGame()
     LoadAnimationTypes();
     g_overlay.Load(0);
     g_overlay.Init();
-    FUN_0042e2c0();
+    ShowNextStep();
     g_configFiles.Register("ANMTYPES.INI", "Animation Definitions");
     g_animTypes.Load("Animation Definitions");
     Log("check_texture_copy ( )\n");
@@ -423,7 +423,7 @@ void InitGame()
     int texture3 = LoadTextureOnce(g_stages[g_stage].m_textures[3], g_unk0x0054cbc2, 1);
     int texture4 = LoadTextureOnce(g_stages[g_stage].m_textures[2], g_unk0x0054cbc2, 1);
     SetEngine(2500, texture1, texture2, texture3, texture4);
-    FUN_0042e2c0();
+    ShowNextStep();
     Log("init_track_object_types()\n");
     InitObjectHandlers();
     Log("init_all_triggers()\n");
@@ -459,7 +459,7 @@ void InitGame()
     InitFlag();
     Log("init_skidmarks()\n");
     InitSkidMarks();
-    FUN_0042e2c0();
+    ShowNextStep();
     Log("init_bkg ()\n");
     InitSkyMesh();
     Log("init_game_cars ( )\n");
@@ -468,7 +468,7 @@ void InitGame()
     InitPaths();
     Log("init_etappe_timer()\n");
     InitTimers();
-    FUN_0042e2c0();
+    ShowNextStep();
     Log("init_game_cameras ( )\n");
     init_game_cameras();
     SetAddedColor(g_stages[g_stage].m_ambientRed, g_stages[g_stage].m_ambientGreen,

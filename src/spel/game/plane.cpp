@@ -44,7 +44,9 @@ void CPlane::Set(const Vector3& a, const Vector3& b, const Vector3& c)
 {
     m_normal = CrossProduct(c - b, a - b);
     m_normal = m_normal / Magnitude(m_normal);
-    m_distance = DotProduct(b, m_normal);
+    // Without this variable the products come in another order.
+    float distance = DotProduct(b, m_normal);
+    m_distance = distance;
     m_isSet = true;
 }
 

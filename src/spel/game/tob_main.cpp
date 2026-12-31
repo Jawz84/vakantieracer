@@ -422,9 +422,10 @@ void RemoveSpeedCamera(int object)
     int chunk = g_objects[object].m_chunk;
     if (chunk < 0 || chunk > g_chunkCount)
         chunk = g_objects[g_playerObject].m_chunk;
-    for (int i = 0; i < 20; i++)
+    // The count uses the argument again: with a variable of its own the function does not match.
+    for (object = 0; object < 20; object++)
     {
-        int index = WrapChunk(chunk + i);
+        int index = WrapChunk(chunk + object);
         int trigger = g_chunks[g_chunkOrder[index]].m_triggers[0];
         int oppositeTrigger = g_chunks[g_chunkOrder[index]].m_triggers[1];
         if (trigger == 1)

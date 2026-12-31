@@ -5,6 +5,10 @@
 #include "../t_array.h"
 #include "d3dev.h"
 
+// The program has one copy of the two SetBackground functions for all files, with the path and without the
+// array checks of the game. So they do not depend on ARRAY_CHECKS here.
+#define GAME_VIEWPORT_SOURCE "..\\..\\Libs\\Win3DLib\\Include\\viewport.inl"
+
 class Viewport
 {
 public:
@@ -24,7 +28,7 @@ public:
     {
         int error = m_viewport->SetBackground(material);
         if (error)
-            FatalError(" %s(%d) : error setting material as background <%s>\n", DX3D_DIRECTORY "viewport.inl", 94,
+            FatalError(" %s(%d) : error setting material as background <%s>\n", GAME_VIEWPORT_SOURCE, 94,
                        GetDirect3DError(error));
     }
 
@@ -51,7 +55,7 @@ inline void Material::SetBackground(int viewport)
     m_data.dwRampSize = 1;
     SetChanged(1);
     Update();
-    (*g_viewports)[viewport]->SetBackground(m_handle);
+    g_viewports->m_items[viewport]->SetBackground(m_handle);
 }
 
 // In the fog the screen gets the color of the fog.
@@ -85,19 +89,17 @@ inline void D3dDevice::EnableFog(int isOn)
         int red = m_fogColor >> 16;
         int green = (m_fogColor >> 8) & 255;
         int blue = m_fogColor & 255;
-        Vector3 fog;
-        fog.x = red / 255.0f;
-        fog.y = green / 255.0f;
-        fog.z = blue / 255.0f;
-        g_materials[g_fogMaterial]->SetColor(fog);
-        Material* material = g_materials[g_fogMaterial];
-        material->SetBackground(g_viewport);
+        float x = red / 255.0f;
+        float y = green / 255.0f;
+        float z = blue / 255.0f;
+        Vector3 fog(x, y, z);
+        Material* material = g_materials.GetData(g_fogMaterial, D3DEV_SOURCE, 262);
+        material->SetAmbient(fog);
+        material->SetDiffuse(fog);
+        g_materials.GetData(g_fogMaterial, D3DEV_SOURCE, 263)->SetBackground(g_viewport);
     }
     else if (g_backgroundMaterial != -1)
-    {
-        Material* material = g_materials[g_backgroundMaterial];
-        material->SetBackground(g_viewport);
-    }
+        g_materials.GetData(g_backgroundMaterial, D3DEV_SOURCE, 266)->SetBackground(g_viewport);
 }
 
 #endif

@@ -9,6 +9,7 @@
 #include "d3dlib.h"
 #include "d3dutils.h"
 #include "math3d.h"
+#include "viewport.h"
 
 #define SOURCE "C:\\libraries\\dx3d\\D3dev.cpp"
 
@@ -184,6 +185,28 @@ D3dDevice::D3dDevice()
 D3dDevice::~D3dDevice()
 {
     Close();
+}
+
+// Gives the new device all that was set before.
+// FUNCTION: SPEL 0x0048c860
+void D3dDevice::Restore()
+{
+    SetProjection(m_projection);
+    SetView(m_view);
+    SetWorld(m_world);
+    int error = m_device->SetRenderState(D3DRENDERSTATE_TEXTUREPERSPECTIVE, m_perspective);
+    if (error)
+        FatalError(" %s(%d) : *TEXTURE* error setting render state <%s>\n", SOURCE, 133, GetDirect3DError(error));
+    error = m_device->SetRenderState(D3DRENDERSTATE_COLORKEYENABLE, m_colorKey);
+    if (error)
+        FatalError(" %s(%d) : *COLORKEY* error setting render state <%s>\n", SOURCE, 136, GetDirect3DError(error));
+    error = m_device->SetRenderState(D3DRENDERSTATE_ZENABLE, m_isZBufferOn);
+    if (error)
+        FatalError(" %s(%d) : *ZBUFFER* error setting render state <%s>\n", SOURCE, 139, GetDirect3DError(error));
+    error = m_device->SetRenderState(D3DRENDERSTATE_TEXTUREMAPBLEND, m_textureBlend);
+    if (error)
+        FatalError(" %s(%d) : *BLENDING* error setting render state <%s>\n", SOURCE, 142, GetDirect3DError(error));
+    EnableFog(m_isFogOn);
 }
 
 // FUNCTION: SPEL 0x0048cce0

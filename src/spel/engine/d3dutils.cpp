@@ -309,6 +309,34 @@ void SetAxisZ(D3DMATRIX& matrix, Vector3 axis)
     matrix(2, 2) = axis.z;
 }
 
+// The product of two matrices whose last column is 0, 0, 0, 1. The result is the turn or move of the second
+// followed by that of the first. The original's sums only come out this way through pointers to floats.
+// FUNCTION: SPEL 0x00486c80
+D3DMATRIX MultiplyMatrices(const D3DMATRIX& first, const D3DMATRIX& second)
+{
+    D3DMATRIX result = g_zeroMatrix;
+    float* to = (float*)&result;
+    const float* a = (const float*)&first;
+    const float* b = (const float*)&second;
+    to[0] = a[0] * b[0] + a[4] * b[1] + a[8] * b[2];
+    to[1] = a[1] * b[0] + a[5] * b[1] + a[9] * b[2];
+    to[2] = a[2] * b[0] + a[6] * b[1] + a[10] * b[2];
+    to[3] = 0.0f;
+    to[4] = a[0] * b[4] + a[4] * b[5] + a[8] * b[6];
+    to[5] = a[1] * b[4] + a[5] * b[5] + a[9] * b[6];
+    to[6] = a[2] * b[4] + a[6] * b[5] + a[10] * b[6];
+    to[7] = 0.0f;
+    to[8] = a[0] * b[8] + a[4] * b[9] + a[8] * b[10];
+    to[9] = a[1] * b[8] + a[5] * b[9] + a[9] * b[10];
+    to[10] = a[2] * b[8] + a[6] * b[9] + a[10] * b[10];
+    to[11] = 0.0f;
+    to[12] = a[0] * b[12] + a[4] * b[13] + a[8] * b[14] + a[12];
+    to[13] = a[1] * b[12] + a[5] * b[13] + a[9] * b[14] + a[13];
+    to[14] = a[2] * b[12] + a[6] * b[13] + a[10] * b[14] + a[14];
+    to[15] = 1.0f;
+    return result;
+}
+
 // Turns a vector by a matrix, without moving it.
 // FUNCTION: SPEL 0x00486e10
 Vector3 RotateVector(const Vector3& vector, const D3DMATRIX& matrix)
