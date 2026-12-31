@@ -21,8 +21,19 @@ public:
     virtual void SetText(const std::string& text) = 0;
     virtual void Refresh();                              // 0x004698c0
 
-private:
-    char m_unk0x81[0xa9 - 0x81];
+    CHudFont* GetFont() const;                 // 0x00469870
+    int GetAlignment() const;                  // 0x00469880
+    CHudList<CHudElement*>& GetCharacters();   // 0x004698b0
+
+protected:
+    // A second CHudList type: its vtable (0x004e09dc) is not the one of CHudList<CHudObject *>, but has the
+    // same functions. That the items are CHudElement is SPECULATIVE.
+    CHudList<CHudElement*> m_characters;
+    CHudFont* m_font;
+    int m_alignment; // 0 left, 1 centre, 2 right
+    float m_size;    // of one character
+    int m_length;
+    std::string m_text;
 };
 
 class CHudFixedString : public CHudString
