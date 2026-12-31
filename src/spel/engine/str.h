@@ -5,12 +5,21 @@
 #include "../dxdraw/initlib.h"
 #include "../t_array.h"
 
+#define STR_SOURCE DX3D_DIRECTORY "str.h"
+
 class String
 {
 public:
     String();                            // 0x0048ec90
     ~String();                           // 0x0048eca0
     String& operator=(const char* text); // 0x0048ecc0
+
+    const char* GetText()
+    {
+        if (!m_isAllocated)
+            FatalError(" %s(%d) : string is not initialised\n", STR_SOURCE, 36);
+        return m_text;
+    }
 
 private:
     char* m_text;

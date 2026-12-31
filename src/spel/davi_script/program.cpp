@@ -7,6 +7,12 @@
 #include "program.h"
 #include "unit.h"
 
+// The original has one function for this and Bounds::Bounds of Mesh.cpp, 0x0048c090.
+ScriptProgram::ScriptProgram()
+{
+    m_unit = 0;
+}
+
 // FUNCTION: SPEL 0x0049d8f0
 void ScriptProgram::Load(const std::string& file, ScriptItems& items)
 {

@@ -28,6 +28,7 @@ class Bounds
 public:
     Bounds(); // 0x0048c090
     ~Bounds();
+    void Set(const D3DVERTEX* vertices, int count); // 0x0048c0a0
 
     int m_isSet;
     Vector3 m_corners[8]; // 0 is the lowest of each, 6 the highest
@@ -67,6 +68,7 @@ public:
     void FreeVertices();                                // 0x0048a290
     void FreeIndices();                                 // 0x0048a310
     void Copy(int source);                              // 0x0048a360
+    void Transform();                                   // 0x0048aa60
     void MoveToMainTexture(int texture);                // 0x0048b030
     void MoveFromMainTexture(int texture);              // 0x0048b350
     void Draw();                                        // 0x0048b6a0
@@ -89,6 +91,16 @@ public:
             FatalError(" %s(%d) : mesh has not been initialised\n", file, line);
     }
 
+    // This message and the next one have the wrong count, also in the original.
+    WORD GetIndex(int index)
+    {
+        CheckAllocated(MESH_SOURCE, 46);
+        if (index < 0 || index >= m_indexCount)
+            FatalError(" %s(%d) : getting index [ %d ] is out of INDEX bounds [0..%d]\n", MESH_SOURCE, 50, index,
+                       m_normalVertexCount);
+        return m_indices[index];
+    }
+
     // FUNCTION: SPEL 0x00489910
     void SetIndex(int index, WORD vertex)
     {
@@ -97,6 +109,33 @@ public:
             FatalError(" %s(%d) : getting index [ %d ] is out of INDEX bounds [0..%d]\n", MESH_SOURCE, 64, index,
                        m_normalVertexCount);
         m_indices[index] = vertex;
+    }
+
+    // FUNCTION: SPEL 0x0048a7f0
+    D3DVERTEX GetNormalVertex(int index)
+    {
+        if (m_vertexType != MESH_VERTEX)
+            FatalError(" %s(%d) : mesh is not of requested VERTEX type\n", MESH_SOURCE, 75);
+        if (m_allocated != MESH_VERTEX)
+            FatalError(" %s(%d) : vertices were not (yet) allocated\n", MESH_SOURCE, 78);
+        if (index < 0 || index >= m_normalVertexCount)
+            FatalError(" %s(%d) : index %d is out of VERTEX bounds [0..%d]\n", MESH_SOURCE, 81, index,
+                       m_normalVertexCount);
+        return m_normalVertices[index];
+    }
+
+    // The message has the wrong count, also in the original.
+    // FUNCTION: SPEL 0x0048a980
+    D3DLVERTEX GetVertex(int index)
+    {
+        if (m_vertexType != MESH_LVERTEX)
+            FatalError(" %s(%d) : mesh is not of requested LVERTEX type\n", MESH_SOURCE, 224);
+        if (m_allocated != MESH_LVERTEX)
+            FatalError(" %s(%d) : vertices were not (yet) allocated\n", MESH_SOURCE, 227);
+        if (index < 0 || index >= m_vertexCount)
+            FatalError(" %s(%d) : index %d is out of LVERTEX bounds [0..%d]\n", MESH_SOURCE, 230, index,
+                       m_normalVertexCount);
+        return m_vertices[index];
     }
 
     // These turn the corner into the kind that the mesh has.

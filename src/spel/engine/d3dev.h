@@ -77,6 +77,7 @@ public:
     void SetMaterial(int material);
     void SetTextureFilter(int filter);
     void SetShadeMode(int mode);
+    void SetFillMode(int mode);
     void SetTextureBlend(int blend);
 
     D3DMATRIX m_projection;
@@ -197,6 +198,19 @@ inline void D3dDevice::SetShadeMode(int mode)
         int error = m_device->SetRenderState(D3DRENDERSTATE_SHADEMODE, mode);
         if (error)
             FatalError(" %s(%d) : *SHADE MODE* error setting light state <%s>\n", D3DEV_SOURCE, 442,
+                       GetDirect3DError(error));
+    }
+}
+
+inline void D3dDevice::SetFillMode(int mode)
+{
+    CheckInitialized(D3DEV_SOURCE, 458); // the line is a guess
+    if (m_fillMode != mode)
+    {
+        m_fillMode = mode;
+        int error = m_device->SetRenderState(D3DRENDERSTATE_FILLMODE, mode);
+        if (error)
+            FatalError(" %s(%d) : *FILL MODE* error setting light state <%s>\n", D3DEV_SOURCE, 462,
                        GetDirect3DError(error));
     }
 }
