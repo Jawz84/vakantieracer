@@ -79,6 +79,7 @@ extern T_ARRAY<Mesh> g_meshArray; // 0x0058af28
 // An operator of the array instead of this does not give the code of the original.
 #define g_meshes g_meshArray.m_items
 
+int LoadMesh(int vertexType, const char* name); // 0x00489150
 int CopyMesh(int source);                       // 0x004892a0
 
 #endif

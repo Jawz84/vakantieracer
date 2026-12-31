@@ -6,6 +6,9 @@
 // LIBRARY: SPEL 0x004c7933
 // _srand
 
+// LIBRARY: SPEL 0x004c98ec
+// _malloc
+
 // The compiler makes this one. It calls the constructor of each item of an array.
 // SYNTHETIC: SPEL 0x00405930
 // ??_H@YGXPAXIHP6EX0@Z@Z

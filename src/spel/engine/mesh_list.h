@@ -12,7 +12,7 @@ struct MeshList
 {
     int m_count;
     int* m_items;
-    char m_unk0x08;
+    char m_isFilled; // 1 when it has a frame
 };
 #pragma pack(pop)
 
@@ -20,7 +20,8 @@ struct MeshItem
 {
     int m_mesh;
     int m_texture;
-    char m_unk0x08[8];
+    int m_loadedMesh; // the places in the arrays of g_animSystem
+    int m_loadedTexture;
 };
 
 extern T_ARRAY<MeshItem> g_meshItemArray; // 0x0058ac40

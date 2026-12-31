@@ -174,6 +174,14 @@ public:
         return -1;
     }
 
+    char IsUsed(int index)
+    {
+        if (index < 0 || index >= m_count)
+            FatalError(" %s(%d) : T_ARRAY::get_used : illegal index %d, array %s[%d] of type %s\n", ARRAY_SOURCE, 67,
+                       index, m_name, m_count, m_type);
+        return m_used[index];
+    }
+
     T* m_items;
     int m_count;
     int m_free;  // the item that was given out last

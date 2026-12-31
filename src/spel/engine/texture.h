@@ -35,6 +35,8 @@ public:
 
 extern T_ARRAY<Texture> g_textures; // 0x0058aec8
 
+int LoadTexture(const char* name);       // 0x00487680
+int AddToMainTexture(const char* name);  // 0x00487d40
 void ReloadTexture(int texture);         // 0x004889b0
 
 #endif
