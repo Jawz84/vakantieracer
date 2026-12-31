@@ -7,10 +7,12 @@
 
 #include "../dxdraw/initlib.h"
 #include "collision.h"
+#include "float_to_int.h"
 #include "ifc_main.h"
 #include "math3d.h"
 #include "mesh.h"
 #include "object.h"
+#include "rail.h"
 #include "waypoint.h"
 
 #define SOURCE "D:\\Work\\RED\\Engine\\prog\\Bbox.cpp"
@@ -90,21 +92,71 @@ int AreObjectsNear(int object, int other)
     return 0;
 }
 
-// The original rounds the angle of a box with frndint and fistp, which this compiler only makes from
-// inline assembly. The three functions that do so are left empty.
-// STUB: SPEL 0x0047cf30
+inline float GetAngle(int object)
+{
+    return g_objectTypes[g_objects[object].m_type].m_angle;
+}
+
+inline Box& GetNextBox()
+{
+    return g_boxes[g_boxCount];
+}
+
+// FUNCTION: SPEL 0x0047cf30
 void AddObjectBox(int object)
 {
+    int mesh = g_objects[object].GetMesh();
+    if (g_objects[object].m_unk0x58)
+    {
+        if (g_boxCount >= BOX_COUNT)
+            FatalError("%s[%d] : Max nb of bboxs reached!\n", SOURCE, 82);
+        g_boxes[g_boxCount].m_corners[0] = g_meshes[mesh].m_bounds.m_corners[0];
+        g_boxes[g_boxCount].m_corners[1] = g_meshes[mesh].m_bounds.m_corners[1];
+        g_boxes[g_boxCount].m_corners[2] = g_meshes[mesh].m_bounds.m_corners[5];
+        g_boxes[g_boxCount].m_corners[3] = g_meshes[mesh].m_bounds.m_corners[4];
+        g_boxes[g_boxCount].m_position = g_objectTypes[g_objects[object].m_type].m_position;
+        FloatToInt(g_boxes[g_boxCount].m_angle, GetAngle(object));
+        float radius = (g_meshes[mesh].m_bounds.m_radius);
+        GetNextBox().m_radius = 4.0f + radius;
+        GetNextBox().m_object = object;
+        GetNextBox().m_isObject = 1;
+        g_boxCount++;
+    }
 }
 
-// STUB: SPEL 0x0047d0d0
+// FUNCTION: SPEL 0x0047d0d0
 void AddRailBox(int chunk, int index)
 {
+    int rail = g_chunks[chunk].m_rails[index];
+    float length = (g_rails[rail].m_length);
+    if (g_boxCount >= BOX_COUNT)
+        FatalError("%s[%d] : Max nb of bboxs reached!\n", SOURCE, 119);
+    g_boxes[g_boxCount].m_corners[0] = Vector3(-10.0f, 0.0f, -1.0f);
+    g_boxes[g_boxCount].m_corners[1] = Vector3(0.0f, 0.0f, -1.0f);
+    g_boxes[g_boxCount].m_corners[2] = Vector3(0.0f, 0.0f, length + 1.0f);
+    g_boxes[g_boxCount].m_corners[3] = Vector3(-10.0f, 0.0f, length + 1.0f);
+    g_boxes[g_boxCount].m_position = g_rails[rail].m_position;
+    FloatToInt(g_boxes[g_boxCount].m_angle, (g_rails[rail].m_angle));
+    g_boxes[g_boxCount].m_radius = 0;
+    g_boxes[g_boxCount].m_object = -1;
+    g_boxes[g_boxCount].m_isObject = 0;
+    g_boxCount++;
 }
 
-// STUB: SPEL 0x0047d260
+// FUNCTION: SPEL 0x0047d260
 void GetObjectBox(int object, Box* box)
 {
+    int mesh = g_objects[object].GetMesh();
+    box->m_corners[0] = g_meshes[mesh].m_bounds.m_corners[0];
+    box->m_corners[1] = g_meshes[mesh].m_bounds.m_corners[1];
+    box->m_corners[2] = g_meshes[mesh].m_bounds.m_corners[5];
+    box->m_corners[3] = g_meshes[mesh].m_bounds.m_corners[4];
+    box->m_position = g_objectTypes[g_objects[object].m_type].m_position;
+    FloatToInt(box->m_angle, GetAngle(object));
+    float radius = (g_meshes[mesh].m_bounds.m_radius);
+    box->m_radius = radius;
+    box->m_object = object;
+    box->m_isObject = 1;
 }
 
 // Adds the boxes of the rails and the objects that are not far from an object.
