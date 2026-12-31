@@ -156,6 +156,12 @@ void Chunk::LoadPlanes(FILE* file)
     g_planes.FreeAll();
 }
 
+// The comparison needs a stub for this one: Road::LoadChunks calls both this and CalcMatrix.
+// STUB: SPEL 0x00479970
+void Chunk::SetDirection(Vector3* previous, Vector3* next)
+{
+}
+
 inline int GetQuadrant(D3DLVERTEX* vertex, Vector3* point)
 {
     if (vertex->x <= point->x)

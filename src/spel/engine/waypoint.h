@@ -49,6 +49,7 @@ struct Chunk
     void LoadPlanes(FILE* file);
     void AddPlanes(int* roads, int roadCount, int* lands, int landCount, int* extras, int extraCount, int* rails,
                    int railCount); // 0x00478c00
+    void SetDirection(Vector3* previous, Vector3* next);
     void FindTriangle(Vector3 position, int* index, int* kind, int* triangle);
     float GetTriangleHeight(Vector3 position, int kind, int triangle);
     unsigned int GetColor(int kind, int index);

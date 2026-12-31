@@ -24,12 +24,27 @@ public:
     Road();
 
     void Allocate(int roadCount, int landCount, int railCount, int extraCount);
+    int GetRoadIndexCount();
+    void AddRoadTriangle(unsigned short a, unsigned short b, unsigned short c);
+    int GetLandIndexCount();
+    void AddLandTriangle(unsigned short a, unsigned short b, unsigned short c);
+    int GetRailIndexCount();
+    void AddRailTriangle(unsigned short a, unsigned short b, unsigned short c);
+    int GetExtraIndexCount();
+    void AddExtraTriangle(unsigned short a, unsigned short b, unsigned short c);
     D3DLVERTEX* GetLandVertex(int first, int index);
+    int AddLandVertex(D3DLVERTEX* vertex);
     D3DLVERTEX* GetRoadVertex(int first, int index);
+    int AddRoadVertex(D3DLVERTEX* vertex);
     D3DLVERTEX* GetRailVertex(int first, int index);
+    int AddRailVertex(D3DLVERTEX* vertex);
     D3DLVERTEX* GetRecord(int first, int index); // like GetLandVertex, for the extra ones
+    int AddExtraVertex(D3DLVERTEX* vertex);
     void Load(const char* name);
+    void LoadChunks(const char* path, const char* orderPath);
+    void LoadObjects(const char* path);
     void Draw(int chunk, int range);
+    void DrawChunks(int first, int last);
     int FindChunk(int chunk, Vector3 position);
 
     int m_unk0x00;
