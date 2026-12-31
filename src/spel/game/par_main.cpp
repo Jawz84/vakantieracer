@@ -1,15 +1,94 @@
 // The particle systems. Original file: RED\Game\prog\Par_Main.cpp. See the header for the names.
 #include "../engine/animsys.h"
+#include "../engine/d3dev.h"
 #include "../engine/ifc_main.h"
 #include "../engine/mesh_list.h"
+#include "../engine/obj_main.h"
 #include "par_main.h"
 #include "par_trash.h"
+#include "settings.h"
 
 // What throwing a text needs.
 // GLOBAL: SPEL 0x004e4de8
 // _TI2PAD
 
 #define SOURCE "D:\\Work\\RED\\Game\\prog\\Par_Main.cpp"
+
+void SetLog(int target, int enabled); // 0x00491450
+
+// The first emitter.
+// GLOBAL: SPEL 0x0055ada8
+CEmitter* g_emitters = 0;
+
+// The line is a number, but the texts of these messages ask for a string. This one and the next do
+// not match yet: data/spel.csv cuts them off at a catch block.
+// FUNCTION: SPEL 0x00446d80
+void UpdateParticleSystems(float time, D3DMATRIX matrix)
+{
+    CEmitter* emitter = g_emitters;
+    int count = 0; // nothing reads it, but the original counts too
+    try
+    {
+        while (emitter)
+        {
+            count++;
+            if (!emitter->Update(time, matrix._42))
+            {
+                CEmitter* finished = emitter;
+                emitter = emitter->GetNext();
+                g_emitters = finished->Remove();
+            }
+            else
+                emitter = emitter->GetNext();
+        }
+    }
+    catch (const char* message)
+    {
+        SetLog(0, 1);
+        Log("GD EXCEPTION: %s (File: %s, Line: %s)\r\n", message, SOURCE, 554);
+        SetLog(0, 0);
+    }
+    catch (...)
+    {
+        SetLog(0, 1);
+        Log("GD EXCEPTION: Unknown exception in UpdateParticleSystems (File: %s, Line: %s)\r\n", SOURCE, 562);
+        SetLog(0, 0);
+    }
+}
+
+// FUNCTION: SPEL 0x00446e60
+void DrawParticleSystems(D3DMATRIX matrix)
+{
+    try
+    {
+        if (g_unk0x0054cbc2 && g_alphaBlending)
+        {
+            GetDevice()->SetRenderState(D3DRENDERSTATE_ALPHABLENDENABLE, 1);
+            GetDevice()->SetRenderState(D3DRENDERSTATE_SRCBLEND, g_blends[1].m_source);
+            GetDevice()->SetRenderState(D3DRENDERSTATE_DESTBLEND, g_blends[1].m_destination);
+        }
+        CEmitter* emitter = g_emitters;
+        while (emitter)
+        {
+            emitter->Draw(matrix);
+            emitter = emitter->GetNext();
+        }
+        if (g_unk0x0054cbc2 && g_alphaBlending)
+            GetDevice()->SetRenderState(D3DRENDERSTATE_ALPHABLENDENABLE, 0);
+    }
+    catch (const char* message)
+    {
+        SetLog(0, 1);
+        Log("GD EXCEPTION: %s (File: %s, Line: %s)\r\n", message, SOURCE, 602);
+        SetLog(0, 0);
+    }
+    catch (...)
+    {
+        SetLog(0, 1);
+        Log("GD EXCEPTION: Unknown exception in DrawParticleSystems (File: %s, Line: %s)\r\n", SOURCE, 610);
+        SetLog(0, 0);
+    }
+}
 
 // FUNCTION: SPEL 0x00447050
 CParticle::CParticle(float lifeTime, float mass, Vector3* speed, Vector3* position)
@@ -416,4 +495,24 @@ bool CEmitter::Update(float time, float ground)
 void CEmitter::Draw(D3DMATRIX matrix)
 {
     DoDraw(matrix);
+}
+
+// FUNCTION: SPEL 0x00447da0
+void CEmitter::DoDraw(D3DMATRIX matrix)
+{
+    CParticle* particle = m_particles;
+    while (particle)
+    {
+        Vector3 position;
+        position.x = particle->GetPosition()->x;
+        position.y = particle->GetPosition()->y;
+        position.z = particle->GetPosition()->z;
+        D3DMATRIX world = m_matrix;
+        world._41 += position.x;
+        world._42 += position.y;
+        world._43 += position.z;
+        g_d3dDevice.SetWorld(world);
+        particle->Draw();
+        particle = particle->GetNext();
+    }
 }
