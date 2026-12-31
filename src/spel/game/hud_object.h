@@ -132,6 +132,7 @@ protected:
 class CHudElement : public CHudObject
 {
 public:
+    CHudElement(const std::string& name); // 0x0045f180
     void Draw(const HudTransform& parent);
     CHudElement* AsElement();
     const CHudElement* AsElement() const;
@@ -140,6 +141,7 @@ public:
     void Print() const;
 
     void SetObject(int object);
+    void SetAnimation(const std::string& name); // 0x0045f490
 
 protected:
     int m_object; // -1 without one

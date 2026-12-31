@@ -3,15 +3,143 @@
 //
 // An exception gets the path and the line of the original source, so they are written out here.
 #include "hud_manager.h"
+#include "../engine/d3dutils.h"
+#include "../engine/math3d.h"
 #include "hud_utils.h"
 
 #define SOURCE "D:\\Work\\RED\\Game\\prog\\Hud_Manager.cpp"
 
-// The comparison needs this stub: a function that calls it also calls others that are not written yet.
-// STUB: SPEL 0x00466800
+// Init reads these from memory, so they are variables, not numbers in the code: VC6 folds a product of two
+// numbers, so PI * 0.5 is the only one it computes at run time.
+// GLOBAL: SPEL 0x004e0ba8
+extern const float g_unk0x4e0ba8 = 0.75f;
+
+// GLOBAL: SPEL 0x004e0bac
+extern const float g_unk0x4e0bac = 1.0f;
+
+// FUNCTION: SPEL 0x00466530
+void CHudManager::Init()
+{
+    m_transform.m_position = Vector3(0.0f, 0.0f, 0.0f);
+    m_transform.m_scale = Vector3(1.0f, 1.0f, 1.0f);
+    m_transform.m_rotation = Vector3(0.0f, 0.0f, 0.0f);
+    m_transform.m_width = g_unk0x4e0bac;
+    m_transform.m_screenWidth = g_unk0x4e0bac;
+    m_transform.m_height = g_unk0x4e0ba8;
+
+    m_root = new CHudComposite(std::string("Screen"));
+    CheckPointer(m_root, std::string("Unable to create overlay top"), std::string(SOURCE), 80);
+
+    m_projection = GetProjectionMatrix(0.99f, 10000.0f, PI * 0.5f);
+}
+
+// Creates an element with an animation and adds it to a composite.
+// FUNCTION: SPEL 0x004667d0
+CHudElement* CHudManager::AddElement(CHudComposite* parent, const std::string& animation, const std::string& name)
+{
+    CHudElement* element = AddElement(parent, name);
+    element->SetAnimation(animation);
+    return element;
+}
+
+// FUNCTION: SPEL 0x00466800
 CHudElement* CHudManager::AddElement(CHudComposite* parent, const std::string& name)
 {
-    return 0;
+    CHudElement* element = new CHudElement(name);
+    if (element == NULL) {
+        HUD_THROW(126, "Unable to create CHudElement " + name);
+    }
+
+    AddToComposite(parent, element);
+    return element;
+}
+
+// FUNCTION: SPEL 0x00466a80
+CHudComposite* CHudManager::AddComposite(CHudComposite* parent, const std::string& name)
+{
+    CHudComposite* composite = new CHudComposite(name);
+    if (composite == NULL) {
+        HUD_THROW(149, "Unable to create CHudComposite " + name);
+    }
+
+    AddToComposite(parent, composite);
+    return composite;
+}
+
+// A name may be used only once in the whole overlay.
+// FUNCTION: SPEL 0x00466d00
+void CHudManager::AddToComposite(CHudComposite* composite, CHudObject* object)
+{
+    if (Find(object->GetName())) {
+        HUD_THROW(172, "Component name already exists: " + object->GetName());
+    }
+
+    object->SetColor(composite->GetColor());
+    composite->Add(object);
+}
+
+// FUNCTION: SPEL 0x00466f60
+bool CHudManager::Contains(const std::string& name)
+{
+    CheckPointer(m_root, std::string("Invalid element m_Top in overlay"), std::string(SOURCE), 191);
+    if (m_root->Find(name)) {
+        return true;
+    }
+    return false;
+}
+
+// FUNCTION: SPEL 0x004670d0
+const CHudObject* CHudManager::Find(const std::string& name) const
+{
+    CheckPointer(m_root, std::string("Invalid element m_Top in overlay"), std::string(SOURCE), 212);
+    return m_root->Find(name);
+}
+
+// FUNCTION: SPEL 0x00467240
+CHudObject* CHudManager::Find(const std::string& name)
+{
+    CheckPointer(m_root, std::string("Invalid element m_Top in overlay"), std::string(SOURCE), 234);
+    return m_root->Find(name);
+}
+
+// FUNCTION: SPEL 0x004673b0
+const CHudElement* CHudManager::FindElement(const std::string& name) const
+{
+    const CHudObject* object = Find(name);
+    if (object == NULL) {
+        return NULL;
+    }
+    return object->AsElement();
+}
+
+// FUNCTION: SPEL 0x004673d0
+CHudElement* CHudManager::FindElement(const std::string& name)
+{
+    CHudObject* object = Find(name);
+    if (object == NULL) {
+        return NULL;
+    }
+    return object->AsElement();
+}
+
+// FUNCTION: SPEL 0x004673f0
+const CHudComposite* CHudManager::FindComposite(const std::string& name) const
+{
+    const CHudObject* object = Find(name);
+    if (object == NULL) {
+        return NULL;
+    }
+    return object->AsComposite();
+}
+
+// FUNCTION: SPEL 0x00467410
+CHudComposite* CHudManager::FindComposite(const std::string& name)
+{
+    CHudObject* object = Find(name);
+    if (object == NULL) {
+        return NULL;
+    }
+    return object->AsComposite();
 }
 
 // The comparison needs this stub: a function that calls it also calls others that are not written yet.
@@ -55,13 +183,8 @@ CHudString* CHudManager::AddString(CHudComposite* composite, const std::string& 
     return string;
 }
 
-// The comparison needs these stubs: AddString calls functions that are not written yet, and without them
-// those calls look the same. FindString (0x004681c0) is left out, as the first of them.
-
-// STUB: SPEL 0x00466d00
-void CHudManager::AddToComposite(CHudComposite* composite, CHudString* string)
-{
-}
+// The comparison needs these stubs: AddString calls constructors that are not written yet, and without
+// them those calls look the same.
 
 // It lies between Hud_Element.cpp and Hud_FixedString.cpp.
 // STUB: SPEL 0x0045fc90
