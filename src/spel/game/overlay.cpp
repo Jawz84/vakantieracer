@@ -1,0 +1,15 @@
+// Overlay.cpp. Original file: RED\Game\prog\Overlay.cpp. The names are ours.
+#include <stdio.h>
+
+#include "../dxdraw/initlib.h"
+#include "overlay.h"
+
+#define SOURCE "D:\\Work\\RED\\Game\\prog\\Overlay.cpp"
+
+// name guessed
+// FUNCTION: SPEL 0x0046a75f
+int OverlayInitUnknownError()
+{
+    FatalError("Unknown error in CRaceOverlay::Init %s (%d)", SOURCE, 63);
+    return 0x46a72e;
+}
