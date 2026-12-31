@@ -4,6 +4,9 @@
 //
 // The number in a name is the type, the row of the table at 0x004fe390. It has two functions for a
 // type: the handler, and one for a collision, which here only returns 1.
+//
+// D3DVAL is the cast to float of Direct3D. The values are floats already, but without it, or without some
+// brackets that look like too many, the compiler puts the instructions in another order.
 #include <iostream>
 
 // GLOBAL: SPEL 0x0054d33d
@@ -12,10 +15,15 @@
 // GLOBAL: SPEL 0x0054d33c
 // _Wios_init
 
+#include "../dxdraw/font.h"
 #include "../dxdraw/initlib.h"
+#include "../engine/camera.h"
+#include "../engine/d3dev.h"
+#include "../engine/d3dutils.h"
 #include "../engine/ifc_main.h"
 #include "../engine/math3d.h"
 #include "../engine/mesh.h"
+#include "../engine/mesh_list.h"
 #include "../engine/object.h"
 #include "../engine/rd_main.h"
 #include "../engine/timing.h"
@@ -23,11 +31,14 @@
 #include "ai.h"
 #include "anm_type.h"
 #include "car_data.h"
+#include "cm_main.h"
 #include "events.h"
 #include "gm_clock.h"
 #include "particles.h"
 #include "plr_car.h"
 #include "plr_main.h"
+#include "script.h"
+#include "settings.h"
 #include "snd_main.h"
 #include "tob_main.h"
 
@@ -43,6 +54,13 @@ void UpdateType8();
 
 // GLOBAL: SPEL 0x0054d334
 bool g_isBonusInvulnerable = false;
+
+// A script gives the field of view that the camera has to go to, and how slowly it goes there.
+// GLOBAL: SPEL 0x004fe2a4
+float g_wantedFieldOfView = 0.45f;
+
+// GLOBAL: SPEL 0x004fe2a8
+float g_fieldOfViewDelay = 1.0f;
 
 // The speed cameras that the player has knocked down.
 // GLOBAL: SPEL 0x0054d338
@@ -142,10 +160,81 @@ void EndUnk0x0054d010()
 {
 }
 
+// The operator [] of the array is needed for the match, here and where the time is set.
+inline float GetTimeSincePickup(int object)
+{
+    return g_timing.GetUnk0x08() - g_objectArray[object].m_pickupTime;
+}
+
+// The name is that of the bonus in the script. Here the operator is needed as well.
+// FUNCTION: SPEL 0x0043d120
+int InitBonus(int object, const char* name)
+{
+    g_objectArray[object].SetName(name);
+    g_objectArray[object].m_pickupTime = g_timing.GetUnk0x08();
+    g_objectArray[object].m_respawnTime = -1.0f;
+    g_objectArray[object].m_fadeOutTime = 1.0f;
+    g_objectArray[object].m_hasEffect = 0.0f;
+    g_objectArray[object].m_state = 0;
+    g_bonusScript.CallInit(object, g_objectArray[object].GetName());
+    return 1;
+}
+
 // FUNCTION: SPEL 0x0043d260
 void TurnBonus(int object)
 {
     g_objectTypes[g_objects[object].m_type].Turn(g_objects[object].GetTurnSpeed());
+}
+
+// A bonus. State 0 waits for the player, 1 is the moment that it is taken, 2 fades out, 3 is gone
+// until it comes back. The effect can last longer than the fading.
+// FUNCTION: SPEL 0x0043d2c0
+int HandleBonus(int object)
+{
+    int other = g_playerObject;
+    switch (g_objects[object].m_state)
+    {
+    case 0:
+        if (TouchesPlayer(object, &other))
+            g_objects[object].m_state = 1;
+        else
+        {
+            TurnBonus(object);
+            g_bonusScript.CallFrame(object, g_objects[object].GetName());
+        }
+        break;
+    case 1:
+        g_bonusScript.CallPickup(object, g_objects[object].GetName());
+        g_objectArray[object].m_pickupTime = g_timing.GetUnk0x08();
+        g_objects[object].m_hasEffect = 1.0f;
+        g_objects[object].m_state = 2;
+        break;
+    case 2:
+        if (GetTimeSincePickup(object) >= D3DVAL(g_objects[object].m_fadeOutTime))
+        {
+            g_objects[object].m_unk0x50 = 0;
+            g_objects[object].m_state = 3;
+        }
+        else
+            g_bonusScript.CallFadeOut(object, g_objects[object].GetName());
+        break;
+    case 3:
+        if (g_objects[object].m_respawnTime >= 0.0f
+            && GetTimeSincePickup(object) >= D3DVAL(g_objects[object].m_respawnTime))
+        {
+            g_objects[object].m_unk0x50 = 1;
+            g_objects[object].m_state = 0;
+        }
+        break;
+    }
+    if (D3DVAL(g_objects[object].m_hasEffect) != 0.0f
+        && GetTimeSincePickup(object) >= D3DVAL(g_objects[object].m_effectDuration))
+    {
+        g_bonusScript.CallTurnOff(object, g_objects[object].GetName());
+        g_objects[object].m_hasEffect = 0.0f;
+    }
+    g_objectTypes[g_objects[object].m_type].UpdateMatrix();
+    return 1;
 }
 
 // FUNCTION: SPEL 0x0043d4e0
@@ -214,6 +303,79 @@ void UpdateFastForward()
     }
 }
 
+// Ends the effects of the bonuses, and lets the field of view go to the one that is wanted.
+// FUNCTION: SPEL 0x0043d6a0
+void UpdateBonusEffects()
+{
+    UpdateInvulnerable();
+    UpdateFreezeRacers();
+    UpdateFastForward();
+    if (g_wantedFieldOfView != g_unk0x0054cc62)
+    {
+        g_unk0x0054cc62 += g_timing.GetUnk0x0c() * (g_wantedFieldOfView - g_unk0x0054cc62) / g_fieldOfViewDelay;
+        g_d3dDevice.SetProjection(GetProjectionMatrix(0.5f / g_unk0x0054cc62, 12500.0f, PI * g_unk0x0054cc62));
+    }
+}
+
+// Like Object::GetMesh, but this one has to be inlined for the match.
+inline int GetTypeMesh(ObjectType& type)
+{
+    switch (type.m_kind)
+    {
+    case 1:
+        return type.m_mesh;
+    case 2:
+        return g_meshItems[g_meshLists[type.m_list].m_items[type.m_index]].m_mesh;
+    }
+    return type.m_mesh;
+}
+
+// The root of a square, but 1 for 0, so that one can divide by it.
+inline float LengthOrOne(float square)
+{
+    if (square == 0.0f)
+        return 1.0f;
+    return sqrtf(square);
+}
+
+// Makes an object twice as large and lays the texture of its mesh so that it seems to mirror what is
+// around it. Each corner gets the place in the picture for the direction in which the camera sees
+// it mirrored. The numbers of the first corner are shown on the screen. Nothing that was found calls this.
+// FUNCTION: SPEL 0x0043d790
+void MapEnvironment(int object)
+{
+    int mesh = GetTypeMesh(g_objectTypes[g_objects[object].m_type]);
+    g_objectTypes[g_objects[object].m_type].m_scale = Vector3(2.0f, 2.0f, 2.0f);
+    D3DMATRIX matrix = g_objectTypes[g_objects[object].m_type].m_matrix;
+    Vector3 position = g_objectTypes[g_objects[object].m_type].m_position;
+    Vector3 camera = g_cameras[g_raceCameras.m_numbers[g_cameraKind]].m_position;
+    for (int i = 0; i < g_meshes[mesh].m_vertexCount; i++)
+    {
+        Vector3 vertex(g_meshes[mesh].m_vertices[i].x, g_meshes[mesh].m_vertices[i].y,
+                       g_meshes[mesh].m_vertices[i].z);
+        vertex = RotateVector(vertex, matrix);
+        if (i == 0)
+            PrintText(0, 0, 240, "vertex x:%06f, y:%06f, z:%06f", vertex.x, vertex.y, vertex.z);
+        Vector3 normal = GetAxisZ(matrix);
+        vertex += position;
+        if (i == 0)
+            PrintText(0, 0, 260, "vertex x:%06f, y:%06f, z:%06f", vertex.x, vertex.y, vertex.z);
+        Vector3 ray = vertex - camera;
+        float length = sqrtf(ray.x * ray.x + ray.y * ray.y + ray.z * ray.z);
+        Vector3 eye = ray / length;
+        if (i == 0)
+            PrintText(0, 0, 280, "eye x:%06f, y:%06f, z:%06f", eye.x, eye.y, eye.z);
+        Vector3 reflection = normal * (2.0f * DotProduct(normal, eye)) - eye;
+        Vector3 middle = reflection;
+        if (i == 0)
+            PrintText(0, 0, 300, "reflect x:%06f, y:%06f, z:%06f", reflection.x, reflection.y, reflection.z);
+        middle.z += 1.0f;
+        float size = 2.0f * LengthOrOne((middle.x * middle.x) + middle.y * middle.y + middle.z * middle.z);
+        g_meshes[mesh].m_vertices[i].tu = middle.x / size + 0.5;
+        g_meshes[mesh].m_vertices[i].tv = middle.y / size + 0.5;
+    }
+}
+
 // FUNCTION: SPEL 0x0043dbe0
 int HandleType27(int object)
 {
@@ -270,6 +432,77 @@ void RemoveSpeedCamera(int object)
         if (oppositeTrigger == 1)
             g_chunks[g_chunkOrder[index]].m_triggers[1] = 0;
     }
+}
+
+// Lets an object fly up when the player's car, or what hangs behind it, touches it. The message calls it
+// object_flyup_check_collision, but HitObject has the same message.
+// FUNCTION: SPEL 0x0043ddf0
+int FlyUpObject(int object, float mass)
+{
+    int other = g_playerObject;
+    if (mass == 0.0f)
+        FatalError("(object_flyup_check_collision) massa is zero\n");
+
+    if (TouchesPlayer(object, &other))
+    {
+        Vector3 speed = g_objects[other].GetVelocity();
+        int turn = 125 - rand() % 250;
+        int angle = (int)g_objectTypes[g_objects[other].m_type].m_angle + turn;
+        if (angle > g_sineCount)
+            angle -= g_sineCount;
+        g_objects[object].m_sideSpeed = Cosine(angle) * speed.x - Sine(angle) * speed.z * 1.5f;
+        g_objects[object].m_speed = D3DVAL(Sine(angle) * speed.x) + Cosine(angle) * speed.z * 1.5f;
+        g_objects[object].m_unk0xb4 = (speed.z + speed.x) / mass;
+        g_objects[object].m_gravity = 1.0f;
+        g_objects[object].m_state = 1;
+        return 1;
+    }
+    return 0;
+}
+
+// Member by member: with += MoveFlyingObject does not match.
+inline void Move(Vector3& position, const Vector3& move)
+{
+    position.x += move.x;
+    position.y += move.y;
+    position.z += move.z;
+}
+
+// Moves an object that flew up, until it does not bounce any more.
+// FUNCTION: SPEL 0x0043df80
+int MoveFlyingObject(int object, int angle, float height)
+{
+    int isDown = 0;
+    g_objects[object].m_sideSpeed *= 0.98f;
+    g_objects[object].m_speed *= 0.98f;
+    g_objects[object].m_unk0xb4 -= D3DVAL(g_objects[object].m_gravity);
+    Move(g_objectTypes[g_objects[object].m_type].m_position, g_objects[object].GetVelocity());
+    UpdateChunk(object);
+
+    int chunk = g_chunkOrder[g_objects[object].m_chunk];
+    float ground = g_chunks[chunk].GetHeight((g_objectTypes[g_objects[object].m_type].m_position.x),
+                                             (g_objectTypes[g_objects[object].m_type].m_position.z));
+    int mesh = g_objects[object].GetMesh();
+    float distance = g_objectTypes[g_objects[object].m_type].m_position.y - ground;
+    if (distance * distance < g_meshes[mesh].m_bounds.m_radius * g_meshes[mesh].m_bounds.m_radius)
+    {
+        g_objects[object].m_unk0xb4 *= -0.6f;
+        g_objectTypes[g_objects[object].m_type].m_position.y = ground + 1.0f;
+        if (g_objects[object].m_unk0xb4 < 2.0)
+        {
+            g_objectTypes[g_objects[object].m_type].m_position.y = ground + height;
+            g_objects[object].m_state = 2;
+            g_objectTypes[g_objects[object].m_type].m_pitch = angle;
+            g_objectTypes[g_objects[object].m_type].m_roll = 0.0f;
+        }
+        g_objects[object].m_gravity *= 0.5f;
+        isDown = 1;
+    }
+    g_objectTypes[g_objects[object].m_type].m_pitch += 64.0f;
+    g_objectTypes[g_objects[object].m_type].m_angle += 32.0f;
+    g_objectTypes[g_objects[object].m_type].m_roll += 48.0f;
+    g_objectTypes[g_objects[object].m_type].UpdateMatrix();
+    return isDown;
 }
 
 inline int IsHit(int object, int* other, float distance)

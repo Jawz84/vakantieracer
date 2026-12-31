@@ -4,5 +4,7 @@
 
 extern int g_camerasKnockedDown;   // 0x0054d338
 extern bool g_isBonusInvulnerable; // 0x0054d334
+extern float g_wantedFieldOfView;  // 0x004fe2a4
+extern float g_fieldOfViewDelay;   // 0x004fe2a8
 
 #endif

@@ -72,6 +72,7 @@ public:
             FatalError(" %s(%d) : device was not initialised\n", DX3D_DIRECTORY "d3dev.h", 184);
     }
 
+    void SetProjection(D3DMATRIX projection);
     void SetWorld(D3DMATRIX world);
     void SetView(D3DMATRIX view);
     void SetTexture(int texture);
@@ -142,6 +143,14 @@ inline void D3dDevice::SetView(D3DMATRIX view)
     int error = m_device->SetTransform(D3DTRANSFORMSTATE_VIEW, &m_view);
     if (error)
         FatalError(" %s(%d) : *FOG* error setting transform state <%s>\n", D3DEV_SOURCE, 54, GetDirect3DError(error));
+}
+
+inline void D3dDevice::SetProjection(D3DMATRIX projection)
+{
+    m_projection = projection;
+    int error = m_device->SetTransform(D3DTRANSFORMSTATE_PROJECTION, &m_projection);
+    if (error)
+        FatalError(" %s(%d) : *FOG* error setting transform state <%s>\n", D3DEV_SOURCE, 89, GetDirect3DError(error));
 }
 
 inline void D3dDevice::EnableAlphaBlend()
