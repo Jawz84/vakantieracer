@@ -1,10 +1,19 @@
 // Overlay.cpp. Original file: RED\Game\prog\Overlay.cpp. The names are ours.
 #include <stdio.h>
+#include <string>
 
 #include "../dxdraw/initlib.h"
 #include "overlay.h"
 
 #define SOURCE "D:\\Work\\RED\\Game\\prog\\Overlay.cpp"
+
+// name guessed
+// FUNCTION: SPEL 0x0046a741
+int OverlayLoadErrorText(std::string* p_text)
+{
+    FatalError(p_text->c_str());
+    return 0x46a72e;
+}
 
 // name guessed
 // FUNCTION: SPEL 0x0046a75f
