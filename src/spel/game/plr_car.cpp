@@ -25,6 +25,9 @@ int g_playerAi = -1;
 // GLOBAL: SPEL 0x004fd61c
 int g_turboSample = -1;
 
+// GLOBAL: SPEL 0x0054ce18
+float g_steer = 0.0f;
+
 // GLOBAL: SPEL 0x0054ce24
 int g_unk0x0054ce24 = 0;
 

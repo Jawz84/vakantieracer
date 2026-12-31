@@ -10,5 +10,6 @@ void AddCarLights(int type, int object);
 void HandleTrafficLights(int object, int isBraking);
 void AddCopLights(int object);
 void HandleCopLights(int object, int isOn);
+void DrawWaypoints(int chunk, int range);
 
 #endif

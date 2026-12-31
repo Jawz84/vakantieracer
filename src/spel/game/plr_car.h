@@ -4,6 +4,7 @@
 
 #include "../engine/vector.h"
 
+extern float g_steer;        // 0x0054ce18: from -100 to 100
 extern int g_handbrake;      // 0x0054cfb8
 extern int g_turbo;          // 0x0054cfbc
 extern int g_brakeLight;     // 0x0054cfcc
