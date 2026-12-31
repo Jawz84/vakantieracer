@@ -1,0 +1,419 @@
+// The particle systems. Original file: RED\Game\prog\Par_Main.cpp. See the header for the names.
+#include "../engine/animsys.h"
+#include "../engine/ifc_main.h"
+#include "../engine/mesh_list.h"
+#include "par_main.h"
+#include "par_trash.h"
+
+// What throwing a text needs.
+// GLOBAL: SPEL 0x004e4de8
+// _TI2PAD
+
+#define SOURCE "D:\\Work\\RED\\Game\\prog\\Par_Main.cpp"
+
+// FUNCTION: SPEL 0x00447050
+CParticle::CParticle(float lifeTime, float mass, Vector3* speed, Vector3* position)
+{
+    m_age = 0.0f;
+    m_lifeTime = lifeTime;
+    m_mass = mass;
+    m_position.x = position->x;
+    m_position.y = position->y;
+    m_position.z = position->z;
+    m_force.x = 0.0f;
+    m_force.y = 0.0f;
+    m_force.z = 0.0f;
+    m_speed.x = speed->x;
+    m_speed.y = speed->y;
+    m_speed.z = speed->z;
+    m_rotation.x = 0.0f;
+    m_rotation.y = 0.0f;
+    m_rotation.z = 0.0f;
+    m_unk0x40 = 1.0f;
+    m_unk0x44 = 1.0f;
+    m_unk0x48 = 1.0f;
+    m_alpha = 1.0f;
+    m_unk0x50 = 1.0f;
+    m_unk0x54 = 1.0f;
+    m_unk0x58 = 1.0f;
+    m_unk0x5c = 0;
+    m_meshList = 0;
+    m_next = 0;
+    m_previous = 0;
+}
+
+// FUNCTION: SPEL 0x004470e0
+CParticle::~CParticle() {}
+
+// FUNCTION: SPEL 0x004470f0
+void CParticle::Add(float lifeTime, float mass, Vector3* speed, Vector3* position)
+{
+    CParticle* next = m_next;
+    m_next = new CParticle(lifeTime, mass, speed, position);
+    ShowError(m_next != 0, "%s (%d) Not enough mem for new particle.", SOURCE, 696);
+    m_next->m_previous = this;
+    m_next->m_next = next;
+    if (next)
+        next->m_previous = m_next;
+}
+
+// FUNCTION: SPEL 0x00447170
+void CParticle::Add(CParticle* particle)
+{
+    ShowError(particle != 0, "%s (%d) Can not insert particle (NULL)", SOURCE, 709);
+    if (particle)
+    {
+        particle->m_next = m_next;
+        particle->m_previous = this;
+        m_next = particle;
+        if (particle->m_next)
+            particle->m_next->SetPrevious(particle);
+    }
+}
+
+// Deletes the particle and returns the first one that is left.
+// FUNCTION: SPEL 0x004471c0
+CParticle* CParticle::Remove()
+{
+    CParticle* first;
+    if (m_previous)
+    {
+        m_previous->m_next = m_next;
+        first = this;
+        while (first->m_previous)
+            first = first->m_previous;
+    }
+    else
+        first = m_next;
+    if (m_next)
+        m_next->m_previous = m_previous;
+    delete this;
+    return first;
+}
+
+// FUNCTION: SPEL 0x00447210
+Vector3* CParticle::GetPosition()
+{
+    return &m_position;
+}
+
+// FUNCTION: SPEL 0x00447220
+Vector3* CParticle::GetRotation()
+{
+    return &m_rotation;
+}
+
+// FUNCTION: SPEL 0x00447230
+Vector3* CParticle::GetSpeed()
+{
+    return &m_speed;
+}
+
+// FUNCTION: SPEL 0x00447240
+float CParticle::GetLifeTime()
+{
+    return m_lifeTime;
+}
+
+// FUNCTION: SPEL 0x00447250
+CParticle* CParticle::GetNext()
+{
+    return m_next;
+}
+
+// FUNCTION: SPEL 0x00447260
+CParticle* CParticle::GetPrevious()
+{
+    return m_previous;
+}
+
+// FUNCTION: SPEL 0x00447270
+void CParticle::SetNext(CParticle* particle)
+{
+    m_next = particle;
+}
+
+// FUNCTION: SPEL 0x00447280
+void CParticle::SetPrevious(CParticle* particle)
+{
+    m_previous = particle;
+}
+
+// FUNCTION: SPEL 0x00447290
+void CParticle::SetMeshList(int list)
+{
+    m_meshList = list;
+}
+
+// FUNCTION: SPEL 0x004472a0
+void CParticle::SetFrame(int frame)
+{
+    m_frame = frame;
+}
+
+// Falls, and bounces on the ground. False when its time is over.
+// FUNCTION: SPEL 0x004472b0
+bool CParticle::DoUpdate(float time)
+{
+    m_age += time;
+    if (m_age > m_lifeTime)
+        return false;
+    Vector3 force;
+    force.x = m_force.x;
+    force.y = m_force.y - m_mass * 9.81f;
+    force.z = m_force.z;
+    m_speed.x += force.x / m_mass * time;
+    m_speed.y += force.y / m_mass * time;
+    m_speed.z += force.z / m_mass * time;
+    m_position.x += m_speed.x * time;
+    m_position.y += m_speed.y * time;
+    m_position.z += m_speed.z * time;
+    if (m_position.y <= 0.0f)
+    {
+        m_position.y = 0.0f;
+        m_speed.y *= -0.75f;
+    }
+    if (m_age > m_lifeTime * 0.5)
+    {
+        float half = m_lifeTime * 0.5f;
+        m_alpha = 1.0f - (m_age - half) / half;
+    }
+    return true;
+}
+
+// FUNCTION: SPEL 0x004473b0
+bool CParticle::Update(float time)
+{
+    return DoUpdate(time);
+}
+
+// FUNCTION: SPEL 0x004473c0
+void CParticle::Reset()
+{
+    m_age = 0.0f;
+    m_lifeTime = GetRandom(2.0f, 5.0f);
+    m_mass = 1.0f;
+    m_position.x = 0.0f;
+    m_position.y = 0.0f;
+    m_position.z = 0.0f;
+    m_force.x = 0.0f;
+    m_force.y = 0.0f;
+    m_force.z = 0.0f;
+    m_speed.x = GetRandom(-5.0f, 5.0f);
+    m_speed.y = GetRandom(10.0f, 20.0f);
+    m_speed.z = GetRandom(-5.0f, 5.0f);
+    m_rotation.x = 0.0f;
+    m_rotation.y = 0.0f;
+    m_rotation.z = 0.0f;
+    m_unk0x40 = GetRandom(0.5f, 1.0f);
+    m_unk0x44 = GetRandom(0.5f, 1.0f);
+    m_unk0x48 = GetRandom(0.5f, 1.0f);
+    m_alpha = 1.0f;
+    m_unk0x50 = 1.0f;
+    m_unk0x54 = 1.0f;
+    m_unk0x58 = 1.0f;
+    m_unk0x5c = 0;
+    m_meshList = 0;
+    MessageBeep(MB_OK);
+}
+
+// FUNCTION: SPEL 0x00447480
+void CParticle::Draw()
+{
+    DoDraw();
+}
+
+// FUNCTION: SPEL 0x00447490
+void CParticle::DoDraw()
+{
+    MeshList* list = &g_meshLists[g_animSystem.Find("par_spark")];
+    DrawMesh(g_meshItems[list->m_items[0]].m_mesh);
+}
+
+// FUNCTION: SPEL 0x004474d0
+CEmitter::CEmitter(int count, D3DMATRIX matrix, Vector3 speed, Vector3* direction)
+{
+    m_age = 0.0f;
+    m_lifeTime = 9.0f;
+    m_unk0x04 = false;
+    m_count = (float)count;
+    m_matrix = matrix;
+    m_unk0x4d.x = 0.0f;
+    m_unk0x4d.y = 0.0f;
+    m_unk0x4d.z = 0.0f;
+    m_speed.x = speed.x;
+    m_speed.y = speed.y;
+    m_speed.z = speed.z;
+    m_direction.x = direction->x;
+    m_direction.y = direction->y;
+    m_direction.z = direction->z;
+    m_unk0x75 = 0.0f;
+    m_unk0x79 = 1.0f;
+    m_unk0x7d = 0.0f;
+    m_unk0x81 = 1.0f;
+    m_unk0x85 = 1.0f;
+    m_unk0x89 = 1.0f;
+    m_unk0x8d = 1.0f;
+    m_radius = 5.0f;
+    m_texture = 0;
+    m_unk0x9d = 0;
+    Vector3 particleSpeed(0.0f, 10.0f, 0.0f);
+    Vector3 particlePosition(0.0f, 0.0f, 0.0f);
+    m_particles = new CParticle(GetRandom(1.0f, 3.0f), GetRandom(0.5f, 2.0f), &particleSpeed, &particlePosition);
+    ShowError(m_particles != 0, "%s (%d) Not enough mem for new Particle", SOURCE, 1045);
+    CParticle* particle = m_particles;
+    for (int i = 1; i < count; i++)
+    {
+        particleSpeed.x = GetRandom(-5.0f, 5.0f);
+        particleSpeed.y = GetRandom(10.0f, 20.0f);
+        particleSpeed.z = GetRandom(-5.0f, 5.0f);
+        particlePosition.x = GetRandom(-m_radius, m_radius);
+        particlePosition.z = GetRandom(-m_radius, m_radius);
+        particle->Add(GetRandom(1.0f, 3.0f), GetRandom(0.5f, 2.0f), &particleSpeed, &particlePosition);
+    }
+}
+
+// FUNCTION: SPEL 0x00447710
+CEmitter::CEmitter(D3DMATRIX matrix, Vector3 speed, Vector3* direction)
+{
+    m_next = 0;
+    m_previous = 0;
+    m_age = 0.0f;
+    m_lifeTime = 9.0f;
+    m_unk0x04 = false;
+    m_count = 10.0f;
+    m_matrix = matrix;
+    m_unk0x4d.x = 0.0f;
+    m_unk0x4d.y = 0.0f;
+    m_unk0x4d.z = 0.0f;
+    m_speed.x = speed.x;
+    m_speed.y = speed.y;
+    m_speed.z = speed.z;
+    m_direction.x = direction->x;
+    m_direction.y = direction->y;
+    m_direction.z = direction->z;
+    m_unk0x75 = 0.0f;
+    m_unk0x79 = 1.0f;
+    m_unk0x7d = 0.0f;
+    m_unk0x81 = 1.0f;
+    m_unk0x85 = 1.0f;
+    m_unk0x89 = 1.0f;
+    m_unk0x8d = 1.0f;
+    m_radius = 5.0f;
+    m_texture = 0;
+    m_unk0x9d = 0;
+}
+
+// FUNCTION: SPEL 0x004477c0
+CEmitter::~CEmitter() {}
+
+// FUNCTION: SPEL 0x004477d0
+void CEmitter::Add(int count, D3DMATRIX matrix, Vector3 speed)
+{
+    Vector3 direction;
+    direction.x = speed.x;
+    direction.y = speed.y;
+    direction.z = speed.z;
+    NormalizeVector(&direction);
+    CEmitter* next = m_next;
+    m_next = new CEmitter(count, matrix, speed, &direction);
+    ShowError(m_next != 0, "%s (%d) Not enough mem for new Emitter.", SOURCE, 1117);
+    m_next->m_previous = this;
+    m_next->m_next = next;
+    if (next)
+        next->m_previous = m_next;
+}
+
+// FUNCTION: SPEL 0x00447a10
+void CEmitter::RemoveParticles() {}
+
+// This one and the rest lie between Par_Main.cpp and Par_Paper.cpp.
+// FUNCTION: SPEL 0x00447a20
+CEmitter* CEmitter::GetNext()
+{
+    return m_next;
+}
+
+// FUNCTION: SPEL 0x00447a30
+CEmitter* CEmitter::GetPrevious()
+{
+    return m_previous;
+}
+
+// FUNCTION: SPEL 0x00447a40
+bool CEmitter::Add(CEmitter* emitter)
+{
+    if (!emitter)
+        throw "CEmitter.Add: Can not add NULL system";
+    emitter->m_next = m_next;
+    m_next = emitter;
+    emitter->m_previous = this;
+    if (emitter->m_next)
+        emitter->m_next->m_previous = emitter;
+    return true;
+}
+
+// FUNCTION: SPEL 0x00447a90
+bool CEmitter::DoUpdate(float time, float ground)
+{
+    m_age += time;
+    if (m_age > m_lifeTime && !m_particles)
+        return false;
+    m_matrix(3, 0) += m_speed.x * time;
+    m_matrix(3, 1) += m_speed.y * time;
+    m_matrix(3, 2) += m_speed.z * time;
+    CParticle* particle = m_particles;
+    while (particle)
+    {
+        if (!particle->Update(time))
+        {
+            if (m_age < m_lifeTime)
+            {
+                if (m_unk0x04)
+                {
+                    Vector3 speed;
+                    speed.x = particle->GetSpeed()->x + GetRandom(-4.0f, 4.0f);
+                    speed.y = particle->GetSpeed()->y + GetRandom(5.0f, 8.0f);
+                    speed.z = particle->GetSpeed()->z + GetRandom(-4.0f, 4.0f);
+                    particle->Add(GetRandom(1.5f, 2.5f), GetRandom(0.25f, 1.0f), &speed, particle->GetPosition());
+                    speed.x = particle->GetSpeed()->x + GetRandom(-4.0f, 4.0f);
+                    speed.y = particle->GetSpeed()->y + GetRandom(5.0f, 8.0f);
+                    speed.z = particle->GetSpeed()->z + GetRandom(-4.0f, 4.0f);
+                    particle->Add(GetRandom(1.5f, 2.5f), GetRandom(0.25f, 1.0f), &speed, particle->GetPosition());
+                    speed.x = particle->GetSpeed()->x + GetRandom(-4.0f, 4.0f);
+                    speed.y = particle->GetSpeed()->y + GetRandom(5.0f, 8.0f);
+                    speed.z = particle->GetSpeed()->z + GetRandom(-4.0f, 4.0f);
+                    particle->Add(GetRandom(1.5f, 2.5f), GetRandom(0.25f, 1.0f), &speed, particle->GetPosition());
+                }
+                particle->Reset();
+                particle = particle->GetNext();
+            }
+            else if (m_unk0x04)
+            {
+                particle->Reset();
+                particle = particle->GetNext();
+            }
+            else
+            {
+                CParticle* finished = particle;
+                particle = particle->GetNext();
+                m_particles = finished->Remove();
+            }
+        }
+        else
+            particle = particle->GetNext();
+    }
+    return true;
+}
+
+// FUNCTION: SPEL 0x00447d60
+bool CEmitter::Update(float time, float ground)
+{
+    return DoUpdate(time, ground);
+}
+
+// FUNCTION: SPEL 0x00447d80
+void CEmitter::Draw(D3DMATRIX matrix)
+{
+    DoDraw(matrix);
+}

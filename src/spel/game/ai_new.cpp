@@ -12,18 +12,32 @@
 #include "../engine/object.h"
 #include "../engine/waypoint.h"
 #include "ai.h"
+#include "ai_main.h"
+#include "plr_car.h"
+#include "plr_main.h"
 #include "settings.h"
 
 int GetWaypointPosition(int waypoint, Vector3* position); // 0x00414000
 
+// The conditions of the rules. All but HasCaughtTarget lie in ai_cfun.cpp.
+int Always(int record);
 int GetWantedBehavior(int record);
+int HasCaughtTarget(int record); // 0x004055c0
+int IsFarFromPlayer(int record);
+int IsFarFromTarget(int record);
 int IsHoldOver(int record);
 int IsLoose(int record);
+int IsPastTarget(int record);
 int IsStuck(int record);
+int IsStuckWhileTargetDrives(int record);
+int IsTacticDone(int record);
 int KeepsBehavior(int record);
 
 int SetOpponentRule(int index, int from, int to, int value, int (*condition)(int record)); // 0x00406190
+int SetCopRule(int index, int from, int to, int value, int (*condition)(int record));      // 0x004061d0
 
+void StartChase(int cop, int object);                                   // 0x004062a0
+void FindLastTriggers(int object, int* speedTrigger, int* laneTrigger); // 0x00409780
 void StopOpponentTimer(int object);                                     // 0x0041d5e0
 
 // GLOBAL: SPEL 0x005166c8
@@ -161,6 +175,91 @@ int GetObjectBehindPlayer()
     return -1;
 }
 
+// The places of the opponents.
+// FUNCTION: SPEL 0x0040a9d0
+void RankRacers()
+{
+    for (int i = 0; i < g_opponentCount; i++)
+    {
+        if (!g_racers[i].m_isFinished)
+        {
+            Vector3 place;
+            int position = 0;
+            int own = g_aiStates[g_objects[g_racers[i].m_object].m_ai].m_chunksDriven;
+            if (g_playerChunksDriven > own)
+                position = 1;
+            else if (g_playerChunksDriven == own)
+            {
+                place.x = g_objectTypes[g_objects[g_playerObject].m_type].m_position.x;
+                place.z = g_objectTypes[g_objects[g_playerObject].m_type].m_position.z;
+                if (!IsBehind(g_aiRecords[i].m_object, place))
+                    position = 1;
+            }
+            for (int j = 0; j < g_opponentCount; j++)
+                if (j != i)
+                {
+                    int other = g_aiStates[g_objects[g_racers[j].m_object].m_ai].m_chunksDriven;
+                    int own = g_aiStates[g_objects[g_racers[i].m_object].m_ai].m_chunksDriven;
+                    if (other > own)
+                        position++;
+                    else if (other == own)
+                    {
+                        place.x = g_objectTypes[g_objects[g_aiRecords[j].m_object].m_type].m_position.x;
+                        place.z = g_objectTypes[g_objects[g_aiRecords[j].m_object].m_type].m_position.z;
+                        if (!IsBehind(g_aiRecords[i].m_object, place))
+                            position++;
+                    }
+                }
+            g_racers[i].m_position = position;
+        }
+    }
+}
+
+// A police car starts to chase an opponent or the player who drives too fast, two chunks behind it.
+// FUNCTION: SPEL 0x0040abe0
+void FindSpeeder(int object)
+{
+    int speedTrigger, laneTrigger, i;
+    int chunk = g_objects[object].m_chunk - 2;
+    if (chunk < 0)
+        chunk += g_chunkCount;
+    for (i = OPPONENT_COUNT; i < AI_RECORD_COUNT; i++)
+        if (g_aiRecords[i].m_object == object)
+            return;
+    for (i = 0; i < g_opponentCount; i++)
+        if (chunk == g_objects[g_aiRecords[i].m_object].m_chunk &&
+            g_aiRecords[i].m_maxSpeed <= g_objects[g_aiRecords[i].m_object].m_speed)
+        {
+            StartChase(object, g_aiRecords[i].m_object);
+            return;
+        }
+    if (chunk == g_playerChunk)
+    {
+        FindLastTriggers(object, &speedTrigger, &laneTrigger);
+        if (speedTrigger == 0)
+            return;
+        switch (speedTrigger)
+        {
+        case 4:
+            if (g_objects[g_playerObject].m_speed > g_maxSpeeds[0])
+                StartChase(object, g_playerObject);
+            break;
+        case 5:
+            if (g_objects[g_playerObject].m_speed > g_maxSpeeds[1])
+                StartChase(object, g_playerObject);
+            break;
+        case 6:
+            if (g_objects[g_playerObject].m_speed > g_maxSpeeds[2])
+                StartChase(object, g_playerObject);
+            break;
+        case 8:
+            if (g_objects[g_playerObject].m_speed > g_maxSpeeds[3])
+                StartChase(object, g_playerObject);
+            break;
+        }
+    }
+}
+
 // When an opponent goes from one state to another.
 // FUNCTION: SPEL 0x0040add0
 void SetOpponentRules()
@@ -176,6 +275,24 @@ void SetOpponentRules()
     SetOpponentRule(8, 0, 23, 4, GetWantedBehavior);
     SetOpponentRule(9, 23, 0, 0, KeepsBehavior);
     SetOpponentRule(10, 7, 0, 1, IsHoldOver);
+}
+
+// The same for the police cars.
+// FUNCTION: SPEL 0x0040aea0
+void SetCopRules()
+{
+    SetCopRule(0, 24, 10, 1, IsStuckWhileTargetDrives);
+    SetCopRule(1, 10, 24, 1, IsLoose);
+    SetCopRule(2, 24, 18, 1, IsPastTarget);
+    SetCopRule(3, 18, 24, 0, IsPastTarget);
+    SetCopRule(4, 24, 15, 1, IsTacticDone);
+    SetCopRule(5, 25, 8, 1, IsFarFromPlayer);
+    SetCopRule(6, 24, 5, 1, HasCaughtTarget);
+    SetCopRule(7, 5, 6, 1, Always);
+    SetCopRule(8, 6, 25, 1, IsHoldOver);
+    SetCopRule(9, 26, 5, 1, HasCaughtTarget);
+    SetCopRule(10, 24, 15, 1, IsFarFromTarget);
+    SetCopRule(11, 15, 25, 1, Always);
 }
 
 // The opponent's record in g_aiRecords, or -1.

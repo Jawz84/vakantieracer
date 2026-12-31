@@ -30,4 +30,7 @@ extern T_ARRAY<MeshList> g_meshListArray; // 0x0058ac88
 #define g_meshItems g_meshItemArray.m_items
 #define g_meshLists g_meshListArray.m_items
 
+void DrawMesh(int mesh);              // 0x00489eb0
+void DrawMesh(int mesh, int texture); // 0x00489ac0
+
 #endif

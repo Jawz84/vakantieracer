@@ -77,6 +77,7 @@ struct Object
                         int state, int sample);
     void SetColor(unsigned int color);
     void SetVertexColor(unsigned int color);
+    void SetDamageMesh(int region, int mesh); // 0x00473f50
     unsigned int GetVertexColor();
     void SetSubObjectColor(unsigned int color);
     int GetSubObject(int index);

@@ -13,6 +13,7 @@ public:
     // 0x004667d0
     CHudElement* AddElement(CHudComposite* parent, const std::string& animation, const std::string& name);
     CHudElement* AddElement(CHudComposite* parent, const std::string& name);     // 0x00466800
+    CHudComposite* AddComposite(CHudComposite* parent, const std::string& name); // 0x00466a80
     void AddToComposite(CHudComposite* composite, CHudString* string);           // 0x00466d00
     CHudObject* Find(const std::string& name);                                   // 0x00467240
     CHudComposite* FindComposite(const std::string& name);                       // 0x00467410

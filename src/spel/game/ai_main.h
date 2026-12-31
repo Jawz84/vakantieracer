@@ -1,0 +1,52 @@
+// The AI that ai_main.CPP drives along the waypoints. The types have the names that the program's
+// messages give them; the names of the members are ours, some after those messages.
+#ifndef AI_MAIN_H
+#define AI_MAIN_H
+
+#include "../t_array.h"
+
+struct t_ai_behavior
+{
+    char m_unk0x00[0x0c];
+    float m_steering; // how much it steers to its waypoint
+    char m_unk0x10[0x14 - 0x10];
+    float m_topSpeed;
+    char m_unk0x18[0x2c - 0x18];
+};
+
+struct t_ai_state
+{
+    int m_waypoint;
+    int m_previousWaypoint;
+    int m_unk0x08;
+    float m_waypointTime; // since the change to m_waypoint
+    int m_unk0x10;
+    int m_chosenLane;
+    float m_maxSpeed; // that is allowed here
+    float m_chosenSpeed;
+    int m_unk0x20;
+    int m_behavior;
+    char m_unk0x28[0x2c - 0x28];
+    int m_hasCollided;
+    float m_collisionTime;
+    int m_unk0x34;
+    int m_unk0x38;
+    int m_laneCount; // on its side of the road
+    int m_unk0x40;
+    int m_unk0x44;
+    int m_unk0x48;
+    int m_unk0x4c;
+    float m_unk0x50;
+    int m_unk0x54;
+    int m_collisionCount; // -1 after too many
+    float m_unk0x5c;
+    int m_chunksDriven; // for the places in the race
+    int m_chunk;
+    int m_unk0x68;
+};
+
+extern T_ARRAY<t_ai_state> g_aiStates; // 0x005157c8
+
+void AddAi(int object, int behavior, int waypoint, int lane); // 0x00407d00
+
+#endif

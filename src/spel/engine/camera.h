@@ -15,6 +15,7 @@ public:
     void UnlockPosition();
     void LockTarget(int objectType, Vector3 offset);
     Vector3 GetTargetLockOffset();
+    void Update(); // 0x0047f440
 
     char m_unk0x00[0x08];
     Vector3 m_position;
@@ -32,5 +33,7 @@ public:
     Vector3 m_targetLockOffset;
     char m_unk0xd8[0x178 - 0xd8];
 };
+
+extern Camera* g_cameras; // 0x005696f8
 
 #endif

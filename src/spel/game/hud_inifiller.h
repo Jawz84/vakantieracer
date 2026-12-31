@@ -22,12 +22,14 @@ public:
     void Fill();
 
 private:
+    void FillComposites();
     void FillElements();
     CHudComposite* FindParent(const std::string& name);
     void FillObject(CHudObject* object);
     void FillVisible(CHudObject* object);
     CHudElement* AddElement(const std::string& name, CHudComposite* parent);
     void FillElementPosition(CHudElement* element);
+    void FillCompositePosition(CHudComposite* composite);
     void FillStringPosition(CHudString* string);
     void FillScale(CHudObject* object);
     void FillSize(CHudObject* object);

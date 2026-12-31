@@ -9,12 +9,22 @@
 class CPolygon
 {
 public:
+    CPolygon();
+    CPolygon(const CPolygon& other);
     virtual ~CPolygon();
 
     CPolygon& operator=(const CPolygon& other);
+    CPolygon& Copy(const CPolygon& other);
 
     void Create(int capacity);
     void Destroy();
+    int CopyCorners(const CPolygon& other);
+    Vector3 GetCorner(int index) const;
+    Vector3 GetTexture(int index) const;
+    void Clear();
+    void Add(Vector3 corner);
+    void Add(Vector3 corner, Vector3 texture);
+    int GetCount() const;
 
 private:
     int m_count;

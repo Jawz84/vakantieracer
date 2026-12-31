@@ -17,6 +17,7 @@ public:
     int Set(const Vector3& top, const CPolygon& polygon);
     int FindNearest(const Vector3& point);
     int Set(const CPolygon& polygon, float height);
+    int Clip(const CPolygon& source, CPolygon& result);
 
 private:
     CPlane* m_planes;

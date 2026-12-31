@@ -19,6 +19,7 @@ public:
     void Set(const Vector3& a, const Vector3& b, const Vector3& c);
     Vector3 GetNormal() const;
     float GetDistance() const;
+    int Clip(const CPolygon& source, CPolygon& result, int side);
 
 private:
     Vector3 m_normal;

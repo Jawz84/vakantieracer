@@ -2,6 +2,19 @@
 #ifndef PLR_CAR_H
 #define PLR_CAR_H
 
-extern int g_playerObject; // 0x0054cff0
+extern int g_handbrake;      // 0x0054cfb8
+extern int g_turbo;          // 0x0054cfbc
+extern int g_brakeLight;     // 0x0054cfcc
+extern int g_playerObject;   // 0x0054cff0
+extern int g_playerCar;      // 0x0054cff4
+extern int g_unk0x0054cffc;
+extern int g_playerChunk;    // 0x0054d014
+extern float g_unk0x0054d050;
+extern int g_engineLevel;    // 0x0054d0a0
+extern int g_tyreLevel;      // 0x0054d0a4
+extern int g_turboLevel;     // 0x0054d0a8
+extern int g_absLevel;       // 0x0054d0ac
+extern int g_gearboxLevel;   // 0x0054d0b0
+extern int g_injectionLevel; // 0x0054d0b4
 
 #endif

@@ -15,6 +15,8 @@ public:
     virtual ~CSndType();
     void Dump();
 
+    void SetName(const std::string& name) { m_name = name; }
+    void SetFilename(const std::string& filename) { m_filename = filename; }
     void SetPreload(int preload) { m_preload = preload; }
     void SetGroup(int group) { m_group = group; }
     void SetRange(int range)
