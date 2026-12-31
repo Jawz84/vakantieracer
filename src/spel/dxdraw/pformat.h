@@ -12,6 +12,8 @@ enum PixelFormat
     PIXEL_FORMAT_24_TO_16 = 4
 };
 
+// How many bits each part of a color has on the screen, and how far it is moved up.
+extern int g_redBits;     // 0x005907c4
 extern int g_greenBits;   // 0x005907c8
 extern int g_blueBits;    // 0x005907cc
 extern int g_redShift;    // 0x005907f4
