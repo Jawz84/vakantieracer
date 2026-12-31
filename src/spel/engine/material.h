@@ -53,6 +53,23 @@ public:
         }
     }
 
+    int SetTextureHandle(D3DTEXTUREHANDLE handle)
+    {
+        m_data.hTexture = handle;
+        m_isChanged = 1;
+        if (m_isAutomatic == 1)
+            return Update();
+        return 0;
+    }
+
+    int SetTexture(int texture)
+    {
+        m_texture = texture;
+        Texture& data = g_textures.GetData(texture, DX3D_DIRECTORY "material.inl", 192);
+        D3DTEXTUREHANDLE handle = data.m_handle;
+        return SetTextureHandle(handle);
+    }
+
     // The color of the material in all light.
     void SetColor(const Vector3& color)
     {

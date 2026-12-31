@@ -13,6 +13,7 @@ class Texture
 public:
     Texture();                                     // 0x00487ea0
     ~Texture();                                    // 0x00487ed0
+    int Load(const char* name, int capabilities);  // 0x00488060
     void Release();                                // 0x00488950
 
     D3DTEXTUREHANDLE m_handle;

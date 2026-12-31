@@ -26,4 +26,9 @@ Vector3 RotateVector(const Vector3& vector, const D3DMATRIX& matrix);
 D3DMATRIX TransposeMatrix(const D3DMATRIX& matrix);
 void ScaleMatrix(D3DMATRIX& matrix, Vector3 scale);
 
+inline unsigned int MakeColor(float alpha, float red, float green, float blue)
+{
+    return ((((((int)alpha << 8) | (int)red) << 8) | (int)green) << 8) | (int)blue;
+}
+
 #endif

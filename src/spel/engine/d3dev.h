@@ -73,6 +73,7 @@ public:
     }
 
     void SetView(D3DMATRIX view);
+    void SetTexture(int texture);
     void SetMaterial(int material);
     void SetTextureFilter(int filter);
     void SetShadeMode(int mode);
@@ -126,6 +127,22 @@ inline void D3dDevice::SetView(D3DMATRIX view)
     int error = m_device->SetTransform(D3DTRANSFORMSTATE_VIEW, &m_view);
     if (error)
         FatalError(" %s(%d) : *FOG* error setting transform state <%s>\n", D3DEV_SOURCE, 54, GetDirect3DError(error));
+}
+
+inline void D3dDevice::SetTexture(int texture)
+{
+#ifdef ARRAY_CHECKS
+    CheckInitialized(D3DEV_SOURCE, 282);
+#endif
+    if (m_texture != texture)
+    {
+        m_texture = texture;
+        int error = m_device->SetRenderState(D3DRENDERSTATE_TEXTUREHANDLE,
+                                             g_textures.GetData(texture, D3DEV_SOURCE, 289).m_handle);
+        if (error)
+            FatalError(" %s(%d) : *TEXTURE* error setting render state <%s>\n", D3DEV_SOURCE, 290,
+                       GetDirect3DError(error));
+    }
 }
 
 inline void D3dDevice::SetMaterial(int material)

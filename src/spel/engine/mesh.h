@@ -10,12 +10,16 @@
 #include "d3dutils.h"
 #include "str.h"
 
+#define MESH_SOURCE DX3D_DIRECTORY "mesh.inl"
+
 #ifdef ARRAY_CHECKS
 #define CHECK_ALLOCATED(line) CheckAllocated(MESH_SOURCE, line)
 #else
 #define CHECK_ALLOCATED(line)
 #endif
 
+// Which corners a mesh has: with a normal for the light, or with a color of their own.
+const int MESH_VERTEX = 1;
 const int MESH_LVERTEX = 2;
 
 // The box around a mesh.
@@ -31,6 +35,26 @@ public:
     float m_radius;
 };
 
+// A corner in the files of version 0.
+struct MeshVertex
+{
+    float x, y, z;
+    float nx, ny, nz;
+    float tu, tv;
+};
+
+// A corner in the newer files.
+#pragma pack(push, 1)
+struct ColorMeshVertex
+{
+    float x, y, z;
+    float nx, ny, nz;
+    float tu, tv;
+    float r, g, b, a;
+    char m_unk0x30;
+};
+#pragma pack(pop)
+
 class Mesh
 {
 public:
@@ -38,7 +62,166 @@ public:
     ~Mesh();                                            // 0x0048a0a0
     void Allocate(int vertexCount, int indexCount);     // 0x0048a110
     void Free();                                        // 0x0048a150
+    int AllocateVertices(int count);                    // 0x0048a170
+    int AllocateIndices(int count);                     // 0x0048a250
+    void FreeVertices();                                // 0x0048a290
+    void FreeIndices();                                 // 0x0048a310
+    void Copy(int source);                              // 0x0048a360
+    void MoveToMainTexture(int texture);                // 0x0048b030
+    void MoveFromMainTexture(int texture);              // 0x0048b350
     void Draw();                                        // 0x0048b6a0
+    void DrawTransformed();                             // 0x0048b8f0
+    int Load(const char* name);                         // 0x0048bac0
+    void SetBounds();                                   // 0x0048c030
+
+    void SetType(int vertexType)
+    {
+        if (!m_allocated)
+            m_vertexType = vertexType;
+        else
+            FatalError(" %s(%d) : illegal change of mesh type\n", MESH_SOURCE, 17);
+    }
+
+    // FUNCTION: SPEL 0x00489510
+    void CheckAllocated(const char* file, int line)
+    {
+        if (!m_allocated)
+            FatalError(" %s(%d) : mesh has not been initialised\n", file, line);
+    }
+
+    // FUNCTION: SPEL 0x00489910
+    void SetIndex(int index, WORD vertex)
+    {
+        CheckAllocated(MESH_SOURCE, 60);
+        if (index < 0 || index >= m_indexCount)
+            FatalError(" %s(%d) : getting index [ %d ] is out of INDEX bounds [0..%d]\n", MESH_SOURCE, 64, index,
+                       m_normalVertexCount);
+        m_indices[index] = vertex;
+    }
+
+    // These turn the corner into the kind that the mesh has.
+    // FUNCTION: SPEL 0x00489980
+    void SetVertex(int index, D3DVERTEX vertex)
+    {
+        CHECK_ALLOCATED(89);
+        switch (m_vertexType)
+        {
+        case MESH_LVERTEX:
+            if (index < 0 || index >= m_vertexCount)
+                FatalError(" %s(%d) : error %d out of mesh LVERTEX array bounds [0..%d]\n", MESH_SOURCE, 95, index,
+                           m_vertexCount);
+            m_vertices[index].x = vertex.x;
+            m_vertices[index].y = vertex.y;
+            m_vertices[index].z = vertex.z;
+            m_vertices[index].tu = vertex.tu;
+            m_vertices[index].tv = vertex.tv;
+            m_vertices[index].color = 0xffffff;
+            m_vertices[index].specular = 0;
+            break;
+        case MESH_VERTEX:
+            if (index < 0 || index >= m_normalVertexCount)
+                FatalError(" %s(%d) : error %d out of mesh LVERTEX array bounds [0..%d]\n", MESH_SOURCE, 107, index,
+                           m_vertexCount);
+            m_normalVertices[index] = vertex;
+            break;
+        }
+    }
+
+    // The position is the normal as well, also in the original.
+    // FUNCTION: SPEL 0x0048a870
+    void SetVertex(int index, D3DLVERTEX vertex)
+    {
+        CHECK_ALLOCATED(118);
+        switch (m_vertexType)
+        {
+        case MESH_LVERTEX:
+            if (index < 0 || index >= m_vertexCount)
+                FatalError(" %s(%d) : error %d out of mesh LVERTEX array bounds [0..%d]\n", MESH_SOURCE, 124, index,
+                           m_vertexCount);
+            m_vertices[index] = vertex;
+            break;
+        case MESH_VERTEX:
+            if (index < 0 || index >= m_normalVertexCount)
+                FatalError(" %s(%d) : error %d out of mesh LVERTEX array bounds [0..%d]\n", MESH_SOURCE, 130, index,
+                           m_vertexCount);
+            m_normalVertices[index].x = vertex.x;
+            m_normalVertices[index].y = vertex.y;
+            m_normalVertices[index].z = vertex.z;
+            m_normalVertices[index].nx = vertex.x;
+            m_normalVertices[index].ny = vertex.y;
+            m_normalVertices[index].nz = vertex.z;
+            m_normalVertices[index].tu = vertex.tu;
+            m_normalVertices[index].tv = vertex.tv;
+            break;
+        }
+    }
+
+    void SetVertex(int index, MeshVertex vertex)
+    {
+        CHECK_ALLOCATED(148);
+        switch (m_vertexType)
+        {
+        case MESH_LVERTEX:
+            if (index < 0 || index >= m_vertexCount)
+                FatalError(" %s(%d) : error %d out of mesh LVERTEX array bounds [0..%d]\n", MESH_SOURCE, 154, index,
+                           m_vertexCount);
+            m_vertices[index].x = vertex.x;
+            m_vertices[index].y = vertex.y;
+            m_vertices[index].z = vertex.z;
+            m_vertices[index].tu = vertex.tu;
+            m_vertices[index].tv = vertex.tv;
+            m_vertices[index].color = 0xffffff;
+            m_vertices[index].specular = 0;
+            break;
+        case MESH_VERTEX:
+            if (index < 0 || index >= m_normalVertexCount)
+                FatalError(" %s(%d) : error %d out of mesh LVERTEX array bounds [0..%d]\n", MESH_SOURCE, 166, index,
+                           m_vertexCount);
+            m_normalVertices[index].x = vertex.x;
+            m_normalVertices[index].y = vertex.y;
+            m_normalVertices[index].z = vertex.z;
+            m_normalVertices[index].nx = vertex.nx;
+            m_normalVertices[index].ny = vertex.ny;
+            m_normalVertices[index].nz = vertex.nz;
+            m_normalVertices[index].tu = vertex.tu;
+            m_normalVertices[index].tv = vertex.tv;
+            break;
+        }
+    }
+
+    void SetVertex(int index, ColorMeshVertex vertex)
+    {
+        CHECK_ALLOCATED(184);
+        switch (m_vertexType)
+        {
+        case MESH_LVERTEX:
+            if (index < 0 || index >= m_vertexCount)
+                FatalError(" %s(%d) : error %d out of mesh LVERTEX array bounds [0..%d]\n", MESH_SOURCE, 190, index,
+                           m_vertexCount);
+            m_vertices[index].x = vertex.x;
+            m_vertices[index].y = vertex.y;
+            m_vertices[index].z = vertex.z;
+            m_vertices[index].tu = vertex.tu;
+            m_vertices[index].tv = vertex.tv;
+            m_vertices[index].color = MakeColor(vertex.a * 255.0f, vertex.r * 255.0f, vertex.g * 255.0f,
+                                                  vertex.b * 255.0f);
+            m_vertices[index].specular = 0;
+            break;
+        case MESH_VERTEX:
+            if (index < 0 || index >= m_normalVertexCount)
+                FatalError(" %s(%d) : error %d out of mesh LVERTEX array bounds [0..%d]\n", MESH_SOURCE, 205, index,
+                           m_vertexCount);
+            m_normalVertices[index].x = vertex.x;
+            m_normalVertices[index].y = vertex.y;
+            m_normalVertices[index].z = vertex.z;
+            m_normalVertices[index].nx = vertex.nx;
+            m_normalVertices[index].ny = vertex.ny;
+            m_normalVertices[index].nz = vertex.nz;
+            m_normalVertices[index].tu = vertex.tu;
+            m_normalVertices[index].tv = vertex.tv;
+            break;
+        }
+    }
 
     void SetColor(unsigned int color)
     {
@@ -75,6 +258,7 @@ public:
 };
 
 extern T_ARRAY<Mesh> g_meshArray; // 0x0058af28
+extern int g_isTransformedHere;   // 0x0058af70
 
 // An operator of the array instead of this does not give the code of the original.
 #define g_meshes g_meshArray.m_items
