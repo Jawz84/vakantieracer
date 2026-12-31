@@ -29,3 +29,11 @@ int OverlayRenderUnknownError()
     FatalError("Unknown error in m_Manager.Render %s (%d)", SOURCE, 103);
     return 0x46a836;
 }
+
+// name guessed
+// FUNCTION: SPEL 0x0046aa1c
+int OverlayUnknownError()
+{
+    FatalError("%s (%d) Unknown error!", SOURCE, 132);
+    return 0x46a9ed;
+}
