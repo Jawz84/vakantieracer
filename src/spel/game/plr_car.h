@@ -20,5 +20,6 @@ extern int g_gearboxLevel;   // 0x0054d0b0
 extern int g_injectionLevel; // 0x0054d0b4
 
 void UseTurbo(int object, int on);
+int mesh_damage_collision_func(int object);
 
 #endif

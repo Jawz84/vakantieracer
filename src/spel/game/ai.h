@@ -55,6 +55,8 @@ struct AiWay
 // How a car drives.
 struct AiCar
 {
+    void ResetCar(); // 0x00401080
+
     int m_car; // its record in g_aiCarData
     float m_steer; // from -100 to 100
     float m_unk0x8c; // the throttle, up to 100

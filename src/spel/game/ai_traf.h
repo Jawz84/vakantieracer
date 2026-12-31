@@ -19,5 +19,7 @@ extern int g_trafficTypeCount;                         // 0x005166c0
 
 int ChooseTrafficType();                                              // 0x0040b600
 bool AddTraffic(int object, int type, int state, int side, int path); // 0x0040b810
+void RecycleTraffic(int player);                                      // 0x00412d50
+int HandleTrafficCar(int object);                                     // 0x004134a0
 
 #endif

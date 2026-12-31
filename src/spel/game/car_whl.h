@@ -3,6 +3,7 @@
 #define CAR_WHL_H
 
 void HandleTrafficLights(int object, int isBraking);
+void AddCopLights(int object);
 void HandleCopLights(int object, int isOn);
 
 #endif

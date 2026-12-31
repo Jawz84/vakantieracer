@@ -17,11 +17,13 @@
 #include <string.h>
 #include <string>
 
+#include "../davisupportlib/format.h"
 #include "../dxdraw/inifile.h"
 #include "../dxdraw/initlib.h"
 #include "../engine/animsys.h"
 #include "../engine/ifc_main.h"
 #include "../engine/mesh_list.h"
+#include "../engine/obj_main.h"
 #include "../engine/object.h"
 #include "../engine/timing.h"
 #include "../engine/waypoint.h"
@@ -33,11 +35,13 @@
 #include "gm_config.h"
 #include "plr_car.h"
 #include "settings.h"
+#include "vehicles.h"
 
 #define SOURCE "D:\\Work\\RED\\Game\\prog\\ai_cops.cpp"
 
 const int COP_TYPE_COUNT = 3;
 const int COP_NAME_COUNT = 20;
+const int SPARE_COP_COUNT = 2;
 const int TACTIC_COUNT = 30;
 const int STEP_COUNT = 20; // of a tactic
 const int TACTIC_CHOICE_COUNT = 10;
@@ -55,6 +59,16 @@ enum TacticStepCode
     STEP_PUSHING,
     STEP_STATUS
 };
+
+// What COPS.INI calls them.
+// GLOBAL: SPEL 0x004f0bac
+const char* g_defaultTacticsKey = "Default";
+
+// GLOBAL: SPEL 0x004f0bb0
+const char* g_trackTacticsSection = "Track %d Tactics";
+
+// GLOBAL: SPEL 0x004f0bb4
+const char* g_copTacticsKey = "Cop%d";
 
 // GLOBAL: SPEL 0x004f0bb8
 int g_copNameCount = -1;
@@ -77,8 +91,15 @@ int g_defaultTactics[TACTIC_CHOICE_COUNT] = {0};
 // GLOBAL: SPEL 0x00513d38
 std::string g_copNames[COP_NAME_COUNT];
 
+// The police cars of the road blocks.
+// GLOBAL: SPEL 0x00513e7c
+int g_spareCops[SPARE_COP_COUNT] = {0};
+
 // GLOBAL: SPEL 0x00513e84
 int g_ownTacticCounts[COP_TYPE_COUNT] = {0};
+
+// GLOBAL: SPEL 0x00513e90
+int g_tacticCount = 0;
 
 // GLOBAL: SPEL 0x00513e94
 int g_defaultTacticCount = 0;
@@ -94,9 +115,6 @@ void StopCar(int object);                              // 0x00417aa0
 void SteerWhileSliding(int record);                    // 0x00418150
 bool IsCopName(const char* name);                      // 0x00403ca0
 
-void StepMegaphone(int record); // 0x004048e0
-void PlaceSpareCops(int chunk); // 0x00404a90
-
 inline MeshList& GetMeshList(int index)
 {
     return g_meshLists[index];
@@ -108,6 +126,7 @@ inline int GetItemMesh(int item)
 }
 
 void ApplyRules(int record);                  // 0x004060a0
+void AddRoadBlockCop(int object, int target); // 0x00406210
 
 // The police car that chases an object, or -1.
 // FUNCTION: SPEL 0x00403320
@@ -262,6 +281,35 @@ TacticStep* PickTactic(int object)
     return &g_tacticSteps[type][tactic];
 }
 
+// The second name of COPS.INI is the type of the road blocks. The second string is not used.
+// FUNCTION: SPEL 0x00403a30
+void CreateSpareCops()
+{
+    std::string mesh;
+    std::string unused;
+    Vector3 position, angle;
+    position.x = angle.x = 0.0f;
+    position.y = angle.y = 0.0f;
+    position.z = angle.z = 0.0f;
+
+    if (g_copNameCount == -1)
+        FatalError("%s (%d) Cop names not initted yet!", SOURCE, 521);
+    if (g_copNameCount < 2)
+        FatalError("%s (%d) Minimal %d cops need to be defined (first is default, second is roadblock cop)!", SOURCE,
+                   527, 2);
+    mesh = g_vehicles.Get(g_copNames[1]).m_model;
+    int list = g_animSystem.Find(mesh.c_str());
+    for (int i = 0; i < SPARE_COP_COUNT; i++)
+    {
+        g_spareCops[i] = CreateObjectFromList(position, angle, list, 0, 0, mesh_damage_collision_func, 0, 29);
+        SetObjectBody(g_spareCops[i], Vector3(0.0f, 0.0f, 0.0f), 0.0f, 1300.0f, 0.2f, 4.0f, 1.0f);
+        AddMovingObject(g_spareCops[i]);
+        g_objects[g_spareCops[i]].m_unk0x58 = 0;
+        g_objects[g_spareCops[i]].m_handler = DropOnGround;
+        AddCopLights(g_spareCops[i]);
+    }
+}
+
 // Whether a car of the car configuration is a police car.
 // FUNCTION: SPEL 0x00403ca0
 bool IsCopName(const char* name)
@@ -296,6 +344,54 @@ void ReadCopNames()
             FatalError("%s (%d) Cannot find copName entry for cop %d in file %s", SOURCE, 596, i, file);
         g_copNames[i] = line;
     }
+}
+
+// The steps of all tactics, then the tactics that the police cars choose from on this track.
+// FUNCTION: SPEL 0x00403ef0
+void ReadCopTactics()
+{
+    std::string section;
+    std::string copKey;
+    char key[5];
+    char name[32];
+    char line[256];
+    int i, j, count;
+
+    g_configFiles.Register("COPS.INI", "AI Cop Settings");
+    set_ini_filename(g_configFiles.Find("AI Cop Settings")->c_str());
+    g_tacticCount = read_ini_value_setting("Cop Tactics", "COUNT");
+    for (i = 0; i < g_tacticCount; i++)
+    {
+        sprintf(key, "%d", i);
+        read_ini_string_setting("Cop Tactics", key, line, 255);
+        count = get_ini_arguments_online(line, 0);
+        int step = 0;
+        for (j = 0; j < count; j++)
+        {
+            get_ini_argument_string(j, name, 31);
+            g_tacticSteps[i][step].m_code = GetStepCode(name);
+            j++;
+            g_tacticSteps[i][step].m_value = (int)(float)get_ini_argument_value(j);
+            step++;
+        }
+    }
+
+    section = FormatString(g_trackTacticsSection, g_stage);
+    read_ini_string_setting(section.c_str(), g_defaultTacticsKey, line, 255);
+    count = get_ini_arguments_online(line, 0);
+    g_defaultTacticCount = count;
+    for (j = 0; j < count; j++)
+        g_defaultTactics[j] = get_ini_argument_value(j);
+    for (i = 0; i < g_copNameCount; i++)
+    {
+        copKey = FormatString(g_copTacticsKey, i);
+        read_ini_string_setting(section.c_str(), copKey.c_str(), line, 255);
+        count = get_ini_arguments_online(line, 0);
+        g_ownTacticCounts[i] = count;
+        for (j = 0; j < count; j++)
+            g_ownTactics[i][j] = get_ini_argument_value(j);
+    }
+    CreateSpareCops();
 }
 
 // The distance from chunk b to chunk a, also when the start line lies between them.
@@ -450,6 +546,17 @@ void StepSign(int record)
     g_aiRecords[record].m_unk0x0c += g_timing.GetUnk0x0c();
 }
 
+// The step MEGAPHONE.
+// FUNCTION: SPEL 0x004048e0
+void StepMegaphone(int record)
+{
+    g_aiRecords[record].m_lanePreference = 0;
+    FollowTarget(record);
+    g_aiRecords[record].m_unk0x0c += (g_timing.GetUnk0x0c()); // the brackets are needed for the match
+    if (g_aiRecords[record].m_target == g_playerObject)
+        g_copRadio.Say(5, g_playerObject);
+}
+
 // The step STATUS.
 // FUNCTION: SPEL 0x00404940
 void StepStatus(int record)
@@ -485,6 +592,81 @@ void StepInto(int record)
     {
         g_aiRecords[record].m_lanePreference = 0;
         HoldBack(record);
+    }
+}
+
+// Puts the police cars of the road blocks on a chunk: one of them when it has fewer than three lanes, and
+// otherwise one on the first lane and one on the third. The test in the loop looks at the first two objects
+// instead of these cars.
+// FUNCTION: SPEL 0x00404a90
+void PlaceSpareCops(int chunk)
+{
+    int lane;
+    int side;
+    int waypoint;
+    int count;
+    if (FindAiRecord(g_spareCops[0]) != -1 || FindAiRecord(g_spareCops[1]) != -1)
+        return;
+    if (g_isBritish == 1)
+    {
+        count = g_chunks[chunk].m_laneCount;
+        side = 0;
+    }
+    else
+    {
+        count = g_chunks[chunk].m_oppositeLaneCount;
+        side = 1;
+    }
+    if (count < 3)
+    {
+        if (count == 2)
+            lane = rand() % 2;
+        else
+            lane = 0;
+        waypoint = GetLaneWaypoint(chunk, lane, side);
+        g_objectTypes[g_objects[g_spareCops[0]].m_type].m_position = g_waypoints[waypoint].m_position;
+        g_objects[g_spareCops[0]].m_unk0x58 = 1;
+        g_objects[g_spareCops[0]].m_chunk = chunk;
+        g_objects[g_spareCops[0]].m_unk0x18 |= 1;
+        g_objects[g_spareCops[0]].m_waypoint = waypoint;
+        AddRoadBlockCop(g_spareCops[0], g_playerObject);
+        g_copRadio.Say(4, g_playerObject);
+    }
+    else
+    {
+        waypoint = GetLaneWaypoint(chunk, 0, side);
+        g_objectTypes[g_objects[g_spareCops[0]].m_type].m_position = g_waypoints[waypoint].m_position;
+        g_objects[g_spareCops[0]].m_unk0x58 = 1;
+        g_objects[g_spareCops[0]].m_handler = DropOnGround;
+        g_objects[g_spareCops[0]].m_chunk = chunk;
+        g_objects[g_spareCops[0]].m_waypoint = waypoint;
+        g_objects[g_spareCops[0]].m_unk0x18 |= 1;
+        waypoint = GetLaneWaypoint(chunk, 2, side);
+        g_objectTypes[g_objects[g_spareCops[1]].m_type].m_position = g_waypoints[waypoint].m_position;
+        g_objects[g_spareCops[1]].m_unk0x58 = 1;
+        g_objects[g_spareCops[1]].m_chunk = chunk;
+        g_objects[g_spareCops[1]].m_handler = DropOnGround;
+        g_objects[g_spareCops[1]].m_waypoint = waypoint;
+        g_objects[g_spareCops[1]].m_unk0x18 |= 1;
+        AddRoadBlockCop(g_spareCops[0], g_playerObject);
+        AddRoadBlockCop(g_spareCops[1], g_playerObject);
+        g_copRadio.Say(4, g_playerObject);
+    }
+    for (int i = 0; i < SPARE_COP_COUNT; i++)
+    {
+        if (g_objects[i].m_unk0x58 == 1)
+        {
+            int current = g_objects[g_spareCops[i]].m_waypoint;
+            int next = g_waypoints[current].m_unk0x14;
+            if (next == -1)
+                next = g_waypoints[current].m_behind;
+            if (next != -1)
+            {
+                int bearing = GetBearing(g_spareCops[i], g_waypoints[next].m_position);
+                g_objectTypes[g_objects[g_spareCops[i]].m_type].m_angle += bearing;
+                g_objectTypes[g_objects[g_spareCops[i]].m_type].m_angle += 1024.0f;
+            }
+        }
     }
 }
 
