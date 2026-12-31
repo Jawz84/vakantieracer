@@ -268,19 +268,23 @@ class Analyzer:
         constructors in the library. trace() takes such a jump for a branch, and then the function
         seems to run on to its neighbour. A plain jump past the start of another function leaves
         the function, when it stands at the end of code that does not touch the stack."""
-        order = sorted(funcs)
-        for i, a in enumerate(order[:-1]):
-            x = a
-            while (ins := self.insn(x)) is not None and x < order[i + 1]:
-                if ins.mnemonic == 'jmp' and ins.operands[0].type == x86.X86_OP_IMM:
-                    t = ins.operands[0].imm
-                    if self.in_text(t) and t > order[i + 1] and t not in starts:
-                        starts.add(t)
-                        funcs[t] = self.trace(t, starts)[2]
-                    break
-                if ins.mnemonic != 'mov' or 'esp' in ins.op_str:
-                    break
-                x += ins.size
+        changed = True
+        while changed:  # a function that is found can be the border that shows the next one
+            changed = False
+            order = sorted(funcs)
+            for a, border in zip(order, order[1:]):
+                x = a
+                while (ins := self.insn(x)) is not None and x < border:
+                    if ins.mnemonic == 'jmp' and ins.operands[0].type == x86.X86_OP_IMM:
+                        t = ins.operands[0].imm
+                        if self.in_text(t) and t > border and t not in starts:
+                            starts.add(t)
+                            funcs[t] = self.trace(t, starts)[2]
+                            changed = True
+                        break
+                    if ins.mnemonic != 'mov' or 'esp' in ins.op_str:
+                        break
+                    x += ins.size
 
     def split_tail_jumps(self, funcs, starts):
         """Give a function its own entry when only the stub right before it jumps to it.

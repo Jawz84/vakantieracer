@@ -1166,6 +1166,7 @@ address|size|region|hint|symbol|type|near|calls|twin|suggested|purpose
 004350d0|12|game||||gm_clock.cpp-Gm_ini.cpp|0|00401020||
 004350e0|10|game||||gm_clock.cpp-Gm_ini.cpp|1|00401010||
 004350f0|144|game||||gm_clock.cpp-Gm_ini.cpp|0|||
+00435180|181|game||||gm_clock.cpp-Gm_ini.cpp|1|||
 00435240|602|game||||gm_clock.cpp-Gm_ini.cpp|10||config_register|registers an INI file by a description
 004354a0|133|game||||gm_clock.cpp-Gm_ini.cpp|0|||
 00435530|59|game||||gm_clock.cpp-Gm_ini.cpp|2||config_find|finds an INI file by its description
@@ -2124,7 +2125,7 @@ address|size|region|hint|symbol|type|near|calls|twin|suggested|purpose
 0045a0a0|25|game||||RaceConsole.cpp-script.cpp|1|00401d70||
 0045a0c0|12|game||||RaceConsole.cpp-script.cpp|0|00401020||
 0045a0d0|144|game||||RaceConsole.cpp-script.cpp|0|004350f0||
-0045a160|181|game||||RaceConsole.cpp-script.cpp|1|||
+0045a160|181|game||||RaceConsole.cpp-script.cpp|1|00435180||
 0045a220|390|game||||RaceConsole.cpp-script.cpp|4|||
 0045a3b0|118|game||||RaceConsole.cpp-script.cpp|1|||
 0045a430|98|game||||RaceConsole.cpp-script.cpp|1|||
