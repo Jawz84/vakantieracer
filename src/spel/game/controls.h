@@ -8,6 +8,9 @@
 
 class Mouse
 {
+public:
+    Vector3 GetMovement();
+
 private:
     // The numbers of the commands.
     int m_moveX;
@@ -20,6 +23,8 @@ class Controls
 {
 public:
     Controls();
+
+    void Update(int object);
 
     bool IsHornPressed();
 
