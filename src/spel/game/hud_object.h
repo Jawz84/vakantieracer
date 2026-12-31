@@ -98,6 +98,9 @@ protected:
     std::string m_name;
 };
 
+// SYNTHETIC: SPEL 0x0045fc00
+// ??1CHudObject@@UAE@XZ
+
 // VTABLE: SPEL 0x004e08f8
 class CHudComposite : public CHudObject
 {
@@ -145,6 +148,8 @@ public:
     void Print() const;
 
     void SetObject(int object);
+    void SetAnimation(const std::string& name);
+    void SetAnimation(int animation);
 
 protected:
     int m_object; // -1 without one
