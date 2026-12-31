@@ -13,3 +13,11 @@ int OverlayInitUnknownError()
     FatalError("Unknown error in CRaceOverlay::Init %s (%d)", SOURCE, 63);
     return 0x46a72e;
 }
+
+// name guessed
+// FUNCTION: SPEL 0x0046a7dc
+int OverlayExitUnknownError()
+{
+    FatalError("Unknown error in CRaceOverlay::Exit %s (%d)", SOURCE, 79);
+    return 0x46a7ad;
+}
