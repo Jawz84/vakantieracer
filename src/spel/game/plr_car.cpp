@@ -28,6 +28,9 @@ int g_turboSample = -1;
 // GLOBAL: SPEL 0x0054ce18
 float g_steer = 0.0f;
 
+// GLOBAL: SPEL 0x0054ce1c
+float g_throttle = 0.0f;
+
 // GLOBAL: SPEL 0x0054ce24
 int g_unk0x0054ce24 = 0;
 
@@ -54,6 +57,9 @@ int g_handbrake = 0;
 
 // GLOBAL: SPEL 0x0054cfbc
 int g_turbo = 0;
+
+// GLOBAL: SPEL 0x0054cfc8
+int g_brake = 0;
 
 // GLOBAL: SPEL 0x0054cfcc
 int g_brakeLight = 0;

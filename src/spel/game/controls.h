@@ -6,10 +6,19 @@
 
 #include <string>
 
+// What the player steers with, as in GAME.INI.
+enum ControlsKind
+{
+    CONTROLS_KEYBOARD = 1,
+    CONTROLS_JOYSTICK,       // its buttons are the throttle
+    CONTROLS_ANALOG_JOYSTICK // the stick is
+};
+
 class Mouse
 {
 public:
     Vector3 GetMovement();
+    Vector3 GetPosition();
 
 private:
     // The numbers of the commands.
@@ -24,7 +33,25 @@ class Controls
 public:
     Controls();
 
+    std::string GetKeyName(int key);
+    int GetCommand(const std::string& command, const std::string& device);
+    std::string ReadKeyName(const char* field);
+    void BindKey(const std::string& action, const std::string& field);
+    void BindKeyboard();
+    void BindJoystick();
+    void BindAnalogJoystick();
+    void Bind(int kind);
+    void ReadSettings();
+    void Delete();
+    void Shutdown();
+
     void UpdateDevices(); // 0x00456fa0
+    void UpdateButtons(int object);
+    int GetThrottle(bool isPressed);
+    int GetBrake(bool isPressed);
+    int GetSteer(int object, bool isLeft, bool isRight);
+    void UpdatePedals(int object);
+    void UpdateStick(int object);
     void Update(int object);
 
     bool IsHornPressed();
