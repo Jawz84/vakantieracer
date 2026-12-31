@@ -73,7 +73,7 @@ int Road::GetRoadIndexCount()
 }
 
 // FUNCTION: SPEL 0x0047b660
-void Road::AddRoadTriangle(unsigned short a, unsigned short b, unsigned short c)
+int Road::AddRoadTriangle(int a, int b, int c)
 {
     m_roadMesh.m_indices[m_roadMesh.m_indexCount] = a;
     m_roadMesh.m_indexCount++;
@@ -81,6 +81,7 @@ void Road::AddRoadTriangle(unsigned short a, unsigned short b, unsigned short c)
     m_roadMesh.m_indexCount++;
     m_roadMesh.m_indices[m_roadMesh.m_indexCount] = c;
     m_roadMesh.m_indexCount++;
+    return m_roadMesh.m_indexCount;
 }
 
 // FUNCTION: SPEL 0x0047b6b0
@@ -90,7 +91,7 @@ int Road::GetLandIndexCount()
 }
 
 // FUNCTION: SPEL 0x0047b6c0
-void Road::AddLandTriangle(unsigned short a, unsigned short b, unsigned short c)
+int Road::AddLandTriangle(int a, int b, int c)
 {
     m_landMesh.m_indices[m_landMesh.m_indexCount] = a;
     m_landMesh.m_indexCount++;
@@ -98,6 +99,7 @@ void Road::AddLandTriangle(unsigned short a, unsigned short b, unsigned short c)
     m_landMesh.m_indexCount++;
     m_landMesh.m_indices[m_landMesh.m_indexCount] = c;
     m_landMesh.m_indexCount++;
+    return m_landMesh.m_indexCount;
 }
 
 // FUNCTION: SPEL 0x0047b720
@@ -107,7 +109,7 @@ int Road::GetRailIndexCount()
 }
 
 // FUNCTION: SPEL 0x0047b730
-void Road::AddRailTriangle(unsigned short a, unsigned short b, unsigned short c)
+int Road::AddRailTriangle(int a, int b, int c)
 {
     m_railMesh.m_indices[m_railMesh.m_indexCount] = a;
     m_railMesh.m_indexCount++;
@@ -115,6 +117,7 @@ void Road::AddRailTriangle(unsigned short a, unsigned short b, unsigned short c)
     m_railMesh.m_indexCount++;
     m_railMesh.m_indices[m_railMesh.m_indexCount] = c;
     m_railMesh.m_indexCount++;
+    return m_railMesh.m_indexCount;
 }
 
 // FUNCTION: SPEL 0x0047b780
@@ -124,7 +127,7 @@ int Road::GetExtraIndexCount()
 }
 
 // FUNCTION: SPEL 0x0047b790
-void Road::AddExtraTriangle(unsigned short a, unsigned short b, unsigned short c)
+int Road::AddExtraTriangle(int a, int b, int c)
 {
     m_extraMesh.m_indices[m_extraMesh.m_indexCount] = a;
     m_extraMesh.m_indexCount++;
@@ -132,6 +135,7 @@ void Road::AddExtraTriangle(unsigned short a, unsigned short b, unsigned short c
     m_extraMesh.m_indexCount++;
     m_extraMesh.m_indices[m_extraMesh.m_indexCount] = c;
     m_extraMesh.m_indexCount++;
+    return m_extraMesh.m_indexCount;
 }
 
 // FUNCTION: SPEL 0x0047b800
