@@ -5,7 +5,10 @@
 #include "../davisupportlib/format.h"
 #include "gm_clock.h"
 #include "hud_string.h"
+#include "hud_utils.h"
 #include "settings.h"
+
+#define SOURCE "D:\\Work\\RED\\Game\\prog\\Ovl_Statistics.cpp"
 
 // What is before 0x18 is not known yet.
 class StatisticsOverlay
@@ -52,6 +55,14 @@ void StatisticsOverlay::SetState(int state)
         SetVisible(true);
     Update();
     UpdateLap();
+}
+
+// FUNCTION: SPEL 0x00470200
+void StatisticsOverlay::Update()
+{
+    CheckPointer(m_lap, "Current Lap string not found in overlay", SOURCE, 103);
+    CheckPointer(m_time, "RaceTimeValue string not found in overlay", SOURCE, 104);
+    CheckPointer(m_unk0x1c, "RaceTime string not found in overlay", SOURCE, 105);
 }
 
 // FUNCTION: SPEL 0x00470540
