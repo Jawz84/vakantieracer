@@ -12,23 +12,17 @@
 // _Wios_init
 
 #include "../dxdraw/initlib.h"
+#include "../engine/animsys.h"
 #include "../engine/object.h"
 #include "../engine/object3d.h"
-#include "../engine/animsys.h"
 #include "car_data.h"
+#include "car_main.h"
 #include "plr_car.h"
 #include "settings.h"
 
 #define SOURCE "D:\\Work\\RED\\Game\\prog\\Car_main.cpp"
 
-const int CAR_LIST_COUNT = 250;
-
-struct CarListEntry
-{
-    int m_used;
-    int m_unk0x04;
-    int m_unk0x08;
-};
+void SetShadow(int object);  // 0x00419c80
 
 // GLOBAL: SPEL 0x00518ae0
 CarListEntry g_carList[CAR_LIST_COUNT] = {0};
@@ -40,9 +34,9 @@ float GetTopSpeed(int car)
         FatalError("%s (%d) Incorrect index car : %d", SOURCE, 370, car);
     float speed;
     if (g_gearboxLevel)
-        speed = g_aiCarData[car].m_maxSpeed[5];
+        speed = g_aiCarData[car].m_maxSpeed[1][5];
     else
-        speed = g_aiCarData[car].m_stockMaxSpeed[4];
+        speed = g_aiCarData[car].m_maxSpeed[0][4];
     if (g_engineLevel)
         speed += 4.0f;
     return speed;
@@ -74,17 +68,17 @@ void DeleteShadow()
 int get_free_car_list_entry()
 {
     for (int i = 0; i < CAR_LIST_COUNT; i++)
-        if (!g_carList[i].m_used)
+        if (!g_carList[i].m_isUsed)
             return i;
     FatalError("(get_free_car_list_entry) no more free entry's");
     return -1;
 }
 
 // FUNCTION: SPEL 0x00419d00
-void AddToCarList(int a, int b)
+void AddToCarList(int object, int kind)
 {
     int index = get_free_car_list_entry();
-    g_carList[index].m_used = 1;
-    g_carList[index].m_unk0x04 = a;
-    g_carList[index].m_unk0x08 = b;
+    g_carList[index].m_isUsed = 1;
+    g_carList[index].m_object = object;
+    g_carList[index].m_kind = kind;
 }

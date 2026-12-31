@@ -1,7 +1,4 @@
-// The Direct3D device and the inline functions that set its states. Original file:
-// Libs\Win3DLib\Include\d3dev.inl. The names are ours.
-//
-// FatalError gets the path and the line of the original source, so they are written out here.
+// The Direct3D device. Original files: d3dev.h and d3dev.inl, beside array.hpp. The names are ours.
 #ifndef D3DEV_H
 #define D3DEV_H
 
@@ -10,53 +7,104 @@
 #include <d3d.h>
 
 #include "../dxdraw/initlib.h"
+#include "../t_array.h"
 
-#define D3DEV_SOURCE "..\\..\\Libs\\Win3DLib\\Include\\d3dev.inl"
+#define D3DEV_SOURCE DX3D_DIRECTORY "d3dev.inl"
 
-const char* GetDirect3DError(int error); // 0x0048c370
-
-extern IDirect3DDevice2* g_device; // 0x0058b1d4
-
-// What the device was last set to.
-extern int g_deviceTextureBlend;  // 0x0058b21c
-extern int g_deviceTextureFilter; // 0x0058b22c
-extern int g_deviceShadeMode;     // 0x0058b238
-
-inline void SetTextureBlend(int blend)
+// Original file: D3devdsc.cpp.
+class DeviceDescription
 {
-    if (g_deviceTextureBlend != blend)
-    {
-        g_deviceTextureBlend = blend;
-        int error = g_device->SetRenderState(D3DRENDERSTATE_TEXTUREMAPBLEND, blend);
-        if (error)
-            FatalError(" %s(%d) : *BLENDING* error setting render state <%s>\n", D3DEV_SOURCE, 565,
-                       GetDirect3DError(error));
-    }
+public:
+    DeviceDescription();                                          // 0x0048ff50
+    ~DeviceDescription();
+
+    D3DDEVICEDESC m_hal;
+    D3DDEVICEDESC m_hel;
+    int m_isSet;
+};
+
+class D3dDevice : public DeviceDescription
+{
+public:
+    D3dDevice();                    // 0x0048c680
+    ~D3dDevice();                   // 0x0048c810
+    int Create(GUID guid);          // 0x0048cce0
+
+    void SetView(D3DMATRIX view);
+    void SetTextureFilter(int filter);
+    void SetShadeMode(int mode);
+    void SetTextureBlend(int blend);
+
+    D3DMATRIX m_projection;
+    D3DMATRIX m_view;
+    D3DMATRIX m_world;
+    IDirect3DDevice2* m_device;
+    GUID m_guid;
+    int m_screen; // of surface.h
+    int m_isInitialized;
+    int m_type;
+    int m_isFogOn;
+    int m_fogColor;
+    int m_fogMode;
+    float m_fogDensity;
+    float m_fogStart;
+    float m_fogEnd;
+    int m_texture;
+    int m_perspective;
+    int m_isZBufferOn;
+    int m_colorKey;
+    int m_textureBlend;
+    int m_unk0x2a8;
+    int m_material;
+    int m_unk0x2b0;
+    int m_textureFilter;
+    int m_unk0x2b8;
+    char m_unk0x2bc[0x04];
+    int m_shadeMode;
+    int m_fillMode;
+    int m_isAlphaBlendOn;
+};
+
+extern D3dDevice g_d3dDevice; // 0x0058af78
+
+const char* GetDirect3DError(int error);  // 0x0048c370
+
+inline IDirect3DDevice2* GetDevice()
+{
+    return g_d3dDevice.m_device;
 }
 
-inline void SetTextureFilter(int filter)
+inline void D3dDevice::SetView(D3DMATRIX view)
 {
-    if (g_deviceTextureFilter != filter)
+    m_view = view;
+    int error = m_device->SetTransform(D3DTRANSFORMSTATE_VIEW, &m_view);
+    if (error)
+        FatalError(" %s(%d) : *FOG* error setting transform state <%s>\n", D3DEV_SOURCE, 54, GetDirect3DError(error));
+}
+
+inline void D3dDevice::SetTextureFilter(int filter)
+{
+    if (m_textureFilter != filter)
     {
-        g_deviceTextureFilter = filter;
+        m_textureFilter = filter;
         if (filter == 0)
         {
-            int error = g_device->SetRenderState(D3DRENDERSTATE_TEXTUREMAG, D3DFILTER_NEAREST);
+            int error = m_device->SetRenderState(D3DRENDERSTATE_TEXTUREMAG, D3DFILTER_NEAREST);
             if (error)
                 FatalError(" %s(%d) : *FILTERING* error setting light state <%s>\n", D3DEV_SOURCE, 354,
                            GetDirect3DError(error));
-            error = g_device->SetRenderState(D3DRENDERSTATE_TEXTUREMIN, D3DFILTER_NEAREST);
+            error = m_device->SetRenderState(D3DRENDERSTATE_TEXTUREMIN, D3DFILTER_NEAREST);
             if (error)
                 FatalError(" %s(%d) : *FILTERING* error setting light state <%s>\n", D3DEV_SOURCE, 357,
                            GetDirect3DError(error));
         }
         else
         {
-            int error = g_device->SetRenderState(D3DRENDERSTATE_TEXTUREMAG, D3DFILTER_LINEAR);
+            int error = m_device->SetRenderState(D3DRENDERSTATE_TEXTUREMAG, D3DFILTER_LINEAR);
             if (error)
                 FatalError(" %s(%d) : *FILTERING* error setting light state <%s>\n", D3DEV_SOURCE, 361,
                            GetDirect3DError(error));
-            error = g_device->SetRenderState(D3DRENDERSTATE_TEXTUREMIN, D3DFILTER_LINEAR);
+            error = m_device->SetRenderState(D3DRENDERSTATE_TEXTUREMIN, D3DFILTER_LINEAR);
             if (error)
                 FatalError(" %s(%d) : *FILTERING* error setting light state <%s>\n", D3DEV_SOURCE, 364,
                            GetDirect3DError(error));
@@ -64,14 +112,26 @@ inline void SetTextureFilter(int filter)
     }
 }
 
-inline void SetShadeMode(int mode)
+inline void D3dDevice::SetShadeMode(int mode)
 {
-    if (g_deviceShadeMode != mode)
+    if (m_shadeMode != mode)
     {
-        g_deviceShadeMode = mode;
-        int error = g_device->SetRenderState(D3DRENDERSTATE_SHADEMODE, mode);
+        m_shadeMode = mode;
+        int error = m_device->SetRenderState(D3DRENDERSTATE_SHADEMODE, mode);
         if (error)
             FatalError(" %s(%d) : *SHADE MODE* error setting light state <%s>\n", D3DEV_SOURCE, 442,
+                       GetDirect3DError(error));
+    }
+}
+
+inline void D3dDevice::SetTextureBlend(int blend)
+{
+    if (m_textureBlend != blend)
+    {
+        m_textureBlend = blend;
+        int error = m_device->SetRenderState(D3DRENDERSTATE_TEXTUREMAPBLEND, blend);
+        if (error)
+            FatalError(" %s(%d) : *BLENDING* error setting render state <%s>\n", D3DEV_SOURCE, 565,
                        GetDirect3DError(error));
     }
 }

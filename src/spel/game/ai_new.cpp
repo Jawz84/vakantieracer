@@ -13,6 +13,7 @@
 #include "../engine/waypoint.h"
 #include "ai.h"
 #include "ai_main.h"
+#include "car_race.h"
 #include "plr_car.h"
 #include "plr_main.h"
 #include "settings.h"
@@ -36,9 +37,8 @@ int KeepsBehavior(int record);
 int SetOpponentRule(int index, int from, int to, int value, int (*condition)(int record)); // 0x00406190
 int SetCopRule(int index, int from, int to, int value, int (*condition)(int record));      // 0x004061d0
 
-void StartChase(int cop, int object);                                   // 0x004062a0
+int StartChase(int cop, int target);                                    // 0x004062a0
 void FindLastTriggers(int object, int* speedTrigger, int* laneTrigger); // 0x00409780
-void StopOpponentTimer(int object);                                     // 0x0041d5e0
 
 // GLOBAL: SPEL 0x005166c8
 int g_opponentCount;

@@ -12,6 +12,7 @@
 
 #include "../dxdraw/inifile.h"
 #include "../engine/object.h"
+#include "../engine/timing.h"
 #include "ai.h"
 #include "events.h"
 #include "gm_clock.h"

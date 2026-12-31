@@ -116,7 +116,7 @@ void UpdateListener()
 {
     if (GetSound())
     {
-        D3DMATRIX matrix = g_cameras[g_cameraNumbers[g_cameraKind]].m_matrix;
+        D3DMATRIX matrix = g_cameras[g_raceCameras.m_numbers[g_cameraKind]].m_matrix;
         matrix._31 = -matrix._31;
         matrix._32 = -matrix._32;
         matrix._33 = -matrix._33;

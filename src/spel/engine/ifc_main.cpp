@@ -3,19 +3,13 @@
 
 #include "../dxdraw/initlib.h"
 #include "ifc_main.h"
+#include "rd_main.h"
 #include "waypoint.h"
 
 #define SOURCE "D:\\Work\\RED\\Engine\\prog\\Ifc_main.cpp"
 
-// The number of chunks in the track, by how the function below uses it.
-// GLOBAL: SPEL 0x00565aec
-int g_chunkCount;
-
-// GLOBAL: SPEL 0x0056517c
-int* g_chunkOrder;
-
-// GLOBAL: SPEL 0x00565180
-int g_chunkOrderCount;
+// GLOBAL: SPEL 0x00565178
+Road g_road;
 
 // The first waypoint of a lane. Side 0 are the lanes along the chunks, side 1 the opposite ones.
 // FUNCTION: SPEL 0x00476db0
@@ -63,7 +57,6 @@ int WrapChunk(int chunk)
 }
 
 // The distance between two chunks of a circuit, by the shorter way round. Name guessed.
-// It lies between Ifc_main.cpp and tmg_main.cpp, so the file is a guess.
 // FUNCTION: SPEL 0x004773c0
 int ChunkDistance(int a, int b)
 {

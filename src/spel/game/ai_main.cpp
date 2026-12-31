@@ -15,6 +15,7 @@
 #include "../engine/d3dutils.h"
 #include "../engine/ifc_main.h"
 #include "../engine/object.h"
+#include "../engine/rd_main.h"
 #include "../engine/timing.h"
 #include "../engine/waypoint.h"
 #include "ai.h"
@@ -26,10 +27,9 @@
 
 extern int g_trafficLight; // 0x004feaac: 0 red, 3 green, 2 amber
 
-int GetNextWaypoint(int waypoint, int unused); // 0x00408b60
 void FindLastTriggers(int object, int* speedTrigger, int* laneTrigger);
 void ApplyTrigger(int ai, int side, int trigger);
-int trigger_find_start_position();             // 0x004406d0
+int trigger_find_start_position(); // 0x004406d0
 
 // The name of each array and of its type, for the messages. As macros, because the comparison does
 // not read a definition with a text in it.
@@ -46,7 +46,7 @@ T_ARRAY<t_ai_state> g_aiStates(STATES_NAMES);
 // GLOBAL: SPEL 0x004f1250
 int g_startPosition = -1;
 
-// The names of the first two are in the messages.
+// The names of bh_top_speed, bh_brake_speed and ai_chosen_speed are in the messages.
 inline float bh_top_speed(int behavior)
 {
     return g_behaviorTable[behavior].m_topSpeed;
@@ -228,11 +228,11 @@ float GetTurnSpeedTo(int object, const Vector3& point)
 
 // The waypoint that lies this many further.
 // FUNCTION: SPEL 0x00408bd0
-int GetWaypointAhead(int waypoint, int count, int unused)
+int GetWaypointAhead(int waypoint, int count, int* laneModifier)
 {
     int next = waypoint;
     for (int i = 0; i < count; i++)
-        next = GetNextWaypoint(next, unused);
+        next = GetNextWaypoint(next, laneModifier);
     return next;
 }
 

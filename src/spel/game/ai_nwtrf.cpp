@@ -20,6 +20,8 @@
 #include "../engine/timing.h"
 #include "../engine/waypoint.h"
 #include "ai.h"
+#include "ai_traf.h"
+#include "car_whl.h"
 #include "gm_clock.h"
 #include "paths.h"
 #include "settings.h"
@@ -36,16 +38,8 @@ const int TRAFFIC_SLOPPY = 0x40;
 const int TRAFFIC_BLIND = 0x80;
 const int TRAFFIC_VLUCHTSTROOK = 0x1000;
 
-// A type of car in the traffic. Its size is odd, so it is packed.
-#pragma pack(push, 1)
-struct TrafficType
-{
-    int m_flags;
-    char m_name[32];
-    char m_share; // how many of them, in percent or in cars
-};
-
 // What the search for a way tried at one waypoint.
+#pragma pack(push, 1)
 struct WayStep
 {
     bool m_isTried[3];
@@ -56,9 +50,8 @@ struct WayStep
 // GLOBAL: SPEL 0x005158c0
 TrafficRecord g_trafficCars[TRAFFIC_COUNT];
 
-// The number of them is a guess.
 // GLOBAL: SPEL 0x005162e8
-TrafficType g_trafficTypes[25];
+TrafficType g_trafficTypes[TRAFFIC_TYPE_COUNT];
 
 // GLOBAL: SPEL 0x005166c0
 int g_trafficTypeCount = 0;
@@ -81,15 +74,14 @@ int g_hornSound = -1;
 
 void FindLastTriggers(int object, int* speedTrigger, int* laneTrigger);             // 0x00409780
 void FindSpeeder(int object);                                                       // 0x0040abe0
-int FindSideForWay(int object, bool makesWay);                                      // 0x0040d430
-void DecideWhileDriving(int record);                                                // 0x0040d4c0
 float GetSlowestSpeed(int object, int waypoint);                                    // 0x00414140
 bool CanGoSideways(int object, int waypoint, int lanes, bool unused);               // 0x004143b0
 int FindWaypointBeside(int object, int waypoint, int side, int lanes, bool unused); // 0x00414400
 bool IsPlayerBehind(int object, int distance);                                      // 0x004144d0
 bool IsPlayerComing(int object);                                                    // 0x00414560
 bool IsPlayerInFront(int object);                                                   // 0x00414660
-void TurnTrafficWheels(int object, int unknown);                                    // 0x00423e10
+
+void DecideWhileDriving(int record); // 0x0040d4c0
 
 // The constructor and the destructor lie between ai_new.cpp and ai_nwtrf.cpp.
 // FUNCTION: SPEL 0x0040b1c0
@@ -1043,7 +1035,7 @@ int HandleTraffic(int object)
         DecideTraffic(record);
         if (g_trafficCars[record].m_flags & 0x2000)
             FindSpeeder(object);
-        TurnTrafficWheels(object, 1);
+        HandleTrafficLights(object, 1);
     }
     return 1;
 }

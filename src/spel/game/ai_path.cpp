@@ -28,22 +28,20 @@
 #define SOURCE "D:\\Work\\RED\\Game\\prog\\ai_path.cpp"
 
 // The waypoints and the objects on them. Defined in ai_wmap.cpp.
-int AddWay(int object, int, int, int, int);               // 0x00413b20
-int RemoveWay(int index);                                 // 0x00413bd0
-int GetWayUnk0x08(int index);                             // 0x00413c20
-int GetWaypointPosition(int waypoint, Vector3* position); // 0x00414000
-int GetWaypointObjects(int waypoint, int* objects);       // 0x00414030
-float GetSlowestSpeed(int object, int waypoint);          // 0x00414140
-int GetWaypointLink(int waypoint, int link);              // 0x004146e0
-float GetSlowestTraffic(int waypoint);                    // 0x00414990
+int AddWay(int object, int, int, int, int);                   // 0x00413b20
+int RemoveWay(int index);                                     // 0x00413bd0
+int GetWayUnk0x08(int index);                                 // 0x00413c20
+int GetWaypointPosition(int waypoint, Vector3* position);     // 0x00414000
+int GetWaypointObjects(int waypoint, int* objects);           // 0x00414030
+float GetSlowestSpeed(int object, int waypoint);              // 0x00414140
+int GetWaypointLink(int waypoint, int link);                  // 0x004146e0
+float GetSlowestTraffic(int waypoint);                        // 0x00414990
 
 void HoldSpeed(int record, Vector3 position); // 0x00401520
-void FindPaths(int object);                   // 0x0040e220
 void DriveRacer(int record);                  // 0x00410250
 
-// Puts the next two places on the way in position and nextPosition.
-int ScanPath(int record, int way, int depth, int waypoint, float* position,
-             float* nextPosition); // 0x0040eaf0
+void FindPaths(int object); // 0x0040e220
+int ScanPath(int record, int way, int depth, int waypoint, float* position, float* nextPosition); // 0x0040eaf0
 
 inline ObjectType& GetObjectType(int object)
 {

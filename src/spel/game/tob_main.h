@@ -2,6 +2,7 @@
 #ifndef TOB_MAIN_H
 #define TOB_MAIN_H
 
+extern int g_camerasKnockedDown;   // 0x0054d338
 extern bool g_isBonusInvulnerable; // 0x0054d334
 
 #endif

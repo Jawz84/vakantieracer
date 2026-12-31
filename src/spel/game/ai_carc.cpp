@@ -38,6 +38,8 @@ int GetAngleTo(int object, Vector3 position);   // 0x00417d70
 void Accelerate(int record);                    // 0x00417e70
 void SteerWhileSliding(int record);             // 0x00418150
 
+float GetCornerSpeed(int record, float angle); // 0x00401200
+
 // Which way the target is.
 // FUNCTION: SPEL 0x004010c0
 float GetTargetSide(int record)
@@ -69,8 +71,6 @@ void CalculateStearing(int record, Vector3 position)
         steer = angle * 0.5f;
     g_aiRecords[record].m_steer = steer;
 }
-
-float GetCornerSpeed(int record, float angle); // 0x00401200
 
 // How far an opponent is ahead of the player.
 inline int GetChunksAhead(int record)
@@ -110,7 +110,7 @@ float GetCatchUpSpeed(int record)
     }
 
     if (g_aiRecords[record].m_unk0x14 == 2)
-        return g_aiCarData[g_racers[record].m_unk0x00].m_maxSpeed[5] - g_slowDownFactor;
+        return g_aiCarData[g_racers[record].m_unk0x00].m_maxSpeed[1][5] - g_slowDownFactor;
     if (g_aiRecords[record].m_unk0x14 != 1 && g_racers[record].m_position < g_playerPosition)
     {
         for (int i = 0; i < g_opponentCount; i++)

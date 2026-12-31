@@ -20,6 +20,7 @@
 #include "../dxdraw/initlib.h"
 #include "ai.h"
 #include "events.h"
+#include "gfx_main.h"
 #include "gm_config.h"
 #include "plr_car.h"
 #include "plr_main.h"
@@ -209,20 +210,45 @@ int g_radar = 0;
 // GLOBAL: SPEL 0x0054cc62
 float g_unk0x0054cc62 = 0.0f;
 
-// The picture of each stage that is shown while the race is loaded. It lies among the data of the
-// gfx_ files, so the file is a guess.
-// GLOBAL: SPEL 0x0051d2b4
-char g_waitScreens[MAX_STAGES][13];
-
 // How many milliseconds that are left of the countdown earn one of money. It lies next to the data
 // of the triggers, so the file is a guess.
 // GLOBAL: SPEL 0x004feee4
 int g_checkpointSpeed = 50;
 
+void LoadOpponentCount();
+void LoadLeague();
+void load_track_info();
+void load_player_info();
+void load_etappe_info();
+void load_music_info();
+void LoadBackground();
+void LoadResizeTextures();
+void LoadStartChunk();
+void LoadVisibleChunks();
+void LoadSound3d();
+void LoadFuelPrice();
+void load_racer_info();
+void LoadTextureCopy();
+void LoadCollisionsOff();
+void LoadUpgrades();
+void LoadDifficulty();
+void LoadFog();
+void LoadWaitForVerticalBlank();
+void LoadTextureFilter();
+void LoadLapCount();
+void LoadWaitScreens();
+void LoadGraphicsOptions();
+void LoadSteeringModel();
+void LoadAiModel();
+void LoadTrafficAiModel();
+void LoadDifficultyModifier();
+void LoadDemo();
+void LoadTweakMode();
+void LoadBritish();
+void LoadAiSettings();
 void write_player_info();
-void WriteRacers(); // 0x00437600
+void WriteRacers();
 
-// This one and the next lie between gm_clock.cpp and Gm_ini.cpp, so the file is a guess.
 // FUNCTION: SPEL 0x00435a20
 void ClearFinished()
 {
@@ -477,7 +503,7 @@ void load_racer_info()
             FatalError("(load_racer_info) %s(%d) : Invalid number of arguments for racer %d", SOURCE, 499, i);
         g_racers[i].m_unk0x00 = get_ini_argument_value(0);
         g_racers[i].m_position = get_ini_argument_value(1);
-        g_racers[i].m_unk0x04 = get_ini_argument_value(2);
+        g_racers[i].m_time = get_ini_argument_value(2);
 
         sprintf(key, "DAM%d", i);
         read_ini_string_setting("RACERS", key, text, 199);

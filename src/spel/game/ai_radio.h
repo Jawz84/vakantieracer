@@ -17,6 +17,7 @@ public:
     bool Create(int size);
     bool PlayNext(int* sample);
     bool Play(int index, int* sample);
+    bool IsPlaying();
 
 private:
     int m_size;

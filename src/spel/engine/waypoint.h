@@ -2,14 +2,20 @@
 #ifndef WAYPOINT_H
 #define WAYPOINT_H
 
+#include <stdio.h>
+
+#include "../t_array.h"
 #include "vector.h"
 
 struct Waypoint
 {
-    int GetObject(int index);
+    Waypoint();
+    ~Waypoint() {}
 
-    unsigned char m_flags;
-    char m_unk0x01[0x04 - 0x01];
+    int GetObject(int index);
+    void AddObject(int object);
+
+    int m_flags;
     int m_type;
     Vector3 m_position;
     int m_unk0x14;
@@ -20,24 +26,61 @@ struct Waypoint
     int m_objects[10];
 };
 
+// The planes that the triangles of a chunk lie in: the direction that each one faces, and its distance from
+// the origin along that direction.
+template <int COUNT>
+struct TrianglePlanes
+{
+    Vector3 m_normals[COUNT];
+    float m_distances[COUNT];
+};
+
 struct Chunk
 {
-    float GetHeight(float x, float z); // 0x00478830
+    Chunk();
+    ~Chunk() {}
 
-    char m_unk0x00[0x24];
+    float GetHeight(float x, float z);
+    int GetTriangleCount(int kind);
+
+    // The part of the four meshes of the road that belongs to this chunk.
+    int m_firstRoadIndex;
+    int m_lastRoadIndex;
+    int m_firstLandIndex;
+    int m_lastLandIndex;
+    int m_firstRailIndex;
+    int m_lastRailIndex;
+    int m_firstExtraIndex;
+    int m_lastExtraIndex;
+    int m_isLoaded;
     Vector3 m_position;
-    char m_unk0x30[0xe4 - 0x30];
+    Vector3 m_side;
+    Vector3 m_normal;
+    Vector3 m_direction;
+    int m_pitch; // in steps of the table of sines, like the angle
+    int m_angle;
+    D3DMATRIX m_unk0x5c;
+    D3DMATRIX m_matrix;
+    float m_distance; // of the plane through the position
+    int m_railCount;
     int m_laneCount;
     int m_oppositeLaneCount;
     int m_triggers[2]; // for cars along the chunks, and for those against them
-    char m_unk0xf4[0x124 - 0xf4];
+    int m_rails[12];
     int m_lanes[12]; // the first waypoint of each lane
     int m_oppositeLanes[12];
-    char m_unk0x184[0x984 - 0x184];
+    TrianglePlanes<32> m_roadPlanes;
+    TrianglePlanes<48> m_landPlanes;
+    TrianglePlanes<24> m_railPlanes;
+    TrianglePlanes<24> m_extraPlanes;
 };
 
-extern Waypoint* g_waypoints; // 0x00565aa0
-extern Chunk* g_chunks;       // 0x00565ae8
-extern int g_chunkCount;      // 0x00565aec
+extern T_ARRAY<Waypoint> g_waypointArray; // 0x00565aa0
+extern T_ARRAY<Chunk> g_chunkArray;       // 0x00565ae8
+
+// An operator of the array instead of these does not give the code of the original.
+#define g_waypoints g_waypointArray.m_items
+#define g_chunks g_chunkArray.m_items
+#define g_chunkCount g_chunkArray.m_count
 
 #endif

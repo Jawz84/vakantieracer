@@ -38,4 +38,7 @@ public:
     int m_masterVolume; // 0 to 100
 };
 
+// SYNTHETIC: SPEL 0x00472210
+// ??_GCSndEngine@@UAEPAXI@Z
+
 #endif

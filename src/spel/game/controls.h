@@ -1,8 +1,20 @@
-// The controls of the player. The names are ours.
+// The controls of the player and the mouse. Defined in input.cpp; the names are ours.
 #ifndef CONTROLS_H
 #define CONTROLS_H
 
+#include "../engine/vector.h"
+
 #include <string>
+
+class Mouse
+{
+private:
+    // The numbers of the commands.
+    int m_moveX;
+    int m_moveY;
+    int m_x;
+    int m_y;
+};
 
 class Controls
 {
@@ -11,10 +23,10 @@ public:
 
     bool IsHornPressed();
 
-    char m_unk0x00[0x10];
-    int m_unk0x10;
-    std::string m_unk0x14;
-    char m_unk0x24[0x28 - 0x24];
+    Mouse m_mouse;
+    int m_kind;
+    std::string m_device;
+    int m_sensitivity;
 };
 
 extern const char* g_hornAction; // 0x00502318

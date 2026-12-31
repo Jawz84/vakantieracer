@@ -15,7 +15,9 @@
 #include "../dxdraw/initlib.h"
 #include "../engine/ifc_main.h"
 #include "../engine/math3d.h"
+#include "../engine/mesh.h"
 #include "../engine/object.h"
+#include "../engine/rd_main.h"
 #include "../engine/timing.h"
 #include "../engine/waypoint.h"
 #include "ai.h"
@@ -66,7 +68,7 @@ int HandleType23(int object)
     case 0:
         if (TouchesPlayer(object, &other))
         {
-            FUN_004448a0(object, g_playerObject);
+            StartBirds(object, g_playerObject);
             g_objects[object].m_state = 1;
         }
         break;
@@ -217,7 +219,7 @@ int HandleType27(int object)
 {
     int other = g_playerObject;
     if (!g_objects[object].m_state && TouchesPlayer(object, &other))
-        FUN_004449e0(g_playerObject, g_playerObject);
+        StartWheelDirt(g_playerObject, g_playerObject);
     return 1;
 }
 
@@ -332,17 +334,18 @@ int FlyObject(int object, int, float height)
     int isDown = 0;
     Vector3 drag = GetDrag(object, 0.6f);
     g_objects[object].m_sideSpeed += g_timing.GetUnk0x0c() * drag.x;
-    g_objects[object].m_speed += g_timing.GetUnk0x0c() * drag.z;
+    g_objects[object].m_speed += D3DVAL(g_timing.GetUnk0x0c() * drag.z);
     float& upSpeed = g_objects[object].m_unk0xb4;
-    upSpeed += g_timing.GetUnk0x0c() * g_objects[object].m_gravity;
+    upSpeed += D3DVAL(g_timing.GetUnk0x0c() * g_objects[object].m_gravity);
     g_objectTypes[g_objects[object].m_type].m_position += g_objects[object].GetVelocity();
     UpdateChunk(object);
 
-    float ground = g_chunks[g_chunkOrder[g_objects[object].m_chunk]].GetHeight(
-        g_objectTypes[g_objects[object].m_type].m_position.x, g_objectTypes[g_objects[object].m_type].m_position.z);
+    int chunk = g_chunkOrder[g_objects[object].m_chunk];
+    float ground = g_chunks[chunk].GetHeight((g_objectTypes[g_objects[object].m_type].m_position.x),
+                                             (g_objectTypes[g_objects[object].m_type].m_position.z));
     int mesh = g_objects[object].GetMesh();
     float distance = g_objectTypes[g_objects[object].m_type].m_position.y - ground;
-    if (distance * distance < g_meshes[mesh].m_radius * g_meshes[mesh].m_radius)
+    if (distance * distance < g_meshes[mesh].m_bounds.m_radius * g_meshes[mesh].m_bounds.m_radius)
     {
         g_objects[object].m_unk0xb4 *= -0.7f;
         g_objects[object].m_pitchSpeed *= -1.0f;
@@ -370,7 +373,7 @@ int RollObject(int object, int angle)
     Vector3 drag = GetDrag(object, 0.8f);
     g_objects[object].m_sideSpeed += g_timing.GetUnk0x0c() * drag.x;
     g_objects[object].m_speed += g_timing.GetUnk0x0c() * drag.z;
-    g_objectTypes[g_objects[object].m_type].m_position.x += g_objects[object].m_sideSpeed;
+    g_objectTypes[g_objects[object].m_type].m_position.x += D3DVAL(g_objects[object].m_sideSpeed);
     g_objectTypes[g_objects[object].m_type].m_position.z += g_objects[object].m_speed;
     g_objects[object].m_pitchSpeed *= 1.15f;
     g_objects[object].m_rollSpeed *= 1.15f;
@@ -444,7 +447,7 @@ int HandleType24(int object)
     case 0:
         if (TouchesPlayer(object, &other))
         {
-            FUN_00444620(g_playerObject, g_playerObject);
+            StartLeafs(g_playerObject, g_playerObject);
             g_objects[object].m_state = 1;
         }
         break;
@@ -473,7 +476,7 @@ int HandleType20(int object)
     case 0:
         if (TouchesPlayer(object, &other))
         {
-            FUN_004446c0(object, object);
+            StartMail(object, object);
             g_objects[object].m_state = 1;
         }
         break;
@@ -517,7 +520,7 @@ int IsNear(int object, int other, float distance)
     Vector3& position = g_objectTypes[g_objects[object].m_type].m_position;
     float x = position.x - otherPosition.x;
     float z = position.z - otherPosition.z;
-    float reach = g_meshes[mesh].m_radius;
+    float reach = g_meshes[mesh].m_bounds.m_radius;
     reach += distance;
     if (x * x + z * z < reach * reach)
         return 1;
@@ -656,7 +659,7 @@ int HandleType22(int object)
     case 0:
         if (HitObject(object, 3.5f, 0.0f))
         {
-            FUN_00444940(object, g_playerObject);
+            StartPaper(object, g_playerObject);
             PlayObjectSound(object, 0);
         }
         break;
@@ -756,7 +759,7 @@ int HandleType19(int object)
     case 0:
         if (TouchesPlayer(object, &other))
         {
-            FUN_00444800(object, object);
+            StartTrash(object, object);
             g_objects[object].m_state = 1;
         }
         break;
@@ -779,7 +782,7 @@ int HandleType26(int object)
 {
     int other = g_playerObject;
     if (!g_objects[object].m_state && TouchesPlayer(object, &other))
-        FUN_00444d30(g_playerObject, g_playerObject);
+        StartWheelWater(g_playerObject, g_playerObject);
     return 1;
 }
 

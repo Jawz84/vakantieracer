@@ -3,6 +3,10 @@
 // LIBRARY: SPEL 0x004c8b9f
 // _atoi
 
+// The compiler makes this one. It calls the constructor of each item of an array.
+// SYNTHETIC: SPEL 0x00405930
+// ??_H@YGXPAXIHP6EX0@Z@Z
+
 // The table of start-up functions, from __cinit (0x004c964c). The comparison needs its borders to
 // pair the functions that set up the globals of each source file.
 // GLOBAL: SPEL 0x004f0000

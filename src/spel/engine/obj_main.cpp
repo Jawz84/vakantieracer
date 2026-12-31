@@ -3,46 +3,14 @@
 
 #include "../dxdraw/initlib.h"
 #include "d3dev.h"
+#include "mesh.h"
 #include "mesh_list.h"
+#include "obj_dmg.h"
+#include "obj_main.h"
 #include "object.h"
 #include "object3d.h"
 
 #define SOURCE "D:\\Work\\RED\\Engine\\prog\\obj_main.CPP"
-
-const int ALPHA_OBJECT_COUNT = 200;
-
-// What a mesh looks like when it is damaged. The messages of the program call it c_damage.
-struct Damage
-{
-    char m_unk0x00[4];
-    int m_levelCount;
-};
-
-struct Blend
-{
-    int m_source;
-    int m_destination;
-};
-
-// The objects that are drawn after the others, because one can see through them.
-class AlphaObjects
-{
-public:
-    AlphaObjects()
-    {
-        memset(m_types, 0, sizeof(m_types));
-        m_count = 0;
-    }
-    ~AlphaObjects() {}
-
-    void Add(int type);
-    void Draw();
-
-    int m_types[ALPHA_OBJECT_COUNT];
-    int m_count;
-};
-
-int CopyMesh(int mesh); // 0x004892a0
 
 // The states for each m_shadeMode.
 // GLOBAL: SPEL 0x00506fd8
@@ -65,14 +33,6 @@ int g_triangleCount;
 
 // GLOBAL: SPEL 0x00563dcc
 int g_indexCount;
-
-// GLOBAL: SPEL 0x0058af28
-Mesh* g_meshes = 0;
-
-// One for each mesh, 0 when it cannot be damaged. This is the first member of the array that the
-// messages of the program call g_damages.
-// GLOBAL: SPEL 0x005697c0
-Damage** g_damages = 0;
 
 // The original forgets the file and the line that the message asks for.
 inline int ObjectType::GetMesh()
@@ -104,6 +64,23 @@ inline int ObjectType::FindMesh()
     return mesh;
 }
 
+inline void CountTrianglesInline(int index)
+{
+    ObjectType* type = &g_objectTypes[index];
+    int mesh = type->m_mesh;
+    if (mesh == -1)
+        mesh = g_meshItems[g_meshLists[type->m_list].m_items[type->m_index]].m_mesh;
+    g_triangleCount += g_meshes[mesh].m_indexCount / 3;
+    g_indexCount += g_meshes[mesh].m_indexCount;
+}
+
+inline int Object::FindSubObject(int index)
+{
+    if (index >= m_subObjectCount)
+        FatalError("%s[%d] : Sub-object not yet initialized (%d)\n", SOURCE, 624, index);
+    return m_subObjects[index];
+}
+
 // FUNCTION: SPEL 0x00472c60
 void AlphaObjects::Add(int type)
 {
@@ -124,23 +101,25 @@ void AlphaObjects::Draw()
     {
         if (g_objectTypes[m_types[i]].m_shadeMode != 3)
         {
-            error = g_device->SetRenderState(D3DRENDERSTATE_ZWRITEENABLE, FALSE);
+            error = GetDevice()->SetRenderState(D3DRENDERSTATE_ZWRITEENABLE, FALSE);
             if (error != 0)
-                FatalError(" %s(%d) : *ZBUFFER* error setting render state <%s>\n", SOURCE, 93, GetDirect3DError(error));
+                FatalError(" %s(%d) : *ZBUFFER* error setting render state <%s>\n", SOURCE, 93,
+                           GetDirect3DError(error));
         }
         else
         {
-            error = g_device->SetRenderState(D3DRENDERSTATE_ZWRITEENABLE, TRUE);
+            error = GetDevice()->SetRenderState(D3DRENDERSTATE_ZWRITEENABLE, TRUE);
             if (error != 0)
                 FatalError("%s(%d) : *ZBUFFER* error setting render state <%s>\n", SOURCE, 97, GetDirect3DError(error));
         }
-        g_device->SetRenderState(D3DRENDERSTATE_SRCBLEND, g_blends[g_objectTypes[m_types[i]].m_shadeMode].m_source);
-        g_device->SetRenderState(D3DRENDERSTATE_DESTBLEND, g_blends[g_objectTypes[m_types[i]].m_shadeMode].m_destination);
+        GetDevice()->SetRenderState(D3DRENDERSTATE_SRCBLEND, g_blends[g_objectTypes[m_types[i]].m_shadeMode].m_source);
+        GetDevice()->SetRenderState(D3DRENDERSTATE_DESTBLEND,
+                                    g_blends[g_objectTypes[m_types[i]].m_shadeMode].m_destination);
         ObjectType* type = &g_objectTypes[m_types[i]];
         if (type->m_isVisible)
             type->Draw();
     }
-    error = g_device->SetRenderState(D3DRENDERSTATE_ZWRITEENABLE, TRUE);
+    error = GetDevice()->SetRenderState(D3DRENDERSTATE_ZWRITEENABLE, TRUE);
     if (error != 0)
         FatalError("%s(%d) : *ZBUFFER* error setting render state <%s>\n", SOURCE, 110, GetDirect3DError(error));
     m_count = 0;
@@ -161,12 +140,7 @@ int GetIndexCount()
 // FUNCTION: SPEL 0x00473000
 void CountTriangles(int index)
 {
-    ObjectType* type = &g_objectTypes[index];
-    int mesh = type->m_mesh;
-    if (mesh == -1)
-        mesh = g_meshItems[g_meshLists[type->m_list].m_items[type->m_index]].m_mesh;
-    g_triangleCount += g_meshes[mesh].m_indexCount / 3;
-    g_indexCount += g_meshes[mesh].m_indexCount;
+    CountTrianglesInline(index);
 }
 
 // FUNCTION: SPEL 0x00473090
@@ -176,7 +150,7 @@ void AllocateObjects(int count)
 }
 
 // FUNCTION: SPEL 0x00473120
-int CreateObjectFromList(Vector3 position, Vector3 angle, int list, int item, int (*unk0x68)(int), void (*unk0x70)(),
+int CreateObjectFromList(Vector3 position, Vector3 angle, int list, int item, int (*unk0x68)(int), int (*unk0x70)(int),
                          int state, int sample)
 {
     int index = g_objectArray.New();
@@ -185,7 +159,7 @@ int CreateObjectFromList(Vector3 position, Vector3 angle, int list, int item, in
 }
 
 // FUNCTION: SPEL 0x00473240
-int CreateObject(Vector3 position, Vector3 angle, int mesh, int texture, int (*unk0x68)(int), void (*unk0x70)(),
+int CreateObject(Vector3 position, Vector3 angle, int mesh, int texture, int (*unk0x68)(int), int (*unk0x70)(int),
                  int state, int sample)
 {
     int index = g_objectArray.New();
@@ -237,7 +211,7 @@ void DeleteObject(int index)
 
 // FUNCTION: SPEL 0x00473760
 void Object::Create(int index, Vector3 position, Vector3 angle, int mesh, int texture, int (*unk0x68)(int),
-                    void (*unk0x70)(), int state, int sample)
+                    int (*unk0x70)(int), int state, int sample)
 {
     m_state = state;
     m_sample = sample;
@@ -259,7 +233,7 @@ void Object::Create(int index, Vector3 position, Vector3 angle, int mesh, int te
 
 // FUNCTION: SPEL 0x004738d0
 void Object::CreateFromList(int index, Vector3 position, Vector3 angle, int list, int item, int (*unk0x68)(int),
-                            void (*unk0x70)(), int state, int sample)
+                            int (*unk0x70)(int), int state, int sample)
 {
     m_state = state;
     m_sample = sample;
@@ -321,9 +295,7 @@ void Object::SetSubObjectColor(unsigned int color)
 // FUNCTION: SPEL 0x00473ef0
 int Object::GetSubObject(int index)
 {
-    if (index >= m_subObjectCount)
-        FatalError("%s[%d] : Sub-object not yet initialized (%d)\n", SOURCE, 624, index);
-    return m_subObjects[index];
+    return FindSubObject(index);
 }
 
 // FUNCTION: SPEL 0x00473f30

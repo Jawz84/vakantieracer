@@ -7,12 +7,14 @@
 
 #include "dxdraw/initlib.h"
 
-// The files that lie next to the original header (Object3d.cpp) were built with the checks.
+// The files that lie next to the original headers (Object3d.cpp) were built with the checks.
 #ifdef ARRAY_CHECKS
-#define ARRAY_SOURCE ".\\array.hpp"
+#define DX3D_DIRECTORY ".\\"
 #else
-#define ARRAY_SOURCE "..\\..\\Libs\\Win3DLib\\Include\\array.hpp"
+#define DX3D_DIRECTORY "..\\..\\Libs\\Win3DLib\\Include\\"
 #endif
+
+#define ARRAY_SOURCE DX3D_DIRECTORY "array.hpp"
 
 // The next array starts 0x48 bytes on while this one ends at 0x46, so it is packed.
 #pragma pack(push, 2)
@@ -26,6 +28,14 @@ public:
         strncpy(m_name, name, sizeof(m_name));
         strncpy(m_type, type, sizeof(m_type));
         Init();
+    }
+
+    T_ARRAY(const char* name, const char* type, int count)
+    {
+        m_state = 0;
+        strncpy(m_name, name, sizeof(m_name));
+        strncpy(m_type, type, sizeof(m_type));
+        Allocate(count);
     }
 
     ~T_ARRAY() { Delete(); }
@@ -44,17 +54,17 @@ public:
         return m_items[index];
     }
 
-    // The same, but the messages have the file and the line of the caller.
-    T& GetData(int index, const char* file, int line)
+    // The same as the operator [], but other lines are in the messages.
+    T& operator()(int index)
     {
         if (m_state == 0)
-            FatalError(" %s(%d) : T_ARRAY::get_data %s[%d] of type %s not initialized\n", file, line, m_name, m_count,
+            FatalError(" %s(%d) : T_ARRAY::[] %s[%d] of type %s not initialized\n", ARRAY_SOURCE, 452, m_name, m_count,
                        m_type);
         if (index < 0 || index >= m_count)
-            FatalError(" %s(%d) : out of boundaries %s[%d] while definition is [0..%d]\n", file, line, m_name, index,
-                       m_count);
+            FatalError(" %s(%d) : out of boundaries %s[%d] while definition is [0..%d]\n", ARRAY_SOURCE, 456, m_name,
+                       index, m_count);
         if (m_used[index] == 0)
-            FatalError(" %s(%d) : array element not registered %s[%d]\n", file, line, m_name, index);
+            FatalError(" %s(%d) : array element not registered %s[%d]\n", ARRAY_SOURCE, 460, m_name, index);
         return m_items[index];
     }
 
@@ -68,8 +78,24 @@ public:
                        m_name, m_count, m_type);
         m_used[index] = 0;
     }
+
+    // The item, after the checks. The messages have the file and the line of the caller.
+    T& GetData(int index, const char* file, int line)
+    {
+        if (m_state == 0)
+            FatalError(" %s(%d) : T_ARRAY::get_data %s[%d] of type %s not initialized\n", file, line, m_name, m_count,
+                       m_type);
+        if (index < 0 || index >= m_count)
+            FatalError(" %s(%d) : out of boundaries %s[%d] while definition is [0..%d]\n", file, line, m_name, index,
+                       m_count);
+        if (m_used[index] == 0)
+            FatalError(" %s(%d) : array element not registered %s[%d]\n", file, line, m_name, index);
+        return m_items[index];
+    }
 #else
     T& operator[](int index) { return m_items[index]; }
+
+    T& GetData(int index, const char*, int) { return m_items[index]; }
 
     void Free(int index) { m_used[index] = 0; }
 #endif

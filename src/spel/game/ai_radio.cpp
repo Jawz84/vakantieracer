@@ -187,8 +187,8 @@ void CopRadio::Say(int message, int object)
         record = FindAiRecord(object);
         if (record != -1 && record < g_opponentCount && m_state == 0)
         {
-            m_sample = 0;
             m_state = 15;
+            m_sample = 0;
             m_collision = &m_collisions[g_racers[record].m_unk0x00];
         }
         break;
@@ -196,8 +196,8 @@ void CopRadio::Say(int message, int object)
         record = FindAiRecord(object);
         if (record != -1 && record < g_opponentCount && m_state == 0)
         {
-            m_sample = 0;
             m_state = 17;
+            m_sample = 0;
             m_passing = &m_passings[g_racers[record].m_unk0x00];
         }
         break;
@@ -205,16 +205,16 @@ void CopRadio::Say(int message, int object)
         record = FindAiRecord(object);
         if (record != -1 && record < g_opponentCount && m_state == 0)
         {
-            m_sample = 0;
             m_state = 19;
+            m_sample = 0;
             m_horn = &m_horns[g_racers[record].m_unk0x00];
         }
         break;
     case 9:
         if (m_state == 0)
         {
-            m_sample = 0;
             m_state = 21;
+            m_sample = 0;
             m_passing = &m_passings[g_playerCar];
         }
         break;
@@ -240,8 +240,10 @@ void CopRadio::SetVolumes()
         volume = 0;
     if (musicVolume < 0)
         musicVolume = 0;
-    g_sndEngine.SetGroupVolume(~g_sndEngine.ParseGroups("MUSIC|COPS"), volume);
-    g_sndEngine.SetGroupVolume(g_sndEngine.ParseGroups("MUSIC"), musicVolume);
+    int groups = ~g_sndEngine.ParseGroups("MUSIC|COPS");
+    g_sndEngine.SetGroupVolume(groups, volume);
+    groups = g_sndEngine.ParseGroups("MUSIC");
+    g_sndEngine.SetGroupVolume(groups, musicVolume);
 }
 
 // FUNCTION: SPEL 0x00412860
@@ -329,7 +331,8 @@ bool SampleList::PlayNext(int* sample)
     int next;
     if (!Next(&next))
         return false;
-    g_sndEngine.m_sources.Get(m_samples[m_current])->Play(0);
+    int source = m_samples[m_current];
+    g_sndEngine.m_sources.Get(source)->Play(0);
     *sample = m_samples[m_current];
     return true;
 }

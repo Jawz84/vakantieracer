@@ -28,6 +28,7 @@
 #include "ai.h"
 #include "ai_path.h"
 #include "ai_radio.h"
+#include "car_whl.h"
 #include "events.h"
 #include "gm_config.h"
 #include "plr_car.h"
@@ -83,7 +84,7 @@ int g_ownTacticCounts[COP_TYPE_COUNT] = {0};
 int g_defaultTacticCount = 0;
 
 void DriveTo(int record, int path, Vector3 position);  // 0x00401c10
-void HandleAiObject(int record);                       // 0x0040a450
+void HandleAIObject(int record);                       // 0x0040a450
 void FindSpeeder(int object);                          // 0x0040abe0
 Vector3 GetPushOffset(int record, int waypoint);       // 0x004104e0
 int GetLane(int chunk, int waypoint);                  // 0x004140e0
@@ -91,9 +92,10 @@ int GetLaneTowardTarget(int record);                   // 0x00414a20
 bool IsChunkOccupied(int chunk);                       // 0x00414aa0
 void StopCar(int object);                              // 0x00417aa0
 void SteerWhileSliding(int record);                    // 0x00418150
-int CollideCop(int object);                            // 0x0041c9b0
-void TurnWheels(int object, int on);                   // 0x00424660
 bool IsCopName(const char* name);                      // 0x00403ca0
+
+void StepMegaphone(int record); // 0x004048e0
+void PlaceSpareCops(int chunk); // 0x00404a90
 
 inline MeshList& GetMeshList(int index)
 {
@@ -105,10 +107,7 @@ inline int GetItemMesh(int item)
     return g_meshItems[item].m_mesh;
 }
 
-void PlaceSpareCops(int chunk); // 0x00404a90
-void ApplyRules(int record);    // 0x004060a0
-
-void StepMegaphone(int record); // 0x004048e0
+void ApplyRules(int record);                  // 0x004060a0
 
 // The police car that chases an object, or -1.
 // FUNCTION: SPEL 0x00403320
@@ -133,24 +132,24 @@ int UpdateCop(int object)
 {
     int record = FindAiRecord(object);
     g_objects[object].m_unk0x18 |= 2;
-    g_objects[object].m_handler = CollideCop;
+    g_objects[object].m_handler = DropOnGround;
     if (FindAiRecord(object) == -1)
     {
         if (!g_isFrozenByKey)
         {
             FindSpeeder(object);
             StopCar(object);
-            TurnWheels(object, 0);
+            HandleCopLights(object, 0);
         }
     }
     else if (!g_isFrozenByKey)
     {
         ApplyRules(record);
-        HandleAiObject(record);
+        HandleAIObject(record);
         if (g_aiRecords[record].m_state != 25)
-            TurnWheels(object, 1);
+            HandleCopLights(object, 1);
         else
-            TurnWheels(object, 0);
+            HandleCopLights(object, 0);
     }
     if (g_isFrozenByKey == 1)
     {

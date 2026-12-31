@@ -87,7 +87,7 @@ int FindBlends()
     hardware.dwSize = sizeof(hardware);
     memset(&emulation, 0, sizeof(emulation));
     emulation.dwSize = sizeof(emulation);
-    if (g_device->GetCaps(&hardware, &emulation))
+    if (GetDevice()->GetCaps(&hardware, &emulation))
     {
         Log("Can't get alpha caps: alpha blending disabled.\n");
         return 0;
@@ -117,22 +117,22 @@ void set_game_render_states()
 {
     Log("set_game_render_states\n");
     if (g_unk0x0054cbc2)
-        SetTextureBlend(D3DTBLEND_MODULATE);
+        g_d3dDevice.SetTextureBlend(D3DTBLEND_MODULATE);
     else
-        SetTextureBlend(D3DTBLEND_COPY);
+        g_d3dDevice.SetTextureBlend(D3DTBLEND_COPY);
 
     set_ini_filename(g_configFiles.Find("Game Settings")->c_str());
     if (read_ini_value_setting("OPTIONS", "FILTER") == 2)
     {
         if (g_unk0x0054cbc2)
-            SetTextureFilter(2);
+            g_d3dDevice.SetTextureFilter(2);
     }
     else
     {
-        SetTextureFilter(0);
+        g_d3dDevice.SetTextureFilter(0);
     }
     if (g_unk0x0054cbc2)
-        SetShadeMode(D3DSHADE_GOURAUD);
+        g_d3dDevice.SetShadeMode(D3DSHADE_GOURAUD);
 }
 
 // FUNCTION: SPEL 0x00438330
@@ -186,7 +186,7 @@ void set_game_display()
         FatalError("(set_game_display) %s(%d) : Invalid resolution GAME supports only 320x200 OR 640x480",
                    "D:\\Work\\RED\\Game\\prog\\gm_init.cpp", 462);
     }
-    FUN_00476b20(g_unk0x0054cbc2);
+    SetRoadUnk0x9a(g_unk0x0054cbc2);
 }
 
 // How long a distance may take at a speed, in milliseconds. Easier races give more time.

@@ -1,15 +1,19 @@
-// Timing. Defined in tmg_main.cpp. The class and its member names are ours.
+// Timing. Defined in tmg_main.cpp; the names are ours.
 #ifndef TIMING_H
 #define TIMING_H
 
 class Timing
 {
 public:
-    float GetUnk0x08(); // 0x004777e0
-    float GetUnk0x0c();
+    void Update();
+    float GetUnk0x08(); // the time of the last update, in seconds
+    float GetUnk0x0c(); // the time of a frame, in seconds
+    void Reset();
 
-    char m_unk0x00[0xc];
-    float m_unk0x0c;
+    int m_hasCounter;
+    float m_frequency;
+    float m_time;
+    float m_elapsed;
 };
 
 extern Timing g_timing; // 0x00565a88

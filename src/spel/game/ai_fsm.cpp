@@ -34,9 +34,8 @@ struct AiRule
 
 extern int g_activeCops[ACTIVE_COP_COUNT]; // 0x00516d9c
 
-void ApplyRules(int record);  // 0x004060a0
-void UpdateSiren();           // 0x00414e00
-int CollideCop(int object);   // 0x0041c9b0
+void ApplyRules(int record);
+void UpdateSiren();                 // 0x00414e00
 
 // GLOBAL: SPEL 0x00514030
 AiRule g_opponentRules[AI_RULE_COUNT];
@@ -152,7 +151,7 @@ int AddWaitingCop(int object, int path)
         g_aiRecords[i].m_path = path;
         g_aiRecords[i].m_waypoint = 0;
         g_objects[object].m_unk0x18 |= 3;
-        g_objects[object].m_handler = CollideCop;
+        g_objects[object].m_handler = DropOnGround;
         return 1;
     }
     return 0;

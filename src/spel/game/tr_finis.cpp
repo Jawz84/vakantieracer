@@ -5,6 +5,7 @@
 #include "../dxdraw/initlib.h"
 #include "../engine/ifc_main.h"
 #include "../engine/object.h"
+#include "../engine/rd_main.h"
 #include "../engine/waypoint.h"
 #include "ai.h"
 #include "events.h"

@@ -1,14 +1,15 @@
-// Dirt, leaves and other pieces that fly around. Their file is not known; the names are ours.
+// Dirt, leaves and other pieces that fly around. Defined in particles.cpp, which is a guess;
+// the names are ours.
 #ifndef PARTICLES_H
 #define PARTICLES_H
 
-// All of them let pieces of one kind start at the first object, with the speed of the second.
-void FUN_00444620(int object, int other);
-void FUN_004446c0(int object, int other);
-void FUN_00444800(int object, int other);
-void FUN_004448a0(int object, int other);
-void FUN_00444940(int object, int other);
-void FUN_004449e0(int object, int other);
-void FUN_00444d30(int object, int other);
+// They start at the first object, with the speed and the angle of the second.
+int StartLeafs(int source, int object);     // 0x00444620
+int StartMail(int source, int object);      // 0x004446c0
+int StartTrash(int source, int object);     // 0x00444800
+int StartBirds(int source, int object);     // 0x004448a0
+int StartPaper(int source, int object);     // 0x00444940
+int StartWheelDirt(int source, int object); // 0x004449e0
+int StartWheelWater(int source, int object); // 0x00444d30
 
 #endif

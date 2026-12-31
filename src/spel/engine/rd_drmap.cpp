@@ -4,6 +4,10 @@
 
 #define SOURCE "D:\\Work\\RED\\Engine\\prog\\rd_drmap.cpp"
 
+// GLOBAL: SPEL 0x00565aa0
+// g_waypointArray
+T_ARRAY<Waypoint> g_waypointArray("g_driver_map", "c_waypoint");
+
 // FUNCTION: SPEL 0x00478140
 int Waypoint::GetObject(int index)
 {

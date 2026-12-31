@@ -7,9 +7,11 @@
 #include "../dxdraw/initlib.h"
 #include "../engine/ifc_main.h"
 #include "../engine/object.h"
+#include "../engine/rd_main.h"
 #include "../engine/waypoint.h"
 #include "ai.h"
 #include "ai_radio.h"
+#include "car_race.h"
 #include "events.h"
 #include "gm_clock.h"
 #include "plr_car.h"
@@ -25,20 +27,21 @@ const int TRIGGER_COUNT = 58;
 // GLOBAL: SPEL 0x0054d048
 int g_isAtZeroChunk = 0;
 
+// The color changes once in so many frames.
 // GLOBAL: SPEL 0x0054e2f0
-int g_unk0x0054e2f0 = 0;
+int g_fogInterval = 0;
 
 // GLOBAL: SPEL 0x0054e2f4
-int g_unk0x0054e2f4 = 0;
+int g_fogFrame = 0;
 
 // GLOBAL: SPEL 0x0054e2f8
-int g_unk0x0054e2f8 = 0;
+int g_fogRed = 0;
 
 // GLOBAL: SPEL 0x0054e2fc
-int g_unk0x0054e2fc = 0;
+int g_fogGreen = 0;
 
 // GLOBAL: SPEL 0x0054e300
-int g_unk0x0054e300 = 0;
+int g_fogBlue = 0;
 
 // GLOBAL: SPEL 0x0054e304
 float g_unk0x0054e304 = 0;
@@ -92,7 +95,7 @@ void (*g_triggers[256])(int object) = {
 // FUNCTION: SPEL 0x00440770
 void FUN_00440770()
 {
-    StartAction(5, FUN_00428ef0, FUN_00428f00, FUN_004290a0);
+    StartAction(5, InitFogChange, UpdateFogChange, EndFogChange);
 }
 
 // Trigger 16.
@@ -101,13 +104,13 @@ void TriggerFog(int object)
 {
     if (g_playerObject == object)
     {
-        g_unk0x0054e2f8 = 0;
-        g_unk0x0054e2fc = 0;
-        g_unk0x0054e300 = 255;
+        g_fogRed = 0;
+        g_fogGreen = 0;
+        g_fogBlue = 255;
         g_unk0x0054e304 = 3.5f;
         g_unk0x0054e308 = 2000.0f;
-        g_unk0x0054e2f0 = 1;
-        g_unk0x0054e2f4 = 0;
+        g_fogInterval = 1;
+        g_fogFrame = 0;
     }
 }
 

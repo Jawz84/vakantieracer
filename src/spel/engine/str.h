@@ -1,0 +1,22 @@
+// A text that the library keeps itself. Defined in str.cpp; the names are ours.
+#ifndef STR_H
+#define STR_H
+
+#include "../dxdraw/initlib.h"
+#include "../t_array.h"
+
+class String
+{
+public:
+    String();                            // 0x0048ec90
+    ~String();                           // 0x0048eca0
+    String& operator=(const char* text); // 0x0048ecc0
+
+private:
+    char* m_text;
+    int m_isAllocated;
+    int m_size; // with the zero at the end
+    char m_unk0x0c[0x04];
+};
+
+#endif
