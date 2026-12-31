@@ -147,6 +147,44 @@ CDirtpiece::CDirtpiece(float lifeTime, float mass, Vector3* speed, Vector3* posi
 {
 }
 
+// FUNCTION: SPEL 0x00444390
+bool CDirtpiece::Move(float time, float ground)
+{
+    m_age += time;
+    if (m_age > m_lifeTime)
+        return false;
+    if (ground + 0.11f >= m_position.y)
+    {
+        if (fabs(m_speed.y) < 3.0)
+        {
+            m_rotation.x = 0.0f;
+            m_rotation.z = 0.0f;
+            m_position.y = ground + 0.1f;
+            m_speed.x = 0.0f;
+            m_speed.y = 0.0f;
+            m_speed.z = 0.0f;
+            return true;
+        }
+        m_position.y = ground + 0.12f;
+        m_speed.y = -(GetRandom(0.5f, 0.9f) * m_speed.y);
+        return true;
+    }
+    Vector3 force;
+    force.x = m_force.x;
+    force.y = m_force.y - m_mass * 150.0f;
+    force.z = m_force.z;
+    m_speed.x += force.x / m_mass * time;
+    m_speed.y += force.y / m_mass * time;
+    m_speed.z += force.z / m_mass * time;
+    m_position.x += m_speed.x * time;
+    m_position.y += m_speed.y * time;
+    m_position.z += m_speed.z * time;
+    m_rotation.x += GetRandom(-0.05f, 0.25f);
+    m_rotation.y += GetRandom(-0.05f, 0.25f);
+    m_rotation.z += GetRandom(-0.05f, 0.25f);
+    return true;
+}
+
 // FUNCTION: SPEL 0x00444500
 bool CDirtpiece::Update(float time, float ground)
 {

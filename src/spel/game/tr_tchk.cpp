@@ -111,21 +111,16 @@ void TriggerFog(int object)
     }
 }
 
-inline void SetFog(int isOn, int color, float start, float end)
-{
-    g_d3dDevice.EnableFog(isOn);
-    g_d3dDevice.SetFogColor(color);
-    g_d3dDevice.SetFogStart(start);
-    g_d3dDevice.SetFogEnd(end);
-}
-
 // Trigger 17.
 // FUNCTION: SPEL 0x004407e0
 void TriggerFogEnd(int object)
 {
     if (g_playerObject == object)
     {
-        SetFog(0, 0xc8c8ff, 3.5f, 1000.0f);
+        g_d3dDevice.EnableFog(0);
+        g_d3dDevice.SetFogColor(0xc8c8ff);
+        g_d3dDevice.SetFogStart(3.5f);
+        g_d3dDevice.SetFogEnd(1000.0f);
         g_isFogChanging = 0;
     }
 }
@@ -134,7 +129,12 @@ void TriggerFogEnd(int object)
 void StartFog()
 {
     if (g_unk0x0054cbc2)
-        SetFog(1, 0xb4b4c8, 3.5f, 1000.0f);
+    {
+        g_d3dDevice.EnableFog(1);
+        g_d3dDevice.SetFogColor(0xb4b4c8);
+        g_d3dDevice.SetFogStart(3.5f);
+        g_d3dDevice.SetFogEnd(1000.0f);
+    }
 }
 
 // Nothing calls it.
@@ -142,7 +142,12 @@ void StartFog()
 void StopFog()
 {
     if (g_unk0x0054cbc2)
-        SetFog(0, 0xb4b4c8, 3.5f, 1000.0f);
+    {
+        g_d3dDevice.EnableFog(0);
+        g_d3dDevice.SetFogColor(0xb4b4c8);
+        g_d3dDevice.SetFogStart(3.5f);
+        g_d3dDevice.SetFogEnd(1000.0f);
+    }
 }
 
 // FUNCTION: SPEL 0x004411f0

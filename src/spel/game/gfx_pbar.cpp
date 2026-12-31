@@ -11,8 +11,10 @@
 #include "../dxdraw/rcpcx.h"
 #include "../dxdraw/sprite.h"
 #include "../dxdraw/surface.h"
+#include "../engine/d3dev.h"
 #include "gfx_main.h"
 #include "gm_config.h"
+#include "overlay.h"
 #include "settings.h"
 
 #define SOURCE "D:\\Work\\RED\\Game\\prog\\gfx_pbar.cpp"
@@ -38,6 +40,13 @@ int g_isProgressStarted = 0;
 
 // GLOBAL: SPEL 0x0051f3a0
 int g_isMeasuring = 0;
+
+// How far the loading is, in percent.
+// GLOBAL: SPEL 0x0051f3a4
+int g_progress = 0;
+
+void ShowFrame(); // 0x00439c20
+void ShowWaitScreen();
 
 // FUNCTION: SPEL 0x0042e050
 void ReadSteps()
@@ -103,9 +112,40 @@ void EndProgress()
     g_isProgressStarted = 0;
 }
 
-// STUB: SPEL 0x0042e2c0
-void FUN_0042e2c0()
+// The next step of the loading: measures when it is reached, or shows how far the loading is.
+// main.cpp calls it handle_progress_bar in a message. It does not match yet, only because g_overlay is
+// not defined anywhere.
+// FUNCTION: SPEL 0x0042e2c0
+void ShowNextStep()
 {
+    if (g_isMeasuring)
+    {
+        if (g_nr_times_called < 0 || g_nr_times_called >= MAX_STEPS)
+            FatalError("%s (%d) g_nr_times_called incorrect: %d!", SOURCE, 226, g_nr_times_called);
+        g_stepTimes[g_nr_times_called] = GetTickCount() - g_loadStart;
+        g_nr_times_called++;
+    }
+    else
+    {
+        if (g_nr_times_called < 0 || g_nr_times_called >= MAX_STEPS)
+            FatalError("%s (%d) g_nr_times_called incorrect: %d!", SOURCE, 241, g_nr_times_called);
+        int percent = g_stepPercents[g_nr_times_called];
+        if (percent < 0)
+            percent = 0;
+        else if (percent > 100)
+            percent = 100;
+        g_progress = percent;
+        ShowWaitScreen();
+        int error = GetDevice()->BeginScene();
+        if (error)
+            FatalError(" %s(%d) : D3DError Begin Scene : %s\n", SOURCE, 262, GetDirect3DError(error));
+        g_overlay.Draw();
+        error = GetDevice()->EndScene();
+        if (error)
+            FatalError(" %s(%d) : D3DError End Scene : %s\n", SOURCE, 267, GetDirect3DError(error));
+        ShowFrame();
+        g_nr_times_called++;
+    }
 }
 
 // The picture of the stage, over the whole screen.

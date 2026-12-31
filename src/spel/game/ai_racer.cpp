@@ -64,6 +64,12 @@ bool g_isFreezeWanted = false;
 // GLOBAL: SPEL 0x00516ade
 bool g_isFrozen = false;
 
+// CloseGame calls it first. There is nothing in it.
+// FUNCTION: SPEL 0x0040f990
+void CloseRacers()
+{
+}
+
 // Nothing that was found calls it.
 // FUNCTION: SPEL 0x0040f9a0
 void SetSavedSpeeds(float speed)

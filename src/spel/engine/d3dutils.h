@@ -21,7 +21,7 @@ Vector3 GetAxisZ(const D3DMATRIX& matrix);
 void SetAxisX(D3DMATRIX& matrix, Vector3 axis);
 void SetAxisY(D3DMATRIX& matrix, Vector3 axis);
 void SetAxisZ(D3DMATRIX& matrix, Vector3 axis);
-D3DMATRIX MultiplyMatrices(const D3DMATRIX& first, const D3DMATRIX& second); // 0x00486c80
+D3DMATRIX MultiplyMatrices(const D3DMATRIX& first, const D3DMATRIX& second);
 Vector3 RotateVector(const Vector3& vector, const D3DMATRIX& matrix);
 D3DMATRIX TransposeMatrix(const D3DMATRIX& matrix);
 void ScaleMatrix(D3DMATRIX& matrix, Vector3 scale);
