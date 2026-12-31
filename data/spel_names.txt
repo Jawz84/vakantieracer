@@ -302,6 +302,8 @@
 004566c0|input_keyboard|ours|steering, throttle and brake from the keyboard
 00456b60|input_analog|ours|steering, throttle and brake from a joystick or wheel
 00466010|hud_exception_create|ours|creates a CHudException with its message
+00466340|hud_manager_create|ours|creates the overlay manager: no root yet, texture filtering and alpha blending on
+004663f0|hud_manager_destroy|ours|deletes the overlay's root and its fonts
 00466530|hud_manager_init|ours|sets the view vectors, creates the overlay root "Screen" and the projection matrix
 004667d0|hud_add_animated_element|ours|creates an element, adds it to a composite and gives it an animation
 00466800|hud_add_element|ours|creates an element (CHudElement) and adds it to a composite

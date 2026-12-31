@@ -8,10 +8,13 @@
 #include "hud_object.h"
 #include "hud_string.h"
 
+// VTABLE: SPEL 0x004e0bb0
 class CHudManager
 {
 public:
-    void Init(); // 0x00466530
+    CHudManager();          // 0x00466340
+    virtual ~CHudManager(); // 0x004663f0
+    void Init();            // 0x00466530
     // 0x004667d0
     CHudElement* AddElement(CHudComposite* parent, const std::string& animation, const std::string& name);
     CHudElement* AddElement(CHudComposite* parent, const std::string& name);     // 0x00466800
@@ -39,7 +42,6 @@ private:
     void BeginDraw(D3DMATRIX* view, D3DMATRIX* projection, int* unk3, int* unk4); // 0x00468340
     void EndDraw(D3DMATRIX* view, D3DMATRIX* projection, int* unk3, int* unk4);   // 0x00468590
 
-    char m_unk0x00[0x04];
     CHudComposite* m_root;            // 0x04, named "Screen"
     CHudList<CHudFont*> m_fonts;      // 0x08
     Container<CHudString*> m_strings; // 0x10
@@ -50,5 +52,8 @@ private:
     bool m_isColored;                 // 0x8a
     bool m_isAlphaBlendOn;            // 0x8b: only with m_isColored
 };
+
+// SYNTHETIC: SPEL 0x004687d0
+// ??_GCHudManager@@UAEPAXI@Z
 
 #endif

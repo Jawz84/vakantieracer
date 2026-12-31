@@ -19,6 +19,26 @@ extern const float g_unk0x4e0ba8 = 0.75f;
 // GLOBAL: SPEL 0x004e0bac
 extern const float g_unk0x4e0bac = 1.0f;
 
+// FUNCTION: SPEL 0x00466340
+CHudManager::CHudManager() : m_root(NULL), m_isColored(false), m_isAlphaBlendOn(true)
+{
+    m_isTextureFilterOn = true;
+}
+
+// The manager owns the root and the fonts; the strings belong to the composites.
+// FUNCTION: SPEL 0x004663f0
+CHudManager::~CHudManager()
+{
+    delete m_root;
+    m_root = NULL;
+
+    int count = m_fonts.GetCount();
+    for (int i = 0; i < count; i++) {
+        delete m_fonts[i];
+        m_fonts[i] = NULL;
+    }
+}
+
 // FUNCTION: SPEL 0x00466530
 void CHudManager::Init()
 {
@@ -319,5 +339,17 @@ CHudPropString::CHudPropString(const std::string& name, int length, CHudFont* fo
 
 // It lies between CInputManager.cpp and CKeyboardDevice.cpp, so it is probably the code of a template that
 // both use.
+// TEMPLATE: SPEL 0x004687f0
+// ??1?$CHudList@PAVCHudFont@@@@QAE@XZ
+
+// TEMPLATE: SPEL 0x00468830
+// ??1?$Container@PAVCHudString@@@@QAE@XZ
+
+// VTABLE: SPEL 0x004e0bb4
+// class Container<CHudString *>
+
+// VTABLE: SPEL 0x004e0bc4
+// class CHudList<CHudFont *>
+
 // TEMPLATE: SPEL 0x004b3b50
 // ?Add@?$Container@PAVCHudString@@@@QAEAAPAVCHudString@@ABQAV2@@Z
