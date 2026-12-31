@@ -16,6 +16,7 @@ struct ObjectType
 
     int GetMesh();
     int FindMesh();
+    int GetTexture();
     void Update();
     void UpdateMatrix();
     void Draw();
@@ -54,6 +55,7 @@ extern T_ARRAY<ObjectType> g_objectTypeArray; // 0x0058abf0
 void SetRotationOrder(int order);
 int AllocateObjectTypes(int count);
 void DeleteObjectType(int type);
+void DeleteObjectTypes();
 int CreateMeshType(int mesh, int texture, int (*handler)());
 int CreateMeshType(Vector3 position, Vector3 angle, int mesh, int texture, int (*handler)());
 int CreateObjectType(int list, int index, int (*handler)());

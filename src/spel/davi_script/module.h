@@ -6,11 +6,14 @@
 
 #include "symbol.h"
 
+class ScriptFunction;
+
 class ScriptSymbolList : public std::vector<ScriptSymbol*>
 {
 public:
     ScriptSymbolList();
-    ~ScriptSymbolList(); // 0x004a4e60
+    ~ScriptSymbolList();  // 0x004a4e60
+    void Unk0x004b80b0(); // does nothing
 
     void Add(ScriptSymbol* symbol)
     {
@@ -38,6 +41,8 @@ public:
     virtual void Read(std::istream& in, ScriptLinks& links, ScriptSymbol* parent, short index); // 0x004a3e20
     virtual std::ostream& Print(std::ostream& out) const;                                       // 0x004a3d50
 
+    ScriptSymbol* GetMember(int index) const { return m_members.at(index); }
+    ScriptSymbol* GetMethod(int index) const { return m_methods.at(index); }
     ScriptSymbol* FindMethod(const std::string& name) const; // 0x004a4040
 
 private:
@@ -56,6 +61,9 @@ public:
     virtual std::ostream& Print(std::ostream& out) const; // 0x004a4400
     void Load(std::istream& in);                          // 0x004a4300
 
+    ScriptSymbol* GetClass(int index) const { return m_classes.at(index); }
+    ScriptSymbol* GetFunction(int index) const { return m_functions.at(index); }
+    ScriptSymbol* GetGlobal(int index) const { return m_globals.at(index); }
     ScriptClass* FindClass(const std::string& name) const;       // 0x004a4590
     ScriptFunction* FindFunction(const std::string& name) const; // 0x004a45a0
 

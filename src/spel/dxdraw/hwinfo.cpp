@@ -6,6 +6,7 @@
 
 #include <ddraw.h>
 
+#include "hwinfo.h"
 #include "initlib.h"
 
 #define SOURCE "C:\\libraries\\dxdraw\\Hwinfo.cpp"
@@ -106,6 +107,36 @@ int g_driverCount = 0;
 
 // GLOBAL: SPEL 0x005908fc
 int g_driverListIsMade = 0;
+
+// GLOBAL: SPEL 0x00590900
+int g_nextDrive = 0;
+
+// FUNCTION: SPEL 0x0049a220
+int FindNextCdromDrive(int isFromStart)
+{
+    if (isFromStart == 1)
+    {
+        g_nextDrive = 0;
+        return 1;
+    }
+    if (!g_driveListIsMade)
+        FatalError(" s(%d) : error attempting to find cdrom before drive list was made\n", SOURCE, 62);
+    while (1)
+    {
+        if (g_nextDrive == g_driveCount)
+        {
+            g_nextDrive = 0;
+            return -1;
+        }
+        if (g_drives[g_nextDrive].m_type == DRIVE_TYPE_CDROM)
+        {
+            g_nextDrive++;
+            return g_nextDrive + 'A' - 1;
+        }
+        g_nextDrive++;
+    }
+    return -1;
+}
 
 // FUNCTION: SPEL 0x0049a2a0
 int MakeDriveList(int count)

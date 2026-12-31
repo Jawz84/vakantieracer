@@ -5,7 +5,7 @@
 // FatalError gets the path and the line of the original source, so they are written out here.
 #include "../dxdraw/initlib.h"
 #include "car_snd.h"
-#include "cm_main.h"
+#include "cm_plr.h"
 #include "events.h"
 #include "paths.h"
 #include "plr_car.h"

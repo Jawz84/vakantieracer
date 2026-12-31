@@ -47,6 +47,34 @@ void JumpInstruction::Read(std::istream& in, ScriptLinks& links)
     ReadInt(in, m_target);
 }
 
+// The condition is a comparison of two values on the stack or, without a type, a number on it.
+inline bool JumpInstruction::Test(ScriptFrame& frame) const
+{
+    if (m_type != SCRIPT_VOID)
+        return frame.m_stack->Compare(m_type, m_operator);
+    else
+        return frame.m_stack->PopInt() != 0;
+}
+
+// FUNCTION: SPEL 0x004ae5b0
+void JumpInstruction::Execute(ScriptFrame& frame)
+{
+    switch (m_condition)
+    {
+    case JUMP_IF_TRUE:
+        if (Test(frame))
+            frame.m_next = m_target;
+        break;
+    case JUMP_IF_FALSE:
+        if (!Test(frame))
+            frame.m_next = m_target;
+        break;
+    case JUMP_ALWAYS:
+        frame.m_next = m_target;
+        break;
+    }
+}
+
 // FUNCTION: SPEL 0x004ae650
 void JumpInstruction::Describe(std::string& operation, std::string& operands) const
 {

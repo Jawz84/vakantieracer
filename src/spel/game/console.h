@@ -15,10 +15,11 @@
 class Console
 {
 public:
-    Console();             // 0x00457690
-    virtual ~Console();    // 0x004577f0
-    virtual void Init();   // 0x00458090
+    Console();
+    virtual ~Console();
+    virtual void Init(); // 0x00458090
 
+    void BindKeys();
     CKeyboardDevice* GetKeyboard();
     void UpdateActive();
     void ReadInput();
@@ -34,9 +35,14 @@ protected:
     int m_current; // the line that the up and down keys last put in the input
     bool m_isActive;
     CKeyboardDevice* m_keyboard;
+
+public:
     RVars m_variables;
 };
 
 #pragma pack(pop)
+
+// SYNTHETIC: SPEL 0x00458f30
+// ??_GConsole@@UAEPAXI@Z
 
 #endif

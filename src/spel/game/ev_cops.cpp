@@ -13,11 +13,12 @@
 
 #include "../dxdraw/initlib.h"
 #include "../engine/camera.h"
-#include "../engine/ifc_main.h"
 #include "../engine/object.h"
+#include "../engine/rd_main.h"
 #include "../engine/waypoint.h"
 #include "ai_radio.h"
 #include "cm_main.h"
+#include "cm_plr.h"
 #include "events.h"
 #include "gm_body.h"
 #include "plr_car.h"
@@ -136,7 +137,7 @@ int PlayArrestSample()
 // FUNCTION: SPEL 0x004284d0
 void PlaceArrestCamera()
 {
-    int camera = g_cameraNumbers[ARREST_CAMERA];
+    int camera = g_raceCameras.m_numbers[ARREST_CAMERA];
     Vector3 position, direction;
 
     g_cameras[camera].LockTarget(g_objects[g_playerObject].m_type, Vector3(0.0f, 20.0f, 0.0f));

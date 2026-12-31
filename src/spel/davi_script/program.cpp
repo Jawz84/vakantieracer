@@ -2,9 +2,16 @@
 // file; its name and all the names in it are ours.
 #include <fstream>
 
+#include "function.h"
 #include "log.h"
 #include "program.h"
 #include "unit.h"
+
+// The original has one function for this and Bounds::Bounds of Mesh.cpp, 0x0048c090.
+ScriptProgram::ScriptProgram()
+{
+    m_unit = 0;
+}
 
 // FUNCTION: SPEL 0x0049d8f0
 void ScriptProgram::Load(const std::string& file, ScriptItems& items)
@@ -62,7 +69,7 @@ ScriptFunction* ScriptProgram::FindMethod(const std::string& className, const st
     if (!scriptClass)
         throw "Davi-script: GetEvHndl: unknown class '" + className + "'";
     ScriptSymbol* symbol = scriptClass->FindMethod(name);
-    if (symbol && symbol->m_tag == TAG_METHOD && ((ScriptFunction*)symbol)->IsEventHandler())
+    if (symbol && symbol->m_tag == TAG_METHOD && ((ScriptFunction*)symbol)->HasCode())
         return (ScriptFunction*)symbol;
     return 0;
 }

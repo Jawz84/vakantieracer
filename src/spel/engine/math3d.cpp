@@ -5,10 +5,6 @@
 
 #define SOURCE "C:\\libraries\\dx3d\\Math3d.cpp"
 
-// The whole game uses this one; that it is in this file is a guess.
-// GLOBAL: SPEL 0x004e0db8
-extern const float PI = 3.1415927f;
-
 // GLOBAL: SPEL 0x00508db0
 int g_sineCount = 1024;
 
@@ -109,8 +105,8 @@ void InitMath3d(int count)
         FatalError(" %s(%d) : error allocating cos/sin table\n", SOURCE, 115);
     for (int i = 0; i < g_sineCount; i++)
     {
-        g_sines[i] = (float)sin((float)i / g_sineCount * 6.2831853f);
-        g_cosines[i] = (float)cos((float)i / g_sineCount * 6.2831853f);
+        g_sines[i] = (float)sin((float)i / g_sineCount * TWO_PI);
+        g_cosines[i] = (float)cos((float)i / g_sineCount * TWO_PI);
     }
     g_isMath3dReady = 1;
     g_identityMatrix = GetIdentityMatrix();

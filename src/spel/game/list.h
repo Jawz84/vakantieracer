@@ -37,9 +37,16 @@ public:
         return m_items.front();
     }
 
-    void Add(const T& item)
+    // Gives the index of the new item.
+    int Add(const T& item)
     {
         m_items.push_back(item);
+        return m_items.size() - 1;
+    }
+
+    void AddFirst(const T& item)
+    {
+        m_items.push_front(item);
     }
 
     void Remove(int index)
@@ -50,6 +57,12 @@ public:
     T& operator[](int index)
     {
         return *GetPosition(index);
+    }
+
+    T& Get(int index)
+    {
+        std::list<T>::iterator position = GetPosition(index);
+        return *position;
     }
 
 private:

@@ -26,6 +26,11 @@ ScriptValue ScriptArgs::Get(int index) const
     return at(index);
 }
 
+// FUNCTION: SPEL 0x0049d510
+ScriptArgs::~ScriptArgs()
+{
+}
+
 // Template code of <vector> for the arguments.
 // TEMPLATE: SPEL 0x0049d550
 // ?_Destroy@?$vector@VScriptValue@@V?$allocator@VScriptValue@@@std@@@std@@IAEXPAVScriptValue@@0@Z

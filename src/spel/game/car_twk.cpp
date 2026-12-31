@@ -643,12 +643,12 @@ void PrintSpeedMenu()
 {
     ClearLines();
     PrintText(0, 0, 0, "Racer Speed Tweak Menu");
-    PrintText(0, 20, 40, "Max speed gear 1: %f", g_aiCarData[g_tweakedCar].m_maxSpeed[0]);
-    PrintText(0, 20, 60, "Max speed gear 2: %f", g_aiCarData[g_tweakedCar].m_maxSpeed[1]);
-    PrintText(0, 20, 80, "Max speed gear 3: %f", g_aiCarData[g_tweakedCar].m_maxSpeed[2]);
-    PrintText(0, 20, 100, "Max speed gear 4: %f", g_aiCarData[g_tweakedCar].m_maxSpeed[3]);
-    PrintText(0, 20, 120, "Max speed gear 5: %f", g_aiCarData[g_tweakedCar].m_maxSpeed[4]);
-    PrintText(0, 20, 140, "Max speed gear 6: %f", g_aiCarData[g_tweakedCar].m_maxSpeed[5]);
+    PrintText(0, 20, 40, "Max speed gear 1: %f", g_aiCarData[g_tweakedCar].m_maxSpeed[1][0]);
+    PrintText(0, 20, 60, "Max speed gear 2: %f", g_aiCarData[g_tweakedCar].m_maxSpeed[1][1]);
+    PrintText(0, 20, 80, "Max speed gear 3: %f", g_aiCarData[g_tweakedCar].m_maxSpeed[1][2]);
+    PrintText(0, 20, 100, "Max speed gear 4: %f", g_aiCarData[g_tweakedCar].m_maxSpeed[1][3]);
+    PrintText(0, 20, 120, "Max speed gear 5: %f", g_aiCarData[g_tweakedCar].m_maxSpeed[1][4]);
+    PrintText(0, 20, 140, "Max speed gear 6: %f", g_aiCarData[g_tweakedCar].m_maxSpeed[1][5]);
 }
 
 // FUNCTION: SPEL 0x00422470
@@ -661,30 +661,30 @@ void SpeedMenu()
     {
         if (IsKeyDown(VK_ADD))
         {
-            g_aiCarData[g_tweakedCar].m_maxSpeed[item] += 1.0f;
+            g_aiCarData[g_tweakedCar].m_maxSpeed[1][item] += 1.0f;
             PrintText(0, 20, item * 20 + 40, "Max speed gear %d: %f", item + 1,
-                      g_aiCarData[g_tweakedCar].m_maxSpeed[item]);
+                      g_aiCarData[g_tweakedCar].m_maxSpeed[1][item]);
             WaitForRelease(VK_ADD);
         }
         if (IsKeyDown(VK_SUBTRACT))
         {
-            g_aiCarData[g_tweakedCar].m_maxSpeed[item] -= 1.0f;
+            g_aiCarData[g_tweakedCar].m_maxSpeed[1][item] -= 1.0f;
             PrintText(0, 20, item * 20 + 40, "Max speed gear %d: %f", item + 1,
-                      g_aiCarData[g_tweakedCar].m_maxSpeed[item]);
+                      g_aiCarData[g_tweakedCar].m_maxSpeed[1][item]);
             WaitForRelease(VK_SUBTRACT);
         }
         if (IsKeyDown(VK_LEFT))
         {
-            g_aiCarData[g_tweakedCar].m_maxSpeed[item] -= 10.0f;
+            g_aiCarData[g_tweakedCar].m_maxSpeed[1][item] -= 10.0f;
             PrintText(0, 20, item * 20 + 40, "Max speed gear %d: %f", item + 1,
-                      g_aiCarData[g_tweakedCar].m_maxSpeed[item]);
+                      g_aiCarData[g_tweakedCar].m_maxSpeed[1][item]);
             WaitForRelease(VK_LEFT);
         }
         if (IsKeyDown(VK_RIGHT))
         {
-            g_aiCarData[g_tweakedCar].m_maxSpeed[item] += 10.0f;
+            g_aiCarData[g_tweakedCar].m_maxSpeed[1][item] += 10.0f;
             PrintText(0, 20, item * 20 + 40, "Max speed gear %d: %f", item + 1,
-                      g_aiCarData[g_tweakedCar].m_maxSpeed[item]);
+                      g_aiCarData[g_tweakedCar].m_maxSpeed[1][item]);
             WaitForRelease(VK_RIGHT);
         }
         if (IsKeyDown(VK_UP))
@@ -716,12 +716,12 @@ void PrintAccelerationMenu()
 {
     ClearLines();
     PrintText(0, 0, 0, "Racer Acceleration Menu");
-    PrintText(0, 20, 40, "Acceleration gear 1: %f", g_aiCarData[g_tweakedCar].m_acceleration[0]);
-    PrintText(0, 20, 60, "Acceleration gear 2: %f", g_aiCarData[g_tweakedCar].m_acceleration[1]);
-    PrintText(0, 20, 80, "Acceleration gear 3: %f", g_aiCarData[g_tweakedCar].m_acceleration[2]);
-    PrintText(0, 20, 100, "Acceleration gear 4: %f", g_aiCarData[g_tweakedCar].m_acceleration[3]);
-    PrintText(0, 20, 120, "Acceleration gear 5: %f", g_aiCarData[g_tweakedCar].m_acceleration[4]);
-    PrintText(0, 20, 140, "Acceleration gear 6: %f", g_aiCarData[g_tweakedCar].m_acceleration[5]);
+    PrintText(0, 20, 40, "Acceleration gear 1: %f", g_aiCarData[g_tweakedCar].m_acceleration[1][0]);
+    PrintText(0, 20, 60, "Acceleration gear 2: %f", g_aiCarData[g_tweakedCar].m_acceleration[1][1]);
+    PrintText(0, 20, 80, "Acceleration gear 3: %f", g_aiCarData[g_tweakedCar].m_acceleration[1][2]);
+    PrintText(0, 20, 100, "Acceleration gear 4: %f", g_aiCarData[g_tweakedCar].m_acceleration[1][3]);
+    PrintText(0, 20, 120, "Acceleration gear 5: %f", g_aiCarData[g_tweakedCar].m_acceleration[1][4]);
+    PrintText(0, 20, 140, "Acceleration gear 6: %f", g_aiCarData[g_tweakedCar].m_acceleration[1][5]);
 }
 
 // FUNCTION: SPEL 0x004227f0
@@ -734,16 +734,16 @@ void AccelerationMenu()
     {
         if (IsKeyDown(VK_ADD))
         {
-            g_aiCarData[g_tweakedCar].m_acceleration[item] += 0.01f;
+            g_aiCarData[g_tweakedCar].m_acceleration[1][item] += 0.01f;
             PrintText(0, 20, item * 20 + 40, "Acceleration gear %d: %f", item + 1,
-                      g_aiCarData[g_tweakedCar].m_acceleration[item]);
+                      g_aiCarData[g_tweakedCar].m_acceleration[1][item]);
             WaitForRelease(VK_ADD);
         }
         if (IsKeyDown(VK_SUBTRACT))
         {
-            g_aiCarData[g_tweakedCar].m_acceleration[item] -= 0.01f;
+            g_aiCarData[g_tweakedCar].m_acceleration[1][item] -= 0.01f;
             PrintText(0, 20, item * 20 + 40, "Acceleration gear %d: %f", item + 1,
-                      g_aiCarData[g_tweakedCar].m_acceleration[item]);
+                      g_aiCarData[g_tweakedCar].m_acceleration[1][item]);
             WaitForRelease(VK_SUBTRACT);
         }
         if (IsKeyDown(VK_UP))
@@ -775,7 +775,7 @@ void IncreaseSpeed()
 {
     for (int car = 0; car < CAR_COUNT; car++)
         for (int gear = 0; gear < 6; gear++)
-            g_aiCarData[car].m_maxSpeed[gear] *= 1.05f;
+            g_aiCarData[car].m_maxSpeed[1][gear] *= 1.05f;
 }
 
 // FUNCTION: SPEL 0x004229d0
@@ -783,7 +783,7 @@ void DecreaseSpeed()
 {
     for (int car = 0; car < CAR_COUNT; car++)
         for (int gear = 0; gear < 6; gear++)
-            g_aiCarData[car].m_maxSpeed[gear] *= 0.95f;
+            g_aiCarData[car].m_maxSpeed[1][gear] *= 0.95f;
 }
 
 // FUNCTION: SPEL 0x00422a00

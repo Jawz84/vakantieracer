@@ -12,18 +12,26 @@
 #include "../engine/object.h"
 #include "../engine/timing.h"
 #include "cm_main.h"
+#include "cm_plr.h"
 #include "events.h"
 #include "plr_car.h"
 
 #define SOURCE "D:\\Work\\RED\\Game\\prog\\ev_g_ovr.cpp"
 
-// A text that flies into the picture.
+// A text that flies into the picture. Nothing calls the functions that make and draw it.
 struct FlyingText
 {
     int m_isInitted;
     int m_isVisible;
-    char m_unk0x08[0x04];
+    int m_isLeaving;
     IDirectDrawSurface* m_surface;
+    IDirectDrawSurface* m_screen;
+    int m_width;
+    int m_height;
+    int m_y;
+    int m_stepCount;
+    int m_step;
+    char m_text[20];
 };
 
 // 0 when the car is broken, 1 when the time is over and 2 after the third arrest.
@@ -54,7 +62,7 @@ Vector3 g_orbitOffset;
 void PlaceGameOverCamera()
 {
     int from = g_cameraKind;
-    int to = g_cameraNumbers[ARREST_CAMERA];
+    int to = g_raceCameras.m_numbers[ARREST_CAMERA];
     Vector3 position, target;
 
     if (g_cameras[from].m_position_lock)
@@ -123,7 +131,7 @@ void InitGameOver()
 
     g_orbitSteps = (int)(8.0f / g_timing.GetUnk0x0c());
     g_unk0x0051a110 = 0;
-    Vector3 offset = g_cameras[g_cameraNumbers[g_cameraKind]].GetPositionLockOffset();
+    Vector3 offset = g_cameras[g_raceCameras.m_numbers[g_cameraKind]].GetPositionLockOffset();
     g_orbitOffset = offset;
     g_orbitAngle = -1024;
     g_orbitDistance = (float)sqrt(offset.x * offset.x + offset.z * offset.z);

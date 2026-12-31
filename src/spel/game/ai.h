@@ -19,10 +19,8 @@ struct TacticStep
     int m_value;
 };
 
-struct AiRecord
+struct AiState
 {
-    void Reset(int state); // 0x00406000
-
     int m_object;
     int m_state;
     int m_step;
@@ -39,36 +37,64 @@ struct AiRecord
     float m_unk0x58;
     float m_stateTime;
     float m_unk0x60;
-    char m_unk0x64[0x68 - 0x64];
+    float m_unk0x64; // how long the car still slides to a stop sideways, in seconds
     float m_unk0x68;
-    int m_character; // bits: 8 irritating, 0x10 aggressive, 0x20 pushing
+    int m_character; // bits: 1 novice, 2 normal, 4 skilled, 8 irritating, 0x10 aggressive, 0x20 pushing
+};
+
+// Where a car is on its way.
+struct AiWay
+{
+    void ResetWay(int record); // 0x0040df20
+
     int m_waypoint; // that it drives to
     int m_chunk;
     int m_previousChunk;
     int m_lapTrigger; // the last one of the triggers 14 and 15
     float m_maxSpeed; // from the last speed trigger
+};
+
+// How a car drives.
+struct AiCar
+{
+    void ResetCar(); // 0x00401080
+
     int m_car; // its record in g_aiCarData
     float m_steer; // from -100 to 100
     float m_unk0x8c; // the throttle, up to 100
     float m_unk0x90; // the brake
     int m_unk0x94; // 1 while the step HANDBRAKE turns the car
     int m_gear;
-    char m_unk0x9c[0xac - 0x9c];
+    float m_slideTime; // how long it slides, up to 1 second
+    float m_slideTurn; // how far it has turned in that time
+    float m_slideStart; // its direction when it started to slide
+    int m_unk0xa8;
     int m_isStopped; // it has braked until it stood still
     float m_unk0xb0; // how fast the throttle opens
     float m_skill;
-    char m_unk0xb8[0xbc - 0xb8];
+    float m_unk0xb8;
+};
+
+struct AiDriver : AiWay, AiCar
+{
+};
+
+// The first 6 are the opponents. How the parts divide the members is a guess; the functions that reset
+// them need it.
+struct AiRecord : AiState, AiDriver
+{
+    void Reset(int state); // 0x00406000
 };
 
 // How an opponent is doing in the race.
 struct Racer
 {
     int m_unk0x00;
-    int m_unk0x04;
+    int m_time; // when it finished, in milliseconds
     int m_position; // 0 is the first
     int m_object;
     int m_isFinished;
-    char m_unk0x14[0x18 - 0x14];
+    int m_unk0x14;
     float m_damageValues[DAMAGE_REGION_COUNT];
     int m_damageMeshes[DAMAGE_REGION_COUNT];
 };
@@ -97,6 +123,7 @@ extern TrafficRecord g_trafficCars[TRAFFIC_COUNT]; // 0x005158c0
 extern Racer g_racers[OPPONENT_COUNT];             // 0x004f3e10
 extern int g_opponentCount;                        // 0x005166c8
 extern int g_playerPosition;                       // 0x0054d03c
+extern int g_pastPlaces[OPPONENT_COUNT + 1][20];   // 0x005168ac: in each 5% of the race, -1 for not yet known
 extern float g_stopSpeed;                          // 0x00515860
 extern float g_chaseTimeEasy;                      // 0x00515864
 extern float g_chaseTimeHard;                      // 0x00515868
@@ -114,19 +141,24 @@ extern float g_slowDownFactor;                     // 0x005158ac
 extern float g_speedUpFactor;                      // 0x005158b0
 extern bool g_isFrozenByKey;                       // 0x00516adc
 
-void DriveAiCar(int record);                        // 0x00401c50
-int GetBearing(int object, Vector3 position);       // 0x00401e20
-void InitCops();                                    // 0x00403710
-int UpdateCop(int object);                          // 0x00403370
-int GetChunkDifference(int a, int b);               // 0x00404280
-void FreeAiRecord(int record);                      // 0x004066b0
-int FindAiRecord(int object);                       // 0x00406720
-int IsMovedForward(int from, int to);               // 0x00408e30
-int FindTraffic(int object);                        // 0x0040b990
-int GetWaypointDirection(int object, int waypoint); // 0x0040f500
-void SetSiren(int object, int on);                  // 0x00414db0
-int IsOnOwnSide(int object);                        // 0x00419750
-void StartOpponentTimers();                        // 0x0041d5a0
+void DriveAiCar(int record);                         // 0x00401c50
+int GetBearing(int object, Vector3 position);        // 0x00401e20
+void InitCops();                                     // 0x00403710
+int UpdateCop(int object);                           // 0x00403370
+int AddWaitingCop(int object, int path);             // 0x00406600
+int GetChunkDifference(int a, int b);                // 0x00404280
+void FreeAiRecord(int record);                       // 0x004066b0
+int FindAiRecord(int object);                        // 0x00406720
+int IsPathInUse(int path);                           // 0x00406750
+int HandleRacer(int object);                         // 0x0040f9e0
+int GetNextWaypoint(int waypoint, int* laneModifier); // 0x00408b60
+int IsMovedForward(int from, int to);                // 0x00408e30
+int FindTraffic(int object);                         // 0x0040b990
+int GetWaypointDirection(int object, int waypoint);  // 0x0040f500
+int DropOnGround(int object);                        // 0x0041c9b0
+void SetSiren(int object, int on);                   // 0x00414db0
+Vector3 GetSubObjectPosition(int object, int index); // 0x00419680
+int IsOnOwnSide(int object);                         // 0x00419750
 
 void SetFreezeWanted(bool isFreezeWanted);
 bool AreRacersFrozen();

@@ -12,12 +12,15 @@
 #include <math.h>
 #include <stdlib.h>
 
+#include "../engine/mesh.h"
 #include "../engine/object.h"
 #include "../engine/timing.h"
 #include "ai.h"
 #include "car_data.h"
 #include "plr_car.h"
 #include "settings.h"
+
+void AddForces(int object, float throttle, float brake, float steer); // 0x00419360
 
 // How much the player's car skids, 0 to 10.
 // GLOBAL: SPEL 0x00516e14
@@ -53,15 +56,20 @@ float g_odometer = 0;
 
 float GetPlayerAcceleration(int object, int gear, float* part); // 0x004168a0
 
+inline float& AiCarData::GetMaxSpeed(int gear)
+{
+    return m_maxSpeed[g_gearboxLevel][gear];
+}
+
 // Gives the acceleration of an AI car in its gear, and how far it is to that gear's top speed.
 // FUNCTION: SPEL 0x004169a0
 float GetAiAcceleration(int record, float* part)
 {
     int car = g_aiRecords[record].m_car;
     int gear = g_aiRecords[record].m_gear;
-    float speed = g_objects[g_aiRecords[record].m_object].m_speed / g_aiCarData[car].m_maxSpeed[gear];
+    float speed = g_objects[g_aiRecords[record].m_object].m_speed / g_aiCarData[car].m_maxSpeed[1][gear];
     *part = speed;
-    return (1.0f - speed) * g_aiCarData[car].m_acceleration[gear];
+    return (1.0f - speed) * g_aiCarData[car].m_acceleration[1][gear];
 }
 
 // Lets an AI car roll back to level like a spring, and shakes it more when it drives faster.
@@ -251,7 +259,7 @@ void Accelerate(int record)
     g_aiRecords[record].m_gear = -1;
     for (int gear = 0; gear < 5; gear++)
     {
-        if (g_aiCarData[car].m_maxSpeed[gear] * g_aiCarData[car].m_gearUp > g_objects[object].m_speed)
+        if (g_aiCarData[car].m_maxSpeed[1][gear] * g_aiCarData[car].m_gearUp > g_objects[object].m_speed)
         {
             g_aiRecords[record].m_gear = gear;
             acceleration = GetAiAcceleration(record, &part);
@@ -592,12 +600,12 @@ Vector3 GetSubObjectPosition(int object, int index)
 float GetWidth(int object)
 {
     int mesh = g_objects[object].GetMesh();
-    return (g_meshes[mesh].m_corners[6].x - g_meshes[mesh].m_corners[0].x) * 0.1f;
+    return (g_meshes[mesh].m_bounds.m_corners[6].x - g_meshes[mesh].m_bounds.m_corners[0].x) * 0.1f;
 }
 
 // FUNCTION: SPEL 0x00419710
 float GetLength(int object)
 {
     int mesh = g_objects[object].GetMesh();
-    return (g_meshes[mesh].m_corners[6].z - g_meshes[mesh].m_corners[0].z) * 0.1f;
+    return (g_meshes[mesh].m_bounds.m_corners[6].z - g_meshes[mesh].m_bounds.m_corners[0].z) * 0.1f;
 }

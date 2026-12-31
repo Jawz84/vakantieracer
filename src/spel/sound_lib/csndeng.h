@@ -26,6 +26,8 @@ public:
     void GetListener(D3DMATRIX* matrix, D3DVECTOR* velocity);
     void SetListener(const D3DMATRIX* matrix, const D3DVECTOR* velocity);
 
+    int AddSource(const char* name) { return m_sources.Add(name); }
+
     static const float s_speedOfSound;
     static const float s_version;
 
@@ -37,5 +39,8 @@ public:
     D3DVECTOR m_listenerVelocity;
     int m_masterVolume; // 0 to 100
 };
+
+// SYNTHETIC: SPEL 0x00472210
+// ??_GCSndEngine@@UAEPAXI@Z
 
 #endif

@@ -14,6 +14,9 @@ enum Screen
     SCREEN_BUFFER
 };
 
+extern int g_frontPitch;                   // 0x0058b3f4: in bytes, as the two below
+extern int g_backPitch;                    // 0x0058b460
+extern int g_bufferPitch;                  // 0x0058b470
 extern IDirectDrawSurface* g_frontSurface; // 0x0058b474
 extern IDirectDrawSurface* g_backSurface;  // 0x0058b478
 extern int g_canLockFront;                 // 0x0058b484
@@ -33,5 +36,7 @@ IDirectDrawSurface* CreateSurface(int width, int height, int capabilities);     
 IDirectDrawSurface* CreateSurface(int width, int height, int capabilities, DDPIXELFORMAT* format); // 0x00492060
 int CanLockScreen(int screen);                                                                      // 0x00492100
 void ClearSurface(IDirectDrawSurface* surface, int color);                                          // 0x004921c0
+
+void ShowBackScreen(); // 0x004916b0, in initlib.cpp
 
 #endif

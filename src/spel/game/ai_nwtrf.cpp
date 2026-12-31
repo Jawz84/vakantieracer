@@ -11,8 +11,12 @@
 
 #include <float.h>
 #include <math.h>
+#include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 
+#include "../davisupportlib/format.h"
+#include "../dxdraw/inifile.h"
 #include "../dxdraw/initlib.h"
 #include "../engine/ifc_main.h"
 #include "../engine/math3d.h"
@@ -20,8 +24,12 @@
 #include "../engine/timing.h"
 #include "../engine/waypoint.h"
 #include "ai.h"
+#include "ai_traf.h"
+#include "car_whl.h"
 #include "gm_clock.h"
+#include "gm_config.h"
 #include "paths.h"
+#include "plr_car.h"
 #include "settings.h"
 #include "snd_main.h"
 
@@ -36,16 +44,8 @@ const int TRAFFIC_SLOPPY = 0x40;
 const int TRAFFIC_BLIND = 0x80;
 const int TRAFFIC_VLUCHTSTROOK = 0x1000;
 
-// A type of car in the traffic. Its size is odd, so it is packed.
-#pragma pack(push, 1)
-struct TrafficType
-{
-    int m_flags;
-    char m_name[32];
-    char m_share; // how many of them, in percent or in cars
-};
-
 // What the search for a way tried at one waypoint.
+#pragma pack(push, 1)
 struct WayStep
 {
     bool m_isTried[3];
@@ -56,9 +56,8 @@ struct WayStep
 // GLOBAL: SPEL 0x005158c0
 TrafficRecord g_trafficCars[TRAFFIC_COUNT];
 
-// The number of them is a guess.
 // GLOBAL: SPEL 0x005162e8
-TrafficType g_trafficTypes[25];
+TrafficType g_trafficTypes[TRAFFIC_TYPE_COUNT];
 
 // GLOBAL: SPEL 0x005166c0
 int g_trafficTypeCount = 0;
@@ -72,6 +71,10 @@ int g_trafficMade = 0;
 
 extern int g_trafficLight; // 0x004feaac: 0 red, 3 green, 2 amber
 
+// The section of traffic.ini, with the number of the stage.
+// GLOBAL: SPEL 0x004f20f4
+const char* g_trafficSection = "Traffic Track %d";
+
 // What the car that sounds its horn had for a sound before, or -1.
 // GLOBAL: SPEL 0x004f20f8
 int g_oldSound = -1;
@@ -81,15 +84,12 @@ int g_hornSound = -1;
 
 void FindLastTriggers(int object, int* speedTrigger, int* laneTrigger);             // 0x00409780
 void FindSpeeder(int object);                                                       // 0x0040abe0
-int FindSideForWay(int object, bool makesWay);                                      // 0x0040d430
-void DecideWhileDriving(int record);                                                // 0x0040d4c0
 float GetSlowestSpeed(int object, int waypoint);                                    // 0x00414140
 bool CanGoSideways(int object, int waypoint, int lanes, bool unused);               // 0x004143b0
 int FindWaypointBeside(int object, int waypoint, int side, int lanes, bool unused); // 0x00414400
 bool IsPlayerBehind(int object, int distance);                                      // 0x004144d0
 bool IsPlayerComing(int object);                                                    // 0x00414560
 bool IsPlayerInFront(int object);                                                   // 0x00414660
-void TurnTrafficWheels(int object, int unknown);                                    // 0x00423e10
 
 // The constructor and the destructor lie between ai_new.cpp and ai_nwtrf.cpp.
 // FUNCTION: SPEL 0x0040b1c0
@@ -106,6 +106,53 @@ TrafficRecord::TrafficRecord()
 // FUNCTION: SPEL 0x0040b1e0
 TrafficRecord::~TrafficRecord()
 {
+}
+
+// The flag of a word before the name of a type in traffic.ini. A stub: without it ReadTrafficTypes differs in
+// one more place.
+// STUB: SPEL 0x0040b1f0
+int GetTrafficFlag(const char* word)
+{
+    return 0;
+}
+
+// FUNCTION: SPEL 0x0040b320
+void ReadTrafficTypes()
+{
+    std::string section;
+    char key[8];
+    char line[256];
+    char word[32];
+    g_configFiles.Register("TRAFFIC.INI", "AI Traffic Settings");
+    set_ini_filename(g_configFiles.Find("AI Traffic Settings")->c_str());
+    section = FormatString(g_trafficSection, g_stage);
+    g_isTrafficRandom = read_ini_value_setting(section.c_str(), "RANDOM");
+    g_trafficTypeCount = read_ini_value_setting(section.c_str(), "COUNT");
+    g_maxTrafficRight = read_ini_value_setting(section.c_str(), "MAX_TRAFFIC_RIGHT");
+    g_maxTrafficLeft = read_ini_value_setting(section.c_str(), "MAX_TRAFFIC_LEFT");
+    for (int i = 0; i < g_trafficTypeCount; i++)
+    {
+        sprintf(key, "%d", i);
+        read_ini_string_setting(section.c_str(), key, line, sizeof(line) - 1);
+        int count = get_ini_arguments_online(line, 0);
+        if (count < 2)
+            FatalError("(%s):%d Not enough parameters used to describe traffic type", SOURCE, 218);
+        int words = count - 2;
+        g_trafficTypes[i].m_flags = 1;
+        int j;
+        for (j = 0; j < words; j++)
+        {
+            get_ini_argument_string(j, word, sizeof(word) - 1);
+            g_trafficTypes[i].m_flags += GetTrafficFlag(word);
+        }
+        get_ini_argument_string(j, word, sizeof(word) - 1);
+        if (strlen(word) >= sizeof(word) || strlen(word) == 0)
+            FatalError("%s (%d) Incorrect length or argument not found!Argument: %d, length: %d", SOURCE, 237, j,
+                       strlen(word));
+        strcpy(g_trafficTypes[i].m_name, word);
+        j++;
+        g_trafficTypes[i].m_share = get_ini_argument_value(j);
+    }
 }
 
 // Chooses the type of a new car.
@@ -828,6 +875,76 @@ int FindSideForWay(int object, bool makesWay)
     return 0;
 }
 
+// How far a car is ahead of the player.
+inline int GetChunksAhead(int object)
+{
+    return GetChunkDifference(g_objects[object].m_chunk, g_objects[g_playerObject].m_chunk);
+}
+
+// What a car that just drives does: it disappears on a path of type 10 when the player is far away, waits when
+// it is hit or at a red light, and makes way for a player behind it. A new chunk can have a branch to take, a
+// speed to keep, or trigger 44.
+// FUNCTION: SPEL 0x0040d4c0
+void DecideWhileDriving(int record)
+{
+    int object = g_trafficCars[record].m_object;
+    if (g_pathCount > 0 && g_paths[FindPath(g_trafficCars[record].m_path)].m_type == 10 &&
+        abs(GetChunksAhead(object)) > g_visibleChunks - 1)
+    {
+        g_objects[object].m_unk0x58 = 0;
+        FreeTraffic(object);
+        return;
+    }
+    if (g_objects[object].m_isHit == 1)
+    {
+        if (g_trafficCars[record].m_state != 3)
+        {
+            g_trafficCars[record].m_unk0x08 = g_trafficCars[record].m_state;
+            g_trafficCars[record].m_state = 3;
+        }
+        g_trafficCars[record].m_timer = 1.0f;
+        g_objects[object].m_unk0x5c = 0;
+        return;
+    }
+    if (g_objects[object].m_chunk != g_trafficCars[record].m_chunk)
+    {
+        g_trafficCars[record].m_chunk = g_objects[object].m_chunk;
+        if (TakeBranch(record) == true)
+            return;
+        for (int i = 0; i < 2; i++)
+        {
+            int trigger = g_chunks[g_objects[object].m_chunk].m_triggers[i];
+            switch (trigger)
+            {
+            case 4:
+            case 5:
+            case 6:
+            case 8:
+                g_trafficCars[record].m_wantedSpeed = GetTrafficSpeed(trigger, g_trafficCars[record].m_flags);
+                break;
+            case 44:
+                g_trafficCars[record].m_state = 2;
+                return;
+            }
+        }
+    }
+    if (g_waypoints[g_objects[object].m_waypoint].m_type == 10 && g_trafficLight == 0 &&
+        !(g_trafficCars[record].m_flags & 0x800))
+    {
+        g_trafficCars[record].m_state = 1;
+        return;
+    }
+    int distance;
+    if (g_trafficCars[record].m_flags & TRAFFIC_GRANNY)
+        distance = 10;
+    else if (g_trafficCars[record].m_flags & TRAFFIC_BLIND)
+        distance = 3;
+    else
+        distance = 5;
+    if (IsPlayerBehind(object, distance))
+        g_trafficCars[record].m_state = FindSideForWay(g_trafficCars[record].m_object, true);
+}
+
 // FUNCTION: SPEL 0x0040d710
 void DecideAtRedLight(int record)
 {
@@ -1043,7 +1160,7 @@ int HandleTraffic(int object)
         DecideTraffic(record);
         if (g_trafficCars[record].m_flags & 0x2000)
             FindSpeeder(object);
-        TurnTrafficWheels(object, 1);
+        HandleTrafficLights(object, 1);
     }
     return 1;
 }

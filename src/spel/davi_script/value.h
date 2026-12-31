@@ -36,6 +36,9 @@ public:
     void Read(std::istream& in);         // 0x004aa030
     std::string ToString() const;        // 0x004aa160
 
+    // 0x004a7bf0
+    static ScriptValue Calculate(ScriptType type, int operation, const ScriptValue& left, const ScriptValue& right);
+
     friend std::ostream& operator<<(std::ostream& out, const ScriptValue& value); // 0x004a9ee0
 
 private:

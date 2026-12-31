@@ -1,4 +1,13 @@
-// The console. Original file: RED\Game\prog\console.cpp. The names of the functions are ours.
+// The console. Original file: RED\Game\prog\console.cpp. The first three functions lie between input.CPP
+// and it, so the file is a guess for them. The names of the functions are ours.
+#include <iostream>
+
+// GLOBAL: SPEL 0x00563951
+// _Ios_init
+
+// GLOBAL: SPEL 0x00563950
+// _Wios_init
+
 #include "console.h"
 
 #include "../davisupportlib/format.h"
@@ -9,6 +18,37 @@
 
 #include <ctype.h>
 #include <stdio.h>
+
+// SYNTHETIC: SPEL 0x004575a0
+// $CRT_CPP_Initializer
+
+// FUNCTION: SPEL 0x00457690
+Console::Console()
+{
+    m_input = " ";
+    m_input.erase();
+    m_isActive = false;
+    m_current = 0;
+    m_keyboard = 0;
+}
+
+// FUNCTION: SPEL 0x004577f0
+Console::~Console()
+{
+}
+
+// FUNCTION: SPEL 0x004578c0
+void Console::BindKeys()
+{
+    GetInputManager()->BindCommand("Console_Activate", "CM_KEYB_TILDE", "keyboard0");
+    GetInputManager()->BindCommand("Console_DeActivate", "CM_KEYB_ESC", "keyboard0");
+    GetInputManager()->BindCommand("Console_DeActivate", "CM_KEYB_TILDE", "keyboard0");
+    GetInputManager()->BindCommand("Console_Tab", "CM_KEYB_TAB", "keyboard0");
+    GetInputManager()->BindCommand("Console_Back", "CM_KEYB_BACK", "keyboard0");
+    GetInputManager()->BindCommand("Console_Return", "CM_KEYB_RETURN", "keyboard0");
+    GetInputManager()->BindCommand("Console_Up", "CM_KEYB_UP", "keyboard0");
+    GetInputManager()->BindCommand("Console_Down", "CM_KEYB_DOWN", "keyboard0");
+}
 
 // FUNCTION: SPEL 0x004581a0
 CKeyboardDevice* Console::GetKeyboard()
@@ -155,7 +195,16 @@ void Console::Draw()
     PrintText(1, 10, 70, "COM:>%s", m_input.c_str());
 }
 
+// VTABLE: SPEL 0x004e07ec
+// class IList<std::basic_string<char, struct std::char_traits<char>, class std::allocator<char>>>
+
+// VTABLE: SPEL 0x004e07dc
+// class List<std::basic_string<char, struct std::char_traits<char>, class std::allocator<char>>>
+
 // Template code of the standard library.
+// TEMPLATE: SPEL 0x00458fd0
+// ??_G?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QAEPAXI@Z
+
 // TEMPLATE: SPEL 0x00450420
 // ?_Construct@std@@YAXPAV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@1@ABV21@@Z
 

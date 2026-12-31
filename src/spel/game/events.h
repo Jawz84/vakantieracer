@@ -26,8 +26,18 @@ void InitIntro();         // 0x00429f50
 int UpdateIntro();        // 0x00429f60
 void EndIntro();          // 0x00429f70
 
-void FUN_00428ef0();
-int FUN_00428f00();
-void FUN_004290a0();
+void InitStartEngines();  // 0x00429e30
+int UpdateStartEngines(); // 0x00429e60
+void EndStartEngines();   // 0x00429e90
+
+extern int g_fogInterval;   // 0x0054e2f0
+extern int g_fogFrame;      // 0x0054e2f4
+extern int g_fogRed;        // 0x0054e2f8
+extern int g_fogGreen;      // 0x0054e2fc
+extern int g_fogBlue;       // 0x0054e300
+
+void InitFogChange();
+int UpdateFogChange();
+void EndFogChange();
 
 #endif

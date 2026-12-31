@@ -18,10 +18,17 @@ class BonusScript : public ScriptProgram
 {
 public:
     BonusScript();
-    ~BonusScript(); // 0x0045b910
+    ~BonusScript();
 
     void Load(std::string file); // 0x0045b920
     void Load();
+    void CallInit(int object, const std::string& name); // 0x0045bc70
+    void CallPickup(int object, const std::string& name);
+    void CallFadeOut(int object, const std::string& name);
+    void CallTurnOff(int object, const std::string& name);
+    void CallFrame(int object, const std::string& name);
 };
+
+extern BonusScript g_bonusScript; // 0x00563960
 
 #endif

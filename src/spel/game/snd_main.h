@@ -11,6 +11,7 @@ void SetMusicVolume();
 void SetObjectSound(int object, const char* name);
 void PlayObjectSound(int object, int loop);
 void PlaySoundAtObject(int object, int source, int loop);
+void UpdateListener();
 void StartMusic();
 void StopMusic();
 

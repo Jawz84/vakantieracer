@@ -13,6 +13,9 @@
 
 const int HIT_COUNT = 3;
 
+void FUN_0043b070();
+void FUN_0043b080();
+void InitPlayerSounds();
 void InitHitSounds();
 
 // The record of the player's car in g_aiStates, or -1.

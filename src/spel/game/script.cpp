@@ -17,13 +17,14 @@
 
 #define SOURCE "D:\\Work\\RED\\Game\\prog\\script.cpp"
 
-void MakeInvulnerable(float seconds);                // 0x0043d4f0
-void FreezeRacers(float seconds);                    // 0x0043d580
-void FastForward(float seconds, float speed);        // 0x0043d610
-ScriptValue ChangeFOV(void*, ScriptArgs* arguments); // 0x0045b800
+void MakeInvulnerable(float seconds);         // 0x0043d4f0
+void FreezeRacers(float seconds);             // 0x0043d580
+void FastForward(float seconds, float speed); // 0x0043d610
 
 // GLOBAL: SPEL 0x00563960
 BonusScript g_bonusScript;
+
+ScriptValue ChangeFOV(void*, ScriptArgs* arguments); // 0x0045b800
 
 // FUNCTION: SPEL 0x0045aa40
 ScriptValue GetVectorX(Vector3* vector)
@@ -400,4 +401,22 @@ BonusScript::BonusScript()
 void BonusScript::Load()
 {
     Load("bonus.dso");
+}
+
+// The next three call the function of the script that is called OnPickup_, OnFadeout_ or OnTurnoff_ and
+// the name of the bonus. The comparison of HandleBonus needs these stubs: without them the calls look
+// the same.
+// STUB: SPEL 0x0045be60
+void BonusScript::CallPickup(int object, const std::string& name)
+{
+}
+
+// STUB: SPEL 0x0045c030
+void BonusScript::CallFadeOut(int object, const std::string& name)
+{
+}
+
+// STUB: SPEL 0x0045c200
+void BonusScript::CallTurnOff(int object, const std::string& name)
+{
 }

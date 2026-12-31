@@ -2,6 +2,8 @@
 #ifndef PLR_CAR_H
 #define PLR_CAR_H
 
+#include "../engine/vector.h"
+
 extern int g_handbrake;      // 0x0054cfb8
 extern int g_turbo;          // 0x0054cfbc
 extern int g_brakeLight;     // 0x0054cfcc
@@ -16,5 +18,10 @@ extern int g_turboLevel;     // 0x0054d0a8
 extern int g_absLevel;       // 0x0054d0ac
 extern int g_gearboxLevel;   // 0x0054d0b0
 extern int g_injectionLevel; // 0x0054d0b4
+
+extern float g_hitForce; // 0x00565b58, in obj_phys.cpp: how hard the last hit was
+
+void UseTurbo(int object, int on);
+int mesh_damage_collision_func(int object);
 
 #endif

@@ -34,6 +34,7 @@ public:
     ~ScriptVariableType() {}
     ScriptValue GetDefault() const;                  // 0x004a8980
     std::string GetName() const;                     // 0x004a8b90
+    ScriptType GetBase() const { return m_base; }
     void Read(std::istream& in, ScriptLinks& links); // 0x004a8d30
     void Write(std::ostream& out) const;             // 0x004a8d60
 
@@ -99,34 +100,12 @@ ScriptSymbol* ReadVariable(std::istream& in, ScriptLinks& links, ScriptSymbol* p
 // Where a running function is.
 struct ScriptFrame
 {
+    ScriptFrame(ScriptStack& stack) : m_stack(&stack), m_base(stack.GetCount()), m_next(0) {}
+    ~ScriptFrame() {}
+
     ScriptStack* m_stack;
     int m_base; // of the arguments and variables in the stack
     int m_next; // instruction
-};
-
-class ScriptVariable : public ScriptSymbol
-{
-public:
-    virtual void Pop(ScriptFrame& frame) = 0;
-    virtual void Set(ScriptFrame& frame, const ScriptValue& value) = 0;
-    virtual void Push(ScriptFrame& frame) = 0;
-    virtual void Update(int operation, ScriptFrame& frame, const ScriptValue& value) = 0;
-};
-
-class ScriptCallable
-{
-public:
-    virtual void Call(ScriptStack& stack) = 0;
-};
-
-class ScriptFunction : public ScriptSymbol, public ScriptCallable
-{
-public:
-    virtual std::string GetFullName() const = 0;
-    virtual bool IsEventHandler() const; // 0x004a9360
-
-    void CheckArguments(const ScriptArgs& args) const; // 0x004a9370
-    void CheckNoArguments() const;                     // 0x004a95b0
 };
 
 #endif

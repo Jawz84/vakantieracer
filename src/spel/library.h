@@ -3,6 +3,16 @@
 // LIBRARY: SPEL 0x004c8b9f
 // _atoi
 
+// LIBRARY: SPEL 0x004c7933
+// _srand
+
+// LIBRARY: SPEL 0x004c98ec
+// _malloc
+
+// The compiler makes this one. It calls the constructor of each item of an array.
+// SYNTHETIC: SPEL 0x00405930
+// ??_H@YGXPAXIHP6EX0@Z@Z
+
 // The table of start-up functions, from __cinit (0x004c964c). The comparison needs its borders to
 // pair the functions that set up the globals of each source file.
 // GLOBAL: SPEL 0x004f0000
@@ -44,6 +54,10 @@
 // LIBRARY: SPEL 0x00405980
 // ?assign@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QAEAAV12@ABV12@II@Z
 
+// std::string::find(const char*, size_type, size_type)
+// LIBRARY: SPEL 0x00412c40
+// ?find@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QBEIPBDII@Z
+
 // std::string::string(const allocator&)
 // LIBRARY: SPEL 0x004b3470
 // ??0?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QAE@ABV?$allocator@D@1@@Z
@@ -82,6 +96,9 @@
 
 // LIBRARY: SPEL 0x0045c820
 // ??Hstd@@YA?AV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@0@PBDABV10@@Z
+
+// LIBRARY: SPEL 0x004607d0
+// ?compare@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QBEHABV12@@Z
 
 // LIBRARY: SPEL 0x00466270
 // ?compare@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QBEHPBD@Z
@@ -543,8 +560,14 @@
 // LIBRARY: SPEL 0x004aa580
 // ??6?$basic_ostream@DU?$char_traits@D@std@@@std@@QAEAAV01@PBX@Z
 
+// LIBRARY: SPEL 0x004bdf82
+// __Getcvt
+
 // LIBRARY: SPEL 0x004be8de
 // ?setiosflags@std@@YA?AU?$_Smanip@H@1@H@Z
+
+// LIBRARY: SPEL 0x004be8bd
+// ?resetiosflags@std@@YA?AU?$_Smanip@H@1@H@Z
 
 // LIBRARY: SPEL 0x004be90b
 // ?setw@std@@YA?AU?$_Smanip@H@1@H@Z
@@ -578,6 +601,12 @@
 
 // VTABLE: SPEL 0x004e1908
 // class std::num_put<char, class std::ostreambuf_iterator<char, struct std::char_traits<char>>>
+
+// VTABLE: SPEL 0x004e18ec
+// class std::numpunct<char>
+
+// VTABLE: SPEL 0x004e1954
+// class std::ctype<char>
 
 // VTABLE: SPEL 0x004e1984
 // class std::bad_cast
@@ -657,3 +686,26 @@
 
 // GLOBAL: SPEL 0x004e15b8
 // IID_IDirectInputDevice2A
+
+// The interfaces and the kinds of drivers of Direct3D.
+// GLOBAL: SPEL 0x004e1518
+// IID_IDirect3DTexture2
+
+// GLOBAL: SPEL 0x004e1528
+// IID_IDirect3DRampDevice
+
+// GLOBAL: SPEL 0x004e1538
+// IID_IDirect3DRGBDevice
+
+// GLOBAL: SPEL 0x004e1548
+// IID_IDirect3DHALDevice
+
+// GLOBAL: SPEL 0x004e1558
+// IID_IDirect3D2
+
+// The interfaces of DirectDraw.
+// GLOBAL: SPEL 0x004e1568
+// IID_IDirectDrawSurface2
+
+// GLOBAL: SPEL 0x004e1578
+// IID_IDirectDraw2

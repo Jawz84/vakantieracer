@@ -45,6 +45,26 @@ void UnaryInstruction::Read(std::istream& in, ScriptLinks& links)
     ReadByte(in, (int&)m_type);
 }
 
+// FUNCTION: SPEL 0x004af850
+void UnaryInstruction::Execute(ScriptFrame& frame)
+{
+    switch (m_operator)
+    {
+    case UNARY_NEGATE:
+        if (m_type == SCRIPT_INT)
+            frame.m_stack->Push(ScriptStackValue(-frame.m_stack->PopInt()));
+        else
+            frame.m_stack->Push(ScriptStackValue(-frame.m_stack->PopDouble()));
+        break;
+    case UNARY_NOT:
+        frame.m_stack->Push(ScriptStackValue(!frame.m_stack->PopInt()));
+        break;
+    case UNARY_INT_TO_DOUBLE:
+        frame.m_stack->Push(ScriptStackValue((double)frame.m_stack->PopInt()));
+        break;
+    }
+}
+
 // FUNCTION: SPEL 0x004af9a0
 void UnaryInstruction::Describe(std::string& operation, std::string& operands) const
 {

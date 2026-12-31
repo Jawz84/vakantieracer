@@ -5,40 +5,34 @@
 #include "../engine/object.h"
 #include "../engine/timing.h"
 #include "cm_main.h"
+#include "cm_plr.h"
 #include "gm_clock.h"
 #include "plr_car.h"
 #include "plr_main.h"
 
-// The kind of camera before the visit.
+struct Tank
+{
+    int m_oldCamera;        // the kind of camera before the visit
+    Vector3 m_points[100];  // the way of the camera
+    char m_unk0x4b4[0x4b8 - 0x4b4];
+    float m_heightStep;
+    char m_unk0x4bc[0x4c4 - 0x4bc];
+    float m_angleStep;
+    char m_unk0x4c8[0x4cc - 0x4c8];
+    float m_distance;
+    int m_pointCount;
+    int m_point;
+    int m_state;            // 0 while the camera moves away, 1 during the repair, 2 while it comes back
+    int m_unk0x4dc;
+    char m_unk0x4e0[0x4e4 - 0x4e0];
+    int m_oldView;
+};
+
 // GLOBAL: SPEL 0x0051a2b0
-int g_tankOldCamera = 0;
+Tank g_tank;
 
-// GLOBAL: SPEL 0x0051a768
-float g_tankHeightStep = 0.0f;
+void FUN_0043b090(); // empty
 
-// GLOBAL: SPEL 0x0051a774
-float g_tankAngleStep = 0.0f;
-
-// GLOBAL: SPEL 0x0051a77c
-float g_tankDistance = 0.0f;
-
-// GLOBAL: SPEL 0x0051a780
-int g_tankPointCount = 0;
-
-// GLOBAL: SPEL 0x0051a784
-int g_tankPoint = 0;
-
-// 0 while the camera moves away, 1 during the repair and 2 while the camera comes back.
-// GLOBAL: SPEL 0x0051a788
-int g_tankState = 0;
-
-// GLOBAL: SPEL 0x0051a78c
-int g_unk0x0051a78c = 0;
-
-// GLOBAL: SPEL 0x0051a794
-int g_tankOldView = 0;
-
-void FUN_0043b090();   // empty
 void MakeTankPoints(); // 0x00429fd0
 
 // FUNCTION: SPEL 0x0042a120
@@ -46,12 +40,12 @@ void InitTank()
 {
     Vector3 offset;
 
-    g_tankOldView = g_view;
+    g_tank.m_oldView = g_view;
     SetView(1);
-    g_tankOldCamera = g_cameraKind;
-    int camera = g_cameraNumbers[TANK_CAMERA];
-    if (g_cameras[g_cameraNumbers[g_tankOldCamera]].m_position_lock)
-        offset = g_cameras[g_cameraNumbers[g_tankOldCamera]].GetPositionLockOffset();
+    g_tank.m_oldCamera = g_cameraKind;
+    int camera = g_raceCameras.m_numbers[TANK_CAMERA];
+    if (g_cameras[g_raceCameras.m_numbers[g_tank.m_oldCamera]].m_position_lock)
+        offset = g_cameras[g_raceCameras.m_numbers[g_tank.m_oldCamera]].GetPositionLockOffset();
     else
     {
         offset.x = 0.0f;
@@ -62,20 +56,20 @@ void InitTank()
     g_cameras[camera].LockTarget(type, Vector3(0.0f, 20.0f, 0.0f));
     g_cameras[camera].LockPosition(type, offset);
 
-    g_tankDistance = (float)sqrt(offset.x * offset.x + offset.z * offset.z);
-    g_tankPointCount = (int)(2.0f / g_timing.GetUnk0x0c());
-    g_tankAngleStep = (float)(1800 / g_tankPointCount);
+    g_tank.m_distance = (float)sqrt(offset.x * offset.x + offset.z * offset.z);
+    g_tank.m_pointCount = (int)(2.0f / g_timing.GetUnk0x0c());
+    g_tank.m_angleStep = (float)(1800 / g_tank.m_pointCount);
     if (g_objects[g_playerObject].m_unk0x34 > g_objects[g_playerObject].m_chunk)
-        g_tankAngleStep = -g_tankAngleStep;
+        g_tank.m_angleStep = -g_tank.m_angleStep;
     if (g_unk0x0054cffc < 0)
-        g_tankAngleStep = -g_tankAngleStep;
-    g_tankHeightStep = 20.0f / g_tankPointCount;
-    g_tankPoint = 0;
+        g_tank.m_angleStep = -g_tank.m_angleStep;
+    g_tank.m_heightStep = 20.0f / g_tank.m_pointCount;
+    g_tank.m_point = 0;
     g_cameras[camera].Update();
     MakeTankPoints();
     SetCameraKind(TANK_CAMERA);
-    g_tankState = 0;
-    g_unk0x0051a78c = g_objects[g_playerObject].m_unk0x50;
+    g_tank.m_state = 0;
+    g_tank.m_unk0x4dc = g_objects[g_playerObject].m_unk0x50;
     g_objects[g_playerObject].m_unk0x50 = 1;
     CreateTimer(2, 200, 1);
 }
@@ -84,9 +78,9 @@ void InitTank()
 void StartTankRepair()
 {
     FUN_0043b090();
-    g_tankState = 1;
+    g_tank.m_state = 1;
     ResetTimer(2);
-    g_tankPoint = g_tankPointCount - 1;
+    g_tank.m_point = g_tank.m_pointCount - 1;
     if (g_turboLevel)
         SetUnk0x0054d00c(100);
 }

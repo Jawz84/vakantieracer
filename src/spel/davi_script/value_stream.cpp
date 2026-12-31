@@ -1,5 +1,4 @@
-// Prints the values of a script. The functions that read and write them (0x004a9fb0 and 0x004aa030)
-// lie between these and are not written yet.
+// Reads, writes and prints the values of a script.
 // The original has no path of this file; its name and all the names in it are ours.
 #include "stream.h"
 #include "value.h"
@@ -21,6 +20,51 @@ std::ostream& operator<<(std::ostream& out, const ScriptValue& value)
         return out << "<void>";
     default:
         return out;
+    }
+}
+
+// The address of an object means nothing in a file, so a 0 takes its place.
+// FUNCTION: SPEL 0x004a9fb0
+void ScriptValue::Write(std::ostream& out) const
+{
+    WriteByte(out, m_type);
+    switch (m_type)
+    {
+    case SCRIPT_INT:
+        WriteInt(out, m_int);
+        break;
+    case SCRIPT_STRING:
+        WriteString(out, *m_string);
+        break;
+    case SCRIPT_DOUBLE:
+        WriteDouble(out, m_double);
+        break;
+    case SCRIPT_OBJECT:
+        WriteInt(out, 0);
+        break;
+    }
+}
+
+// FUNCTION: SPEL 0x004aa030
+void ScriptValue::Read(std::istream& in)
+{
+    std::string text;
+    ReadByte(in, (int&)m_type);
+    switch (m_type)
+    {
+    case SCRIPT_INT:
+        ReadInt(in, m_int);
+        break;
+    case SCRIPT_STRING:
+        ReadString(in, text);
+        m_string = new std::string(text);
+        break;
+    case SCRIPT_DOUBLE:
+        ReadDouble(in, m_double);
+        break;
+    case SCRIPT_OBJECT:
+        ReadObject(in, m_object);
+        break;
     }
 }
 

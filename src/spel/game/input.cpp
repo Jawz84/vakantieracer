@@ -10,21 +10,29 @@
 #include "../dxdraw/initlib.h"
 #include "controls.h"
 
+// The input library itself is compiled without this. So m_deviceButtonCount of a joystick is three bytes
+// lower here than there, also in the original, and the number of buttons is read wrong.
+#pragma pack(push, 1)
+#include "../inputlib/cinputmanager.h"
+#pragma pack(pop)
+
 #define SOURCE "D:\\Work\\RED\\Game\\prog\\input.CPP"
 
-// The name of the action in the settings of the controls.
 // GLOBAL: SPEL 0x00502318
 const char* g_hornAction = "CarHorn";
 
 // GLOBAL: SPEL 0x0056394c
 Controls* g_controls = 0;
 
+// SYNTHETIC: SPEL 0x00451280
+// $CRT_CPP_Initializer
+
 // It lies between anm_type.cpp and input.CPP, so the file is a guess.
 // FUNCTION: SPEL 0x00451370
 Controls::Controls()
 {
     g_controls = 0;
-    m_unk0x10 = -1;
+    m_kind = -1;
 }
 
 // FUNCTION: SPEL 0x004513a0

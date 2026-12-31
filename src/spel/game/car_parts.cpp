@@ -67,6 +67,9 @@ const char* g_noName = "NOT USED";
 // GLOBAL: SPEL 0x0051969c
 ConnectedTypes* g_connectedTypes = 0;
 
+// SYNTHETIC: SPEL 0x00419d30
+// $CRT_CPP_Initializer
+
 // FUNCTION: SPEL 0x00419ef0
 ConnectedType::ConnectedType()
 {

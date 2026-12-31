@@ -1,11 +1,19 @@
 // Vectors and matrices. Original file: C:\libraries\dx3d\D3dutils.cpp. The names are ours. Only
-// GetViewMatrix has the name of the file in it; for the others, which lie around it, the file is a
-// guess.
+// GetViewMatrix and GetScreenViewMatrix have the name of the file in them; for the others, which lie
+// around them, the file is a guess.
 #include "../dxdraw/initlib.h"
 #include "d3dutils.h"
 #include "math3d.h"
 
 #define SOURCE "C:\\libraries\\dx3d\\D3dutils.cpp"
+
+// The whole game uses these two; that they are in this file is a guess. InitMath3d only matches when
+// TWO_PI is not in its own file.
+// GLOBAL: SPEL 0x004e0db8
+extern const float PI = 3.1415927f;
+
+// GLOBAL: SPEL 0x004e0dbc
+extern const float TWO_PI = 6.2831855f;
 
 // GLOBAL: SPEL 0x0058aeb8
 Vector3 g_origin(0.0f, 0.0f, 0.0f);
@@ -120,6 +128,41 @@ D3DMATRIX GetViewMatrix(const Vector3& from, const Vector3& at, const Vector3& w
     if (roll != 0.0f)
         view = MultiplyMatrices(RotateZ(-roll), view);
     return view;
+}
+
+static inline void SetPosition(D3DMATRIX& matrix, float x, float y, float z)
+{
+    matrix(3, 0) = x;
+    matrix(3, 1) = y;
+    matrix(3, 2) = z;
+}
+
+// The same without a roll, for when the program calculates the corners on the screen itself. The up
+// axis points down here, as on the screen.
+// FUNCTION: SPEL 0x00486600
+D3DMATRIX GetScreenViewMatrix(const Vector3& from, const Vector3& at, const Vector3& worldUp)
+{
+    D3DMATRIX move = g_identityMatrix;
+    SetPosition(move, -from.x, -from.y, -from.z);
+    Vector3 up, right, direction;
+    if (at.x == from.x && at.y == from.y && at.z == from.z)
+        FatalError("%s[%d] : Divide by zero (at==from)\n", SOURCE, 125);
+    direction = Normalize(at - from);
+    right = CrossProduct(worldUp, direction);
+    up = CrossProduct(direction, right);
+    right = Normalize(right);
+    up = -Normalize(up);
+    D3DMATRIX turn = g_identityMatrix;
+    turn(0, 0) = right.x;
+    turn(1, 0) = right.y;
+    turn(2, 0) = right.z;
+    turn(0, 1) = up.x;
+    turn(1, 1) = up.y;
+    turn(2, 1) = up.z;
+    turn(0, 2) = direction.x;
+    turn(1, 2) = direction.y;
+    turn(2, 2) = direction.z;
+    return MultiplyMatrices(turn, move);
 }
 
 // The next three turn about an axis, by an angle in radians.

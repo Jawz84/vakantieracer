@@ -12,6 +12,23 @@ RVars::~RVars()
 {
 }
 
+// Adds a copy of the variable, if its type is known.
+// FUNCTION: SPEL 0x0045a220
+bool RVars::Add(const RVar* variable, std::string type)
+{
+    RVar* copy;
+    for (int i = 0; i < m_types.GetCount(); i++)
+    {
+        if (m_types[i]->GetName().compare(type) == 0)
+        {
+            copy = m_types[i]->Create(variable);
+            m_variables.Add(copy);
+            return true;
+        }
+    }
+    return false;
+}
+
 // FUNCTION: SPEL 0x0045a3b0
 void RVars::Remove(const RVar* variable)
 {
@@ -40,10 +57,17 @@ bool RVars::Find(const std::string& name, RVar*& variable)
     return false;
 }
 
-// STUB: SPEL 0x0045a4a0
+// Adds a type, unless there is one with that name.
+// FUNCTION: SPEL 0x0045a4a0
 bool RVars::AddType(RVarType* type)
 {
-    return false;
+    for (int i = 0; i < m_types.GetCount(); i++)
+    {
+        if (m_types[i]->GetName().compare(type->GetName()) == 0)
+            return false;
+    }
+    m_types.Add(type);
+    return true;
 }
 
 // FUNCTION: SPEL 0x0045a590

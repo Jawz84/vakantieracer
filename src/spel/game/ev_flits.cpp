@@ -3,14 +3,16 @@
 // ev_g_ovr.cpp, so for these the file is a guess. The names are ours.
 #include "../dxdraw/inifile.h"
 #include "../engine/camera.h"
-#include "../engine/ifc_main.h"
 #include "../engine/object.h"
+#include "../engine/rd_main.h"
 #include "../engine/waypoint.h"
 #include "cm_main.h"
 #include "events.h"
+#include "gfx_flag.h"
 #include "plr_car.h"
 #include "plr_main.h"
 #include "settings.h"
+#include "tob_main.h"
 
 // GLOBAL: SPEL 0x004f6840
 int g_finishStart = -1;
@@ -21,15 +23,11 @@ int g_isFinishTextShown = 0;
 // GLOBAL: SPEL 0x00563a2c
 int g_finishText = 0;
 
-extern int g_camerasKnockedDown; // 0x0054d338
-
-void ShowResults(int results); // 0x0042cae0
-
 // The camera waits further along the road and looks at the player.
 // FUNCTION: SPEL 0x00428920
 void InitFinish()
 {
-    int camera = g_cameraNumbers[FINISH_CAMERA];
+    int camera = g_raceCameras.m_numbers[FINISH_CAMERA];
     g_cameras[camera].LockTarget(g_objects[g_playerObject].m_type, Vector3(0.0f, 20.0f, 0.0f));
     Vector3 position = g_chunks[g_chunkOrder[g_objects[g_playerObject].m_chunk + 3]].m_position;
     position.y += 40.0f;
@@ -50,7 +48,7 @@ int UpdateFinish()
     if (!g_isFinishTextShown)
     {
         if (g_unk0x0054cbc2)
-            ShowResults(1);
+            ShowFlag(1);
         g_isFinishTextShown = 1;
         g_finishText = 5;
     }
@@ -94,11 +92,11 @@ void FillPalette(int, PALETTEENTRY* palette, COLORREF color)
 }
 
 // FUNCTION: SPEL 0x00428ef0
-void FUN_00428ef0()
+void InitFogChange()
 {
 }
 
 // FUNCTION: SPEL 0x004290a0
-void FUN_004290a0()
+void EndFogChange()
 {
 }

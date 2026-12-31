@@ -13,6 +13,7 @@ void WriteInt(std::ostream& out, int value);                   // 0x004a4bb0
 void WriteShort(std::ostream& out, short value);               // 0x004a4bd0
 void WriteDouble(std::ostream& out, double value);             // 0x004a4bf0
 void ReadInt(std::istream& in, int& value);                    // 0x004a4c10
+void ReadObject(std::istream& in, const void*& object);        // the same code as ReadInt
 int ReadInt(std::istream& in);                                 // 0x004a4c30
 void ReadShort(std::istream& in, short& value);                // 0x004a4c50
 short ReadShort(std::istream& in);                             // 0x004a4c70

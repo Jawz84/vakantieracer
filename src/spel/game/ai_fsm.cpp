@@ -11,11 +11,17 @@
 // GLOBAL: SPEL 0x00514028
 // _Wios_init
 
+#include <stdlib.h>
+#include <string>
+
 #include "../dxdraw/initlib.h"
 #include "../engine/object.h"
+#include "../engine/timing.h"
 #include "ai.h"
+#include "ai_radio.h"
 #include "plr_car.h"
 #include "settings.h"
+#include "snd_main.h"
 
 #define SOURCE "D:\\Work\\RED\\Game\\prog\\ai_fsm.cpp"
 
@@ -34,9 +40,10 @@ struct AiRule
 
 extern int g_activeCops[ACTIVE_COP_COUNT]; // 0x00516d9c
 
-void ApplyRules(int record);  // 0x004060a0
-void UpdateSiren();           // 0x00414e00
-int CollideCop(int object);   // 0x0041c9b0
+int GetCopType(int object);         // 0x00403910
+TacticStep* PickTactic(int object); // 0x00403950
+void ApplyRules(int record);
+void UpdateSiren();                 // 0x00414e00
 
 // GLOBAL: SPEL 0x00514030
 AiRule g_opponentRules[AI_RULE_COUNT];
@@ -92,6 +99,45 @@ void UpdateAiRecords()
         }
 }
 
+// Applies the first rule that fits the record: it goes to another state. Stops the sound of the car in the
+// states 9 and 25 of a police car, and starts it in the others. The second look at m_from is needed for the
+// match.
+// FUNCTION: SPEL 0x004060a0
+void ApplyRules(int record)
+{
+    int i = 0;
+    AiRule* rules;
+    int object = g_aiRecords[record].m_object;
+    if (record < g_opponentCount)
+        PlayObjectSound(object, 1);
+    else if (g_aiRecords[record].m_state != 9 && g_aiRecords[record].m_state != 25)
+        PlayObjectSound(object, 1);
+    else
+    {
+        int sample = g_objects[object].m_sample;
+        g_sndEngine.m_sources.Get(sample)->Stop();
+    }
+    if (record < OPPONENT_COUNT)
+    {
+        rules = g_opponentRules;
+        g_aiRecords[record].m_unk0x68 += g_timing.GetUnk0x0c();
+    }
+    else
+    {
+        rules = g_copRules;
+        if (g_textureCopy)
+            UpdateSiren();
+    }
+    while (rules[i].m_from != g_aiRecords[record].m_state ||
+           (rules[i].m_from == g_aiRecords[record].m_state && rules[i].m_value != rules[i].m_condition(record)))
+    {
+        i++;
+        if (i >= AI_RULE_COUNT)
+            return;
+    }
+    g_aiRecords[record].m_state = rules[i].m_to;
+}
+
 // Returns 0 when the table has no such rule.
 // FUNCTION: SPEL 0x00406190
 int SetOpponentRule(int index, int from, int to, int value, int (*condition)(int record))
@@ -134,6 +180,105 @@ void AddRoadBlockCop(int object, int target)
     Log("Could not place roadblock cop %d with target object %d\n", object, target);
 }
 
+inline bool IsFree(int record)
+{
+    return g_aiRecords[record].m_object == -1;
+}
+
+inline bool IsChasing(int record, int target)
+{
+    return g_aiRecords[record].m_target == target && g_aiRecords[record].m_state != 25;
+}
+
+// The time since the last chase of an opponent, or of the player when racer is -1. It counts from 1.
+inline float GetUnk0x68(int racer)
+{
+    if (racer == -1)
+        return g_unk0x0054d050;
+    return g_aiRecords[racer].m_unk0x68;
+}
+
+inline void SetUnk0x68(int racer, float value)
+{
+    if (racer == -1)
+        g_unk0x0054d050 = value;
+    else
+        g_aiRecords[racer].m_unk0x68 = value;
+}
+
+// Lets a police car chase the player or an opponent, when a record is free and not too many police cars do so
+// already. On a circuit the chance gets smaller with the time since the last chase. Returns 0 when there is no
+// chase, after a look past the end of the table when no record is free. The string is not used.
+// FUNCTION: SPEL 0x004062a0
+int StartChase(int cop, int target)
+{
+    int i = OPPONENT_COUNT;
+    std::string unused;
+    if (!g_hasPolice)
+        return 0;
+    if (GetCopType(cop) == 2 && g_league != 2)
+        return 0;
+    int maximum;
+    if (target == g_playerObject)
+    {
+        if (g_unk0x0054cbc6 == 0)
+            maximum = g_copsPerPlayerEasy;
+        else
+            maximum = g_copsPerPlayerHard;
+    }
+    else
+        maximum = g_copsPerRacer;
+    int racer = FindAiRecord(target);
+    if (g_stages[g_stage].m_isCity == 1)
+    {
+        float time = GetUnk0x68(racer);
+        float limit = g_timing.GetUnk0x0c() * 5000.0f;
+        if (rand() % (int)time * 200 > limit)
+            return 0;
+    }
+    for (; i < AI_RECORD_COUNT; i++)
+    {
+        if (IsFree(i))
+            break;
+    }
+    if (IsFree(i))
+    {
+        int record = i;
+        int count = 0;
+        for (i = OPPONENT_COUNT; i < AI_RECORD_COUNT; i++)
+        {
+            if (IsChasing(i, target))
+                count++;
+        }
+        if (count < maximum)
+        {
+            g_aiRecords[record].m_object = cop;
+            g_aiRecords[record].m_state = 24;
+            g_aiRecords[record].m_target = target;
+            g_aiRecords[record].m_skill = 19.0f;
+            if (target == g_playerObject)
+                g_copRadio.Say(1, g_playerObject);
+            SetUnk0x68(racer, 1.0f);
+            g_objects[cop].m_unk0x18 |= 3;
+            g_objects[cop].m_isOpposite = g_objects[g_playerObject].m_isOpposite;
+            SetSiren(cop, 1);
+            if (FindTraffic(cop) >= 0)
+                g_trafficCars[FindTraffic(cop)].m_flags |= 0x4000;
+            g_objects[cop].m_unk0x68 = UpdateCop;
+            g_objects[cop].m_unk0x5c = 0;
+            g_objects[cop].m_handler = DropOnGround;
+            g_aiRecords[record].m_tactic = PickTactic(cop);
+            g_aiRecords[record].m_step = 0;
+            g_aiRecords[record].m_unk0x0c = 0.0f;
+            g_aiRecords[record].m_car = 6 + GetCopType(cop);
+            g_aiRecords[record].m_stateTime = -3.0f;
+            return 1;
+        }
+        return 0;
+    }
+    return 0;
+}
+
 // Gives a police car that waits for the player a record. Returns 0 when there is none left, after a
 // look past the end of the table.
 // FUNCTION: SPEL 0x00406600
@@ -152,7 +297,7 @@ int AddWaitingCop(int object, int path)
         g_aiRecords[i].m_path = path;
         g_aiRecords[i].m_waypoint = 0;
         g_objects[object].m_unk0x18 |= 3;
-        g_objects[object].m_handler = CollideCop;
+        g_objects[object].m_handler = DropOnGround;
         return 1;
     }
     return 0;

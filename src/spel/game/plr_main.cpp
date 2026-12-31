@@ -286,7 +286,7 @@ void AddUnk0x0054cff8(int value)
     }
 }
 
-// This one and the next three lie between plr_main.cpp and snd_main.cpp, so the file is a guess.
+// This one and the next four lie between plr_main.cpp and snd_main.cpp, so the file is a guess.
 // FUNCTION: SPEL 0x0043c5f0
 void SubtractUnk0x0054cff8(int value)
 {

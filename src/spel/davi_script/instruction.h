@@ -5,6 +5,9 @@
 #include "links.h"
 #include "stack.h"
 #include "symbol.h"
+#include "variable.h"
+
+class ScriptFunction;
 
 enum ScriptOpcode
 {
@@ -73,6 +76,8 @@ public:
     virtual void Read(std::istream& in, ScriptLinks& links);                    // 0x004ae560
 
 private:
+    bool Test(ScriptFrame& frame) const;
+
     int m_condition;
     int m_operator;
     ScriptType m_type; // void: a number on the stack is the condition
@@ -188,6 +193,16 @@ private:
     ScriptVariable* m_variable;
 };
 
+class ScriptInstructionList : public std::vector<ScriptInstruction*>
+{
+public:
+    ~ScriptInstructionList();                        // 0x004aaba0
+    void Write(std::ostream& out) const;             // 0x004aa800
+    void Read(std::istream& in, ScriptLinks& links); // 0x004aa850
+    std::ostream& Print(std::ostream& out) const;    // 0x004aaa90
+};
+
+std::ostream& operator<<(std::ostream& out, const ScriptInstructionList& list); // 0x004aac00
 ScriptInstruction* ReadInstruction(std::istream& in, ScriptLinks& links); // 0x004adf90
 std::string GetOperatorName(int operation);                               // 0x004afda0
 
