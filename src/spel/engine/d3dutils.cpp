@@ -7,6 +7,14 @@
 
 #define SOURCE "C:\\libraries\\dx3d\\D3dutils.cpp"
 
+// The whole game uses these two; that they are in this file is a guess. InitMath3d only matches when
+// TWO_PI is not in its own file.
+// GLOBAL: SPEL 0x004e0db8
+extern const float PI = 3.1415927f;
+
+// GLOBAL: SPEL 0x004e0dbc
+extern const float TWO_PI = 6.2831855f;
+
 // GLOBAL: SPEL 0x0058aeb8
 Vector3 g_origin(0.0f, 0.0f, 0.0f);
 

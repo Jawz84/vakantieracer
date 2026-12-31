@@ -8,6 +8,9 @@
 
 #define SOURCE "D:\\Work\\RED\\Engine\\prog\\Ifc_main.cpp"
 
+// GLOBAL: SPEL 0x00563dd8
+MovingObject g_movingObjects[MOVING_OBJECT_COUNT] = {0};
+
 // GLOBAL: SPEL 0x00565178
 Road g_road;
 
