@@ -29,6 +29,15 @@ public:
     void CreateDevice(const DIDEVICEINSTANCE* instance);  // 0x004b8d60
     bool FindDevice(DWORD type, DWORD flags, int number); // 0x004b8f60
 
+    // FUNCTION: SPEL 0x004b7920
+    DIDEVCAPS GetCaps()
+    {
+        if (!m_device)
+            THROW_INPUT(".\\CDirectInputDevice.h", 89,
+                        "Trying to get DevCaps while DiObject not yet created!");
+        return m_caps;
+    }
+
     static LPDIRECTINPUT m_directInput; // one for all devices
     static int m_directInputUsers;
 

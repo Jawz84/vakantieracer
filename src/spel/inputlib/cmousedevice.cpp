@@ -50,6 +50,22 @@ CMouseDevice::~CMouseDevice()
     CInputDevice::Release();
 }
 
+// The compiler removes the check of the number of buttons, because it is never true. What is left of it in the
+// original are the marks for two temporary strings between the loops. Its text is a guess, its line is not known.
+// FUNCTION: SPEL 0x004b5230
+void CMouseDevice::AddCommands()
+{
+    int i;
+    m_axisCount = sizeof(g_mouseAxes) / sizeof(g_mouseAxes[0]);
+    for (i = 0; i < m_axisCount; i++)
+        AddCommand(g_mouseAxes[i]);
+    m_buttonCount = sizeof(g_mouseButtons) / sizeof(g_mouseButtons[0]);
+    if (m_buttonCount > sizeof(m_state.rgbButtons))
+        THROW_INPUT(SOURCE, __LINE__, "Too many mouse buttons!");
+    for (i = 0; i < m_buttonCount; i++)
+        AddCommand(g_mouseButtons[i]);
+}
+
 // FUNCTION: SPEL 0x004b53d0
 void CMouseDevice::Reset()
 {
@@ -189,6 +205,23 @@ void CMouseDevice::Update()
     UpdatePosition();
     UpdateMovement();
     SetAxes();
+}
+
+// FUNCTION: SPEL 0x004b5e00
+float CMouseDevice::GetValue(int command)
+{
+    if (m_isActive)
+    {
+        Container<CInputCommand>& commands = m_commands;
+        int count = m_activeCount;
+        for (int i = 0; i < count; i++)
+        {
+            CInputCommand& active = commands[m_activeCommands[i]];
+            if (active.GetID() == command)
+                return active.m_value;
+        }
+    }
+    return 0.0f;
 }
 
 // FUNCTION: SPEL 0x004b5e70

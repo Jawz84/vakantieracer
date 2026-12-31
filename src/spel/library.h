@@ -568,16 +568,16 @@
 // class std::basic_streambuf<char, struct std::char_traits<char>>
 
 // GLOBAL: SPEL 0x004e17d8
-// ?_Fpz@std@@3_JB
+// std::_Fpz
 
 // VTABLE: SPEL 0x004e1838
 // class std::ios_base
 
 // VTABLE: SPEL 0x004e18cc
-// class std::codecvt<char,char,int>
+// class std::codecvt<char, char, int>
 
 // VTABLE: SPEL 0x004e1908
-// class std::num_put<char, struct std::char_traits<char>>
+// class std::num_put<char, class std::ostreambuf_iterator<char, struct std::char_traits<char>>>
 
 // VTABLE: SPEL 0x004e1984
 // class std::bad_cast
@@ -592,7 +592,7 @@
 // ?_Psave@?1??use_facet@std@@YAABV?$codecvt@DDH@2@ABVlocale@2@PBV32@_N@Z@4PBVfacet@42@B
 
 // GLOBAL: SPEL 0x0059b3a4
-// ?_Facsav@?$_Tidyfac@V?$codecvt@DDH@std@@@std@@0PAV?$codecvt@DDH@2@A
+// std::_Tidyfac<std::codecvt<char,char,int> >::_Facsav
 
 // GLOBAL: SPEL 0x0059b3e0
 // ?_Psave@?1??use_facet@std@@YAABV?$num_put@DV?$ostreambuf_iterator@DU?$char_traits@D@std@@@std@@@2@ABVlocale@2@PBV32@_N@Z@4PBVfacet@42@B
@@ -604,40 +604,40 @@
 // ?_Psave@?1??use_facet@std@@YAABV?$numpunct@D@2@ABVlocale@2@PBV32@_N@Z@4PBVfacet@42@B
 
 // GLOBAL: SPEL 0x0059b3ec
-// ?_Facsav@?$_Tidyfac@V?$ctype@D@std@@@std@@0PAV?$ctype@D@2@A
+// std::_Tidyfac<std::ctype<char> >::_Facsav
 
 // GLOBAL: SPEL 0x0059b3f0
-// ?_Facsav@?$_Tidyfac@V?$num_put@DV?$ostreambuf_iterator@DU?$char_traits@D@std@@@std@@@std@@@std@@0PAV?$num_put@DV?$ostreambuf_iterator@DU?$char_traits@D@std@@@std@@@2@A
+// std::_Tidyfac<std::num_put<char,std::ostreambuf_iterator<char,std::char_traits<char> > > >::_Facsav
 
 // GLOBAL: SPEL 0x0059b3f4
-// ?_Facsav@?$_Tidyfac@V?$numpunct@D@std@@@std@@0PAV?$numpunct@D@2@A
+// std::_Tidyfac<std::numpunct<char> >::_Facsav
 
 // GLOBAL: SPEL 0x0059b870
-// ?_Global@_Locimp@locale@std@@0PAV123@A
+// std::locale::_Locimp::_Global
 
 // GLOBAL: SPEL 0x0059b874
-// ?_Id_cnt@id@locale@std@@0HA
+// std::locale::id::_Id_cnt
 
 // GLOBAL: SPEL 0x0059b878
-// ?_Cltab@?$ctype@D@std@@0PBFB
+// std::ctype<char>::_Cltab
 
 // GLOBAL: SPEL 0x0059b87c
-// ?id@?$codecvt@DDH@std@@2V0locale@2@A
+// std::codecvt<char,char,int>::id
 
 // GLOBAL: SPEL 0x0059b884
-// ?id@?$ctype@D@std@@2V0locale@2@A
+// std::ctype<char>::id
 
 // GLOBAL: SPEL 0x0059b888
-// ?id@?$numpunct@D@std@@2V0locale@2@A
+// std::numpunct<char>::id
 
 // GLOBAL: SPEL 0x0059b88c
-// ?id@?$num_put@DV?$ostreambuf_iterator@DU?$char_traits@D@std@@@std@@@std@@2V0locale@2@A
+// std::num_put<char,std::ostreambuf_iterator<char,std::char_traits<char> > >::id
 
 // GLOBAL: SPEL 0x0059bdb8
 // ?_Stinit@?1??_Init@?$basic_filebuf@DU?$char_traits@D@std@@@std@@IAEXPAU_iobuf@@W4_Initfl@23@@Z@4HA
 
 // GLOBAL: SPEL 0x0059bdbc
-// ?_Stz@?$fpos@H@std@@0HA
+// std::fpos<int>::_Stz
 
 // What the input library uses: throwing strings, vectors and DirectInput.
 // LIBRARY: SPEL 0x004aac10
@@ -645,6 +645,9 @@
 
 // LIBRARY: SPEL 0x004ba108
 // _DirectInputCreateA@16
+
+// GLOBAL: SPEL 0x004ba460
+// c_dfDIJoystick
 
 // GLOBAL: SPEL 0x004ba0f0
 // c_dfDIKeyboard
