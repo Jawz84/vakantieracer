@@ -11,13 +11,23 @@
 
 const int ELAPSED_COUNT = 4;
 
+inline Timing::Timing()
+{
+    m_elapsed = 0;
+    m_time = 0;
+}
+
+inline Timing::~Timing()
+{
+}
+
+// GLOBAL: SPEL 0x00565a88
+Timing g_timing;
+
 // The times of the last frames, before they are averaged.
 // GLOBAL: SPEL 0x00565a40
 // g_elapsedBuffer
 T_ARRAY<float> g_elapsedBuffer("g_elapsed_buffer", "float", ELAPSED_COUNT);
-
-// GLOBAL: SPEL 0x00565a88
-Timing g_timing;
 
 // The place in the buffer for the next time.
 // GLOBAL: SPEL 0x00565a98
