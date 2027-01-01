@@ -160,6 +160,13 @@
 // GLOBAL: SPEL 0x0059b4e0
 // std::cout
 
+// The constructor and the destructor of std::ostream. The code comes from the objects of the game, like that of <string>.
+// LIBRARY: SPEL 0x0049f890
+// ??0?$basic_ostream@DU?$char_traits@D@std@@@std@@QAE@PAV?$basic_streambuf@DU?$char_traits@D@std@@@1@_N1@Z
+
+// LIBRARY: SPEL 0x0049f950
+// ??1?$basic_ostream@DU?$char_traits@D@std@@@std@@UAE@XZ
+
 // The exceptions of <stdexcept>. The code comes from the objects of the game, like that of <string>.
 // LIBRARY: SPEL 0x0049d020
 // ??0logic_error@std@@QAE@ABV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@1@@Z
