@@ -3,6 +3,7 @@
 #include "triangle.h"
 
 #include <string.h>
+#include <string> // the original has its start-up function here (0x0047ced0)
 
 // FUNCTION: SPEL 0x0047ce60
 Triangle::Triangle()

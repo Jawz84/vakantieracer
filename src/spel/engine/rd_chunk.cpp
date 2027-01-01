@@ -4,6 +4,7 @@
 // FatalError gets the path and the line of the original source, so they are written out here.
 #include "waypoint.h"
 
+
 #include "../dxdraw/initlib.h"
 #include "d3dutils.h"
 #include "ifc_main.h"
@@ -11,6 +12,7 @@
 #include "plane.h"
 #include "rd_main.h"
 #include "triangle.h"
+#include <string> // the original has its start-up function here (0x0047a620)
 
 #define SOURCE "D:\\Work\\RED\\Engine\\prog\\Rd_chunk.cpp"
 

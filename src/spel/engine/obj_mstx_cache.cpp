@@ -3,6 +3,8 @@
 // messages.
 #include "obj_mstx_cache.h"
 
+#include <string> // the original has its start-up function here (0x00480df0)
+
 #include "../dxdraw/initlib.h"
 #include "texture.h"
 
