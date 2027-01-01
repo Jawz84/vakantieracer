@@ -18,6 +18,7 @@ import capstone
 from capstone import x86
 
 PAD = (0x90, 0xcc)
+FUNC_INFO = 0x19930520  # the first number of the tables for C++ exceptions
 # The prolog of a function with __try: push -1; push <scope table>; push <handler>; mov eax, fs:[0]
 SEH_PROLOG = re.compile(rb'\x6a\xff\x68(....)\x68....\x64\xa1\0\0\0\0', re.S)
 
@@ -35,7 +36,9 @@ class Analyzer:
         self.md.skipdata = False
         self.cache = {}
         self.fill_gaps = '--no-fill-gaps' not in sys.argv
-        self.except_blocks = self.read_scope_tables(try_end or self.tend)
+        self.catches = self.read_catches()
+        # The blocks that only a table points to, by the instruction that installs the table.
+        self.except_blocks = {**self.read_scope_tables(try_end or self.tend), **self.catches}
 
     def in_text(self, a):
         return self.tva <= a < self.tend
@@ -65,6 +68,38 @@ class Analyzer:
                 p, n = p + 12, n + 1
             out[at] = blocks
         return out
+
+    def read_catches(self):
+        """Find the C++ catch blocks: {address of the `push <stub>` in the prolog: [catch blocks]}.
+
+        A function with a try pushes a stub, `mov eax, <FuncInfo>; jmp __CxxFrameHandler`. Only the
+        tables behind the FuncInfo point to the catch blocks. They are part of the function: they
+        use its stack frame, and its PDB size includes them."""
+        out = {}
+        for m in re.finditer(rb'(?=\x68(....))', self.code, re.S):
+            stub = struct.unpack('<I', m[1])[0]
+            if not self.in_text(stub) or self.code[stub - self.tva] != 0xb8:
+                continue
+            info = self.pe.u32(stub + 1)
+            if info is None or self.pe.u32(info) != FUNC_INFO:
+                continue
+            tries, table = self.pe.u32(info + 12), self.pe.u32(info + 16)
+            blocks = []
+            for t in range(table, table + 20 * tries, 20):
+                count, handlers = self.pe.u32(t + 12), self.pe.u32(t + 16)
+                blocks += [self.pe.u32(handlers + 16 * k + 12) for k in range(count)]
+            if blocks:
+                out[self.tva + m.start()] = blocks
+        return out
+
+    def resumes(self, a):
+        """True for the `mov eax, <address>; ret` at the end of a catch block. The function goes on there."""
+        ins = self.insn(a)
+        if ins.bytes[0] != 0xb8:
+            return False
+        while (ins := self.insn(ins.address + ins.size)) is not None and ins.mnemonic == 'pop':
+            pass
+        return ins is not None and ins.mnemonic == 'ret'
 
     def insn(self, a):
         if a not in self.cache:
@@ -105,7 +140,11 @@ class Analyzer:
                 m = ins.mnemonic
                 if m in ('push', 'mov'):
                     for op in ins.operands:
-                        if op.type == x86.X86_OP_IMM and self.in_text(op.imm) and self.boundary(op.imm):
+                        if op.type != x86.X86_OP_IMM or not self.in_text(op.imm):
+                            continue
+                        if not seen.isdisjoint(self.catches) and self.resumes(a):
+                            blocks.add(op.imm); todo.append(op.imm)
+                        elif self.boundary(op.imm):
                             calls.add(op.imm)  # function address taken (callback)
                 if m == 'call':
                     op = ins.operands[0]
@@ -189,11 +228,13 @@ class Analyzer:
                 pointed = set()
                 starts |= more
                 todo.extend(sorted(more))
+        self.split_far_jumps(funcs, starts)
         # Retrace now that all starts are known, so functions stop at their neighbours.
         for a in sorted(funcs):
             _, _, funcs[a] = self.trace(a, starts)
         self.clamp(funcs)
         self.split_tail_jumps(funcs, starts)
+        self.split_after_noreturn(funcs, starts)
         tabled = self.add_switch_tables(funcs, starts)
         if not self.fill_gaps:
             return funcs
@@ -201,6 +242,8 @@ class Analyzer:
         changed = True
         while changed:
             changed = False
+            # Also for the functions that the last round found.
+            tabled |= self.add_switch_tables(funcs, starts)
             order = sorted(funcs)
             for i, a in enumerate(order):
                 e = funcs[a]
@@ -218,6 +261,31 @@ class Analyzer:
         self.clamp(funcs)
         self.trim_padding(funcs)
         return funcs
+
+    def split_far_jumps(self, funcs, starts):
+        """Give a function its own entry when only jumps from behind other functions reach it.
+
+        The start-up code `mov ecx, <object>; jmp <constructor>` is the only use of some
+        constructors in the library. trace() takes such a jump for a branch, and then the function
+        seems to run on to its neighbour. A plain jump past the start of another function leaves
+        the function, when it stands at the end of code that does not touch the stack."""
+        changed = True
+        while changed:  # a function that is found can be the border that shows the next one
+            changed = False
+            order = sorted(funcs)
+            for a, border in zip(order, order[1:]):
+                x = a
+                while (ins := self.insn(x)) is not None and x < border:
+                    if ins.mnemonic == 'jmp' and ins.operands[0].type == x86.X86_OP_IMM:
+                        t = ins.operands[0].imm
+                        if self.in_text(t) and t > border and t not in starts:
+                            starts.add(t)
+                            funcs[t] = self.trace(t, starts)[2]
+                            changed = True
+                        break
+                    if ins.mnemonic != 'mov' or 'esp' in ins.op_str:
+                        break
+                    x += ins.size
 
     def split_tail_jumps(self, funcs, starts):
         """Give a function its own entry when only the stub right before it jumps to it.
@@ -247,6 +315,40 @@ class Analyzer:
                 funcs[t] = self.trace(t, starts)[2]
                 funcs[a] = e
                 break
+
+    def split_after_noreturn(self, funcs, starts):
+        """Give a function its own entry when it sits behind a call that does not return.
+
+        A function that ends in a throw ends in `call __CxxThrowException@8`; the linker pads
+        behind it to the next 16-byte boundary. trace() cannot know that the call does not
+        return, so it walks over the padding into the next function when nothing calls that
+        one (an unreferenced setter, for example). VC6 puts no padding inside a function, so
+        a call followed only by padding up to a 16-byte boundary ends the function, when no
+        jump crosses that boundary in either direction."""
+        changed = True
+        while changed:
+            changed = False
+            for a in sorted(funcs):
+                code = sorted(x for x in self.trace(a, starts)[0] if x < funcs[a])
+                for x in code:
+                    ins = self.insn(x)
+                    if ins.mnemonic != 'call':
+                        continue
+                    n = x + ins.size
+                    t = n
+                    while t < funcs[a] and self.code[t - self.tva] in PAD:
+                        t += 1
+                    if t == n or t % 16 or t >= funcs[a] or t in starts or self.insn(t) is None:
+                        continue
+                    if any(self.branches_across(y, t) for y in code):
+                        continue
+                    if any(b >= t for x2 in code for b in self.except_blocks.get(x2, ())):
+                        continue
+                    starts.add(t)
+                    funcs[t] = self.trace(t, starts)[2]
+                    funcs[a] = n
+                    changed = True
+                    break
 
     def branches_across(self, a, border):
         """True if the jump at a goes from one side of border to the other."""

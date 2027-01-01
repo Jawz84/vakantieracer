@@ -2,6 +2,9 @@
 // and script.cpp. The names are ours.
 #include "rvar.h"
 
+// SYNTHETIC: SPEL 0x00459e50
+// $CRT_CPP_Initializer
+
 // FUNCTION: SPEL 0x00459c60
 RFloat::RFloat(const std::string& name, float* variable) : RVar(name)
 {

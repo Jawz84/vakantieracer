@@ -103,8 +103,6 @@ void CInputManager::AddCommandsOf(CInputDevice* device)
     }
 }
 
-// data/spel.csv has the catch block as a function of its own (0x004b0d52), so the comparison misses
-// it here.
 // FUNCTION: SPEL 0x004b0c40
 int CInputManager::CreateDevice(const std::string& creator)
 {
@@ -116,7 +114,7 @@ int CInputManager::CreateDevice(const std::string& creator)
     {
         THROW_INPUT(SOURCE, 210,
                     FormatString("Could not create device using creator %s!\n%s", creator.c_str(),
-                                 exception.m_message.c_str()));
+                                 exception.GetText().c_str()));
     }
     return m_devices.Count() - 1;
 }
@@ -132,7 +130,7 @@ void CInputManager::RemoveDevice(int device)
     {
         THROW_INPUT(SOURCE, 238,
                     FormatString("Could not delete device %d!\n%s", device,
-                                 exception.m_message.c_str()));
+                                 exception.GetText().c_str()));
     }
 }
 
@@ -444,6 +442,20 @@ CInputDevice* CInputManager::GetDevice(const std::string& name)
     if (index == -1)
         THROW_INPUT(SOURCE, 1304, FormatString("Device %s does not exist!", name.c_str()));
     return m_devices.Get(index);
+}
+
+// FUNCTION: SPEL 0x004b2210
+void CInputManager::RegisterCreator(Creator<CInputDevice>* creator)
+{
+    try
+    {
+        m_devices.AddCreator(creator);
+    }
+    catch (CFacManException exception)
+    {
+        THROW_INPUT(SOURCE, 1334,
+                    FormatString("Could not register creator:\n%s", exception.GetText().c_str()));
+    }
 }
 
 // The tables of the virtual functions of the templates.

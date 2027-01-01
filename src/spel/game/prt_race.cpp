@@ -1,5 +1,7 @@
 // The emitter of the race: the rain. The original file is not known: it lies between Par_Trash.cpp and
 // prt_main.cpp, so its name is a guess. The names are ours.
+#include <string> // the original has its start-up function here (0x0044b590)
+
 #include "prt_main.h"
 #include "settings.h"
 

@@ -32,6 +32,9 @@
 // GLOBAL: SPEL 0x0051f3b0
 Radar g_radarPicture;
 
+// SYNTHETIC: SPEL 0x0042e520
+// $CRT_CPP_Initializer
+
 // FUNCTION: SPEL 0x0042e610
 RadarBox::RadarBox()
 {

@@ -109,9 +109,11 @@ inline float& AiCarData::GetMaxSpeed(int gear)
     return m_maxSpeed[g_gearboxLevel][gear];
 }
 
+// SYNTHETIC: SPEL 0x004167f0
+// $CRT_CPP_Initializer
+
 // Gives the acceleration of the player's car in this gear, and how far it is to that gear's top speed.
-// The turbo also lifts the nose of the car. data/spel.csv has no line for this address, so an equal function
-// does not count.
+// The turbo also lifts the nose of the car.
 // FUNCTION: SPEL 0x004168a0
 float GetPlayerAcceleration(int object, int gear, float* part)
 {

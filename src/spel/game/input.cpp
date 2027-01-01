@@ -29,6 +29,8 @@
 #include "../inputlib/cinputmanager.h"
 #pragma pack(pop)
 
+extern HWND g_window; // 0x0058b46c
+
 #define SOURCE "D:\\Work\\RED\\Game\\prog\\input.CPP"
 
 // How fast the keyboard steers: FAST_RATE up to LOW_SPEED, SLOW_RATE from HIGH_SPEED on.
@@ -72,7 +74,7 @@ float g_rateDecrease = (FAST_RATE - SLOW_RATE) / (HIGH_SPEED - LOW_SPEED);
 // GLOBAL: SPEL 0x0056394c
 Controls* g_controls = 0;
 
-// SYNTHETIC: SPEL 0x00451280
+// SYNTHETIC: SPEL 0x004575a0
 // $CRT_CPP_Initializer
 
 // It lies between anm_type.cpp and input.CPP, so the file is a guess.
@@ -336,11 +338,11 @@ void Controls::BindAnalogJoystick()
     }
 }
 
-// data/spel.csv has the catch block as a function of its own (0x00455f0e), so the comparison misses
-// it here.
+// Nothing uses the text, but the original has one too.
 // FUNCTION: SPEL 0x00455e50
 void Controls::Bind(int kind)
 {
+    std::string text;
     try
     {
         switch (kind)
@@ -362,7 +364,7 @@ void Controls::Bind(int kind)
     }
     catch (CInputException exception)
     {
-        FatalError(exception.m_message.c_str());
+        FatalError(exception.GetText().c_str());
     }
 }
 
@@ -374,6 +376,28 @@ void Controls::ReadSettings()
     Bind(read_ini_value_setting("Input", "DEVICE"));
     m_sensitivity = read_ini_value_setting("Input", "SENSITIVITY");
 }
+
+// FUNCTION: SPEL 0x00455ff0
+void Controls::Init(void* instance)
+{
+    try
+    {
+        GetInputManager()->Init((HINSTANCE)instance, g_window);
+        if (!GetInputManager()->HasDevice("keyboard0"))
+            FatalError("%s (%d) Could not find the keyboard device!", SOURCE, 448);
+        ReadSettings();
+        if (!GetInputManager()->HasDevice(m_device))
+            FatalError("Device %s is not attached!", m_device.c_str());
+    }
+    catch (CInputException exception)
+    {
+        FatalError(exception.GetText().c_str());
+    }
+    m_mouse.Init();
+}
+
+// SYNTHETIC: SPEL 0x004575d0
+// Controls::~Controls
 
 // FUNCTION: SPEL 0x00456170
 void Controls::Delete()
@@ -571,10 +595,49 @@ void Controls::Update(int object)
     UpdateButtons(object);
 }
 
-// Not written yet. The comparison of handle_game needs this stub.
-// STUB: SPEL 0x00456fa0
+// FUNCTION: SPEL 0x00456f00
+void Controls::HandleInput(int object)
+{
+    try
+    {
+        Update(object);
+    }
+    catch (CInputException exception)
+    {
+        FatalError(exception.GetText().c_str());
+    }
+}
+
+// FUNCTION: SPEL 0x00456fa0
 void Controls::UpdateDevices()
 {
+    try
+    {
+        GetInputManager()->Update();
+    }
+    catch (CInputException exception)
+    {
+        FatalError(exception.GetText().c_str());
+    }
+}
+
+// The message has no values for its %s and %d, a bug of the original.
+// FUNCTION: SPEL 0x00457040
+void Mouse::Init()
+{
+    try
+    {
+        if (!GetInputManager()->HasDevice("mouse0"))
+            FatalError("%s (%d) Could not find the mouse device!");
+        m_moveX = GetControls()->GetCommand("CM_MOUSE_X_MOVE", "mouse0");
+        m_moveY = GetControls()->GetCommand("CM_MOUSE_Y_MOVE", "mouse0");
+        m_x = GetControls()->GetCommand("CM_MOUSE_X_POS", "mouse0");
+        m_y = GetControls()->GetCommand("CM_MOUSE_Y_POS", "mouse0");
+    }
+    catch (CInputException exception)
+    {
+        FatalError(exception.GetText().c_str());
+    }
 }
 
 // FUNCTION: SPEL 0x004573c0
@@ -588,7 +651,7 @@ Vector3 Mouse::GetMovement()
     }
     catch (CInputException exception)
     {
-        FatalError(exception.m_message.c_str());
+        FatalError(exception.GetText().c_str());
     }
     return Vector3(x, y, 0.0f);
 }
@@ -605,7 +668,7 @@ Vector3 Mouse::GetPosition()
     }
     catch (CInputException exception)
     {
-        FatalError(exception.m_message.c_str());
+        FatalError(exception.GetText().c_str());
     }
     return Vector3(x, y, 0.0f);
 }

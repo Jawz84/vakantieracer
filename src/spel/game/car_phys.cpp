@@ -27,6 +27,9 @@ int FindOpponent(int object); // 0x0040b040
 // GLOBAL: SPEL 0x005197f0
 int g_wheelsOnGround[OPPONENT_COUNT + 1] = {0};
 
+// SYNTHETIC: SPEL 0x0041afd0
+// $CRT_CPP_Initializer
+
 // FUNCTION: SPEL 0x0041c960
 int CountWheelsOnGround(int object)
 {

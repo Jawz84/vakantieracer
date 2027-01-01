@@ -5,6 +5,7 @@
 #include <math.h>
 #include <stdlib.h>
 #include <string.h>
+#include <string> // the original has its start-up function here (0x0044bdb0)
 
 #include "../dxdraw/initlib.h"
 #include "../engine/d3dev.h"

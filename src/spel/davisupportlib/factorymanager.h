@@ -19,6 +19,7 @@ public:
     // FUNCTION: SPEL 0x004b27f0
     CFacManException(const std::string& message) { m_message = message; }
 
+    const std::string& GetText() const { return m_message; }
     std::string m_message;
 };
 
@@ -55,6 +56,7 @@ public:
     T* Get(int index) { return m_objects[index]; }
 
     int FindCreator(const std::string& name);
+    void AddCreator(Creator<T>* creator);
 
     Container<T*> m_objects;
     Container<Creator<T>*> m_creators;
@@ -102,6 +104,17 @@ int FactoryManager<T>::FindCreator(const std::string& name)
             return i;
     }
     return -1;
+}
+
+template <class T>
+void FactoryManager<T>::AddCreator(Creator<T>* creator)
+{
+    if (!creator)
+        THROW_FACMAN(FACTORY_SOURCE, 99, std::string("NULL-pointer passed as a creator"));
+    if (FindCreator(creator->m_name) != -1)
+        THROW_FACMAN(FACTORY_SOURCE, 104,
+                     std::string("Trying to add creator that already exists!"));
+    m_creators.Add(creator);
 }
 
 #endif
