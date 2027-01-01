@@ -47,16 +47,6 @@ public:
     void SetText(const std::string& text);
 };
 
-// VTABLE: SPEL 0x004e0bd4
-class CHudPropString : public CHudString
-{
-public:
-    CHudPropString(const std::string& name, int length, CHudFont* font, int alignment); // 0x00468920
-
-    void Layout();
-    void SetText(const std::string& text);
-};
-
 #pragma pack(pop)
 
 #endif
