@@ -28,8 +28,24 @@ static const float DIGIT_TIME = 0.25f;
 // GLOBAL: SPEL 0x004e0c54
 const char* const CSunnyCounter::SOUND = "SUNNIES";
 
+// GLOBAL: SPEL 0x004e0c58
+const char* const COverlayDashboard::OBJECTS[OBJECT_COUNT] = {
+    "OVL_SPEED_CIJFERS", "OVL_SUNNY_ICON",       "OVL_REPAIR_ICON", "OVL_TURBO_ICON",
+    "OVL_SPEED_BODY2",   "OVL_SPEED_BACKGROUND", "OVL_SPEED_BODY"};
+
+// GLOBAL: SPEL 0x004e0c74
+const char* const COverlayDashboard::DAMAGE = "OVL_SPEED_DAMAGE";
+// GLOBAL: SPEL 0x004e0c78
+const char* const COverlayDashboard::TURBO = "OVL_SPEED_TURBO";
+// GLOBAL: SPEL 0x004e0c7c
+const char* const COverlayDashboard::INDICATOR = "OVL_SPEED_INDICATOR";
+// GLOBAL: SPEL 0x004e0c80
+const char* const COverlayDashboard::NAME = "OVL_DASHBOARD";
 // GLOBAL: SPEL 0x004e0c84
 static const float MAX_SPEED = 200.0f;
+// In degrees.
+// GLOBAL: SPEL 0x004e0c88
+static const float MAX_INDICATOR_ANGLE = 160.0f;
 // GLOBAL: SPEL 0x004e0c8c
 static const float MAX_DAMAGE = 100.0f;
 // GLOBAL: SPEL 0x004e0c90
@@ -150,6 +166,43 @@ void CSunnyCounter::Update(int state)
     Turn();
 }
 
+// FUNCTION: SPEL 0x0046b9d0
+COverlayDashboard::COverlayDashboard(CHudManager* manager) : COverlayElement(manager, NAME)
+{
+    m_damage = NULL;
+    m_turbo = NULL;
+    m_indicator = NULL;
+}
+
+// Does not match yet (97.8%): the original calls vector::insert with two arguments, and with CHudList::Insert
+// the compiler copies that one in. Init needs the stub.
+// STUB: SPEL 0x0046bb00
+void COverlayDashboard::FindObjects()
+{
+    for (int i = 0; i < OBJECT_COUNT; i++)
+    {
+        CHudObject* object = m_manager->Find(OBJECTS[i]);
+        CheckPointer(object, FormatString("Element %s not found", OBJECTS[i]), SOURCE, 258);
+        m_objects.Insert(object);
+    }
+}
+
+// FUNCTION: SPEL 0x0046bcf0
+void COverlayDashboard::Init()
+{
+    m_damage = m_manager->FindElement(DAMAGE);
+    m_turbo = m_manager->FindElement(TURBO);
+    m_indicator = m_manager->FindElement(INDICATOR);
+    CheckPointer(m_damage, FormatString("Element %s not found", DAMAGE), SOURCE, 270);
+    CheckPointer(m_turbo, FormatString("Element %s not found", TURBO), SOURCE, 271);
+    CheckPointer(m_indicator, FormatString("Element %s not found", INDICATOR), SOURCE, 272);
+    FindObjects();
+    m_indicatorAngle = (g_sineScale / 360.0f) * MAX_INDICATOR_ANGLE;
+    m_damageAngle = g_sineScale * 0.5f;
+    m_turboAngle = g_sineScale * 0.5f;
+    m_sunnies.Init(m_manager);
+}
+
 // FUNCTION: SPEL 0x0046c100
 Vector3 COverlayDashboard::GetIndicatorRotation()
 {
@@ -208,6 +261,12 @@ void COverlayDashboard::Update(int state)
     m_turbo->SetRotation(GetTurboRotation());
     m_sunnies.Update(state);
 }
+
+// SYNTHETIC: SPEL 0x0046c330
+// ??_ECOverlayDashboard@@UAEPAXI@Z
+
+// SYNTHETIC: SPEL 0x0046c350
+// ??1COverlayDashboard@@UAE@XZ
 
 // VTABLE: SPEL 0x004e09dc
 // class CHudList<CHudElement *>

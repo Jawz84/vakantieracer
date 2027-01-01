@@ -50,10 +50,22 @@ public:
     void Update(int state); // 0x0046c280
 
 private:
+    void FindObjects();              // 0x0046bb00
     Vector3 GetIndicatorRotation();  // 0x0046c100
     Vector3 GetDamageRotation();     // 0x0046c170
     Vector3 GetTurboRotation();      // 0x0046c1d0
     void SetVisible(bool isVisible); // 0x0046c230
+
+    enum
+    {
+        OBJECT_COUNT = 7
+    };
+
+    static const char* const OBJECTS[OBJECT_COUNT];
+    static const char* const DAMAGE;
+    static const char* const TURBO;
+    static const char* const INDICATOR;
+    static const char* const NAME;
 
     CSunnyCounter m_sunnies;         // 0x18
     CHudElement* m_damage;           // 0x34: OVL_SPEED_DAMAGE
