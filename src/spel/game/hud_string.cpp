@@ -44,6 +44,61 @@ void CHudString::CreateCharacters(CHudManager* manager)
     }
 }
 
+// FUNCTION: SPEL 0x00469800
+void CHudString::Draw(const HudTransform& parent)
+{
+    if (IsVisible())
+    {
+        int count = m_characters.GetCount();
+        for (int i = 0; i < count; i++)
+            m_characters[i]->SetColor(GetColor());
+        CHudComposite::Draw(parent);
+    }
+}
+
+// FUNCTION: SPEL 0x00469890
+void CHudString::SetAlignment(int alignment)
+{
+    if (m_alignment != alignment)
+    {
+        m_alignment = alignment;
+        Layout();
+    }
+}
+
+// FUNCTION: SPEL 0x004698c0
+void CHudString::Refresh()
+{
+    Layout();
+}
+
+// FUNCTION: SPEL 0x004698d0
+void CHudString::SetWidth(float width)
+{
+    m_size = width * 2.0f / m_length;
+}
+
+// Unlike CHudComposite, the text width is relative to the screen.
+// FUNCTION: SPEL 0x004698f0
+void CHudString::SetTransform(const HudTransform& parent)
+{
+    m_transform.m_width = m_width * parent.m_screenWidth;
+    m_transform.m_screenWidth = parent.m_screenWidth;
+    m_transform.m_height = m_height * parent.m_height;
+    m_transform.m_position.x = GetPosition().x * parent.m_width + parent.m_position.x;
+    m_transform.m_position.y = GetPosition().y * parent.m_height + parent.m_position.y;
+    m_transform.m_position.z = GetPosition().z + parent.m_position.z;
+    m_transform.m_scale = parent.m_scale * GetScale();
+    m_transform.m_rotation = parent.m_rotation + GetRotation();
+}
+
+// FUNCTION: SPEL 0x004699d0
+void CHudString::SetScale(const Vector3& scale)
+{
+    CHudComposite::SetWidth(scale.x);
+    CHudComposite::SetScale(scale);
+}
+
 // SYNTHETIC: SPEL 0x004699f0
 // $CRT_CPP_Initializer
 

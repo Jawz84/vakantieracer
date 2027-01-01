@@ -103,6 +103,9 @@ protected:
     std::string m_name;
 };
 
+// SYNTHETIC: SPEL 0x0045fbe0
+// ??_GCHudObject@@UAEPAXI@Z
+
 // SYNTHETIC: SPEL 0x0045fc00
 // ??1CHudObject@@UAE@XZ
 

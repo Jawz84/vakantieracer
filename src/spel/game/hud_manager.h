@@ -36,6 +36,7 @@ public:
     void SetColored(bool isColored);                                             // 0x00468190
     void SetAlphaBlend(bool isOn);                                               // 0x004681b0
     CHudString* FindString(const std::string& name);                             // 0x004681c0
+    void Print() const;                                                         // 0x00468780
 
 private:
     // The last two arguments are not used.

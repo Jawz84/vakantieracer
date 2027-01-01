@@ -98,6 +98,18 @@ jobs:
           path: .pr
           persist-credentials: false
 
+      # A pull request is built merged into main as it was at this moment: the
+      # first parent of the merge commit. The regression check needs that commit.
+      - name: Which commit of main this is built on
+        id: base
+        if: github.event_name == 'pull_request_target' || github.event_name == 'merge_group'
+        env:
+          QUEUE_BASE: ${{ github.event.merge_group.base_sha }}
+        run: |
+          base="${QUEUE_BASE:-$(git -C .pr cat-file -p HEAD | sed -n 's/^parent //p' | head -n 1)}"
+          echo "Built on main at $base"
+          echo "sha=$base" >> "$GITHUB_OUTPUT"
+
       - name: Take the pull request's changes
         if: github.event_name == 'pull_request_target' || github.event_name == 'merge_group'
         env:
@@ -185,12 +197,27 @@ jobs:
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
+          BASE: ${{ steps.base.outputs.sha }}
         # Only builds of pushes to main count as the baseline. A pull_request_target
         # run can also be listed under main, and its report comes from the pull request.
+        # The baseline is the newest one that is not newer than the commit this was
+        # built on. Main can move during the build, and then the latest report has
+        # functions this build can't have: they would show as REMOVED (#257).
         run: |
-          run_id=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow build.yml --branch main \
-                   --event push --status success --limit 1 --json databaseId --jq '.[0].databaseId')
-          if [ -z "$run_id" ]; then echo "No baseline on main yet"; exit 0; fi
+          runs=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow build.yml --branch main \
+                 --event push --status success --limit 30 --json databaseId,headSha \
+                 --jq '.[] | "\(.databaseId) \(.headSha)"')
+          if [ -z "$runs" ]; then echo "No baseline on main yet"; exit 0; fi
+          run_id=
+          while read -r id sha; do
+            status=$(gh api "repos/$GITHUB_REPOSITORY/compare/$sha...$BASE" --jq .status < /dev/null)
+            if [ "$status" = identical ] || [ "$status" = ahead ]; then run_id=$id; break; fi
+          done <<< "$runs"
+          if [ -z "$run_id" ]; then
+            echo "::error::None of the last 30 builds of main is as old as $BASE: update the branch and run again"
+            exit 1
+          fi
+          echo "Baseline: main at $sha (run $run_id)"
           gh run download "$run_id" --repo "$GITHUB_REPOSITORY" --name reccmp-report --dir baseline
           python3 -I tools/regressions.py baseline/progress.json build/progress.json | tee -a "$GITHUB_STEP_SUMMARY"
 

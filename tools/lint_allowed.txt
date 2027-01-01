@@ -1,1 +1,2 @@
 # path: line    A maintainer adds a line here when the original really used assembly.
+src/spel/engine/float_to_int.h: __asm

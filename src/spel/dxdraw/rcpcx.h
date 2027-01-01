@@ -27,6 +27,7 @@ struct PictureHeader
 };
 
 int GetPictureSize(const char* name, int* width, int* height);              // 0x00494460
+int DrawPicture(int screen, const char* name, int flags);                   // 0x004944e0
 IDirectDrawSurface* LoadPicture(const char* name, int* width, int* height); // 0x004948f0
 int WritePicturePixels(FILE* file, unsigned char* pixels, int width, int height, int pitch); // 0x004952b0
 
