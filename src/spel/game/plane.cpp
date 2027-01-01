@@ -1,6 +1,11 @@
 // A plane that cuts polygons. The file is a guess: it lies between script.cpp and Hud_Composite.cpp,
 // and only the functions of the shadows, gfx_shdw.cpp and before it, use it. The names are ours.
+#include <string> // the original has its start-up function here (0x0045d470)
+
 #include "plane.h"
+
+// SYNTHETIC: SPEL 0x0045d470
+// $CRT_CPP_Initializer
 
 // FUNCTION: SPEL 0x0045c970
 CPlane::CPlane()

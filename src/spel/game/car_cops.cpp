@@ -55,6 +55,9 @@ int g_unk0x00516df8 = 0;
 // GLOBAL: SPEL 0x00516dfc
 unsigned int g_unk0x00516dfc = 0;
 
+// SYNTHETIC: SPEL 0x00414b20
+// $CRT_CPP_Initializer
+
 // It lies between ai_wmap.cpp and Car_cops.cpp, so the file is a guess.
 // FUNCTION: SPEL 0x00414cb0
 void InitActiveCops()

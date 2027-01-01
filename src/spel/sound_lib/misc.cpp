@@ -6,6 +6,7 @@
 #include <stdarg.h>
 #include <stdio.h>
 #include <stdlib.h>
+#include <string> // the original has its start-up function here (0x00472c30)
 #include <windows.h>
 
 #include "../dxdraw/initlib.h"

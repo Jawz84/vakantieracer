@@ -1,5 +1,7 @@
 // The rain. The original file is not known: it lies between prt_main.cpp and pth_cop.cpp, so its name
 // is a guess. The names are ours.
+#include <string> // the original has its start-up function here (0x0044bf40)
+
 #include "../engine/camera.h"
 #include "../engine/math3d.h"
 #include "cm_main.h"

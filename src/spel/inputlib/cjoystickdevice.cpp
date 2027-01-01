@@ -43,6 +43,9 @@ const char* g_joystickButtons[] = {
     "CM_JOY_BUTTON29", "CM_JOY_BUTTON30", "CM_JOY_BUTTON31", "CM_JOY_BUTTON32",
 };
 
+// SYNTHETIC: SPEL 0x004b6140
+// $CRT_CPP_Initializer
+
 // FUNCTION: SPEL 0x004b6170
 CJoystickDevice::CJoystickDevice()
 {

@@ -74,7 +74,7 @@ float g_rateDecrease = (FAST_RATE - SLOW_RATE) / (HIGH_SPEED - LOW_SPEED);
 // GLOBAL: SPEL 0x0056394c
 Controls* g_controls = 0;
 
-// SYNTHETIC: SPEL 0x00451280
+// SYNTHETIC: SPEL 0x004575a0
 // $CRT_CPP_Initializer
 
 // It lies between anm_type.cpp and input.CPP, so the file is a guess.
@@ -338,7 +338,6 @@ void Controls::BindAnalogJoystick()
     }
 }
 
-// Does not match yet: the original has 16 bytes more on the stack, which it fills before the try.
 // Nothing uses the text, but the original has one too.
 // FUNCTION: SPEL 0x00455e50
 void Controls::Bind(int kind)
@@ -396,6 +395,9 @@ void Controls::Init(void* instance)
     }
     m_mouse.Init();
 }
+
+// SYNTHETIC: SPEL 0x004575d0
+// Controls::~Controls
 
 // FUNCTION: SPEL 0x00456170
 void Controls::Delete()
@@ -619,8 +621,7 @@ void Controls::UpdateDevices()
     }
 }
 
-// The message has no values for its %s and %d, a bug of the original. Does not match yet, only because the
-// original has the text "mouse0" five times and our build has it once.
+// The message has no values for its %s and %d, a bug of the original.
 // FUNCTION: SPEL 0x00457040
 void Mouse::Init()
 {

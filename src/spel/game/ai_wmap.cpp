@@ -39,6 +39,9 @@ struct Way
 // GLOBAL: SPEL 0x00516cd8
 Way g_wayRecords[WAY_COUNT];
 
+// SYNTHETIC: SPEL 0x00413520
+// $CRT_CPP_Initializer
+
 // This and the next one lie between ai_radio.cpp and ai_wmap.cpp.
 // FUNCTION: SPEL 0x004135d0
 int FindWay(int value)

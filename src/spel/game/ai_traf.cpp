@@ -1,7 +1,6 @@
 // Moves the cars of the traffic that are out of sight to where the player comes. Original file: a
 // source between RED\Game\prog\ai_radio.cpp and ai_wmap.cpp. Its name is not known, so ours is a
-// guess, like the other names. HandleTrafficCar comes after another start-up function (0x00413470), so
-// it may be from a file of its own.
+// guess, like the other names.
 #include <iostream>
 
 // GLOBAL: SPEL 0x00516cc5
@@ -22,14 +21,10 @@
 #include "ai_traf.h"
 #include "car_main.h"
 #include "settings.h"
-#include "snd_main.h"
 
 const int TRAFFIC_UNK0x4000 = 0x4000; // StartChase gives it to a police car
 
-int HandleTraffic(int object);             // 0x0040dbd0
 void SetChosenLane(int object, int lane);  // 0x004080c0
-void RollCar(int object);                  // 0x00416a00
-void PitchCar(int object);                 // 0x00416b10
 int AreObjectsNear(int object, int other); // 0x0047cd00
 
 void MoveTraffic(int object, int chunk, int unused);
@@ -257,17 +252,5 @@ int IsWaypointFree(int waypoint, int object, int always)
         if (g_carList[i].m_isUsed && g_objects[g_carList[i].m_object].m_unk0x58 &&
             AreObjectsNear(object, g_carList[i].m_object) && g_carList[i].m_object != object)
             return 0;
-    return 1;
-}
-
-// FUNCTION: SPEL 0x004134a0
-int HandleTrafficCar(int object)
-{
-    PitchCar(object);
-    RollCar(object);
-    HandleTraffic(object);
-    PlayObjectSound(object, 1);
-    for (int i = 0; i < g_objects[object].m_subObjectCount; i++)
-        g_objectTypes[g_objects[object].GetSubObject(i)].UpdateMatrix();
     return 1;
 }

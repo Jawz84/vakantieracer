@@ -13,6 +13,9 @@
 // GLOBAL: SPEL 0x00516e00
 Vehicles g_vehicles;
 
+// SYNTHETIC: SPEL 0x00414ff0
+// $CRT_CPP_Initializer
+
 // The mass is an int, so "%.2f" does not write it.
 // FUNCTION: SPEL 0x00415060
 void Vehicles::Print()
@@ -31,9 +34,6 @@ void Vehicles::Print()
         Log("Price%d\n", m_vehicles[i].m_price);
     }
 }
-
-// SYNTHETIC: SPEL 0x00415910
-// $CRT_CPP_Initializer
 
 // Adds the cars of a section.
 // FUNCTION: SPEL 0x00415180
