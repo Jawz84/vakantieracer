@@ -9,7 +9,7 @@
 <!-- status -->
 | Matching | Port | Progress |
 |---|---|---|
-| 279 of 4,773 functions, 5.0% of the bytes | Not started | [Progress and scoreboard](https://vakantieracer.retrodecomps.nl) |
+| 4,767 of 4,792 functions, 99.5% of the bytes | Not started | [Progress and scoreboard](https://vakantieracer.retrodecomps.nl) |
 <!-- /status -->
 
 <img src="docs/media/cover.jpg" width="220" alt="Box cover of Vakantie Racer: six cartoon holidaymakers behind a camper van, with the Eiffel Tower on the left and a palm beach on the right">
