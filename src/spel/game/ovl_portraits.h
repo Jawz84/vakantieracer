@@ -65,20 +65,25 @@ public:
     void Update(int state); // 0x0046e850
 
 private:
-    void AddPlaceArrow();                                // 0x0046d3e0
-    std::string GetElementName(int car);                 // 0x0046d5a0
-    void CreatePositions();                              // 0x0046d710
-    void DeletePositions();                              // 0x0046d7a0
-    void SetPosition(int place, Vector3 position);       // 0x0046d7b0
-    Vector3 GetPosition(int place);                      // 0x0046d800
-    void PlacePortraits();                               // 0x0046d8b0
-    void AddPortraits();                                 // 0x0046d940
-    void FindOutline();                                  // 0x0046dbb0
-    void DeletePortraits();                              // 0x0046df80
-    int Fade(int value, int low, int high, float steps); // 0x0046e000
-    void UpdateOutline();                                // 0x0046e060
-    void SetPortraitsVisible(bool isVisible);            // 0x0046e1d0
-    void SetObjectsVisible(bool isVisible);              // 0x0046e210
+    void AddPlaceArrow();                                              // 0x0046d3e0
+    std::string GetElementName(int car);                               // 0x0046d5a0
+    void CreatePositions();                                            // 0x0046d710
+    void DeletePositions();                                            // 0x0046d7a0
+    void SetPosition(int place, Vector3 position);                     // 0x0046d7b0
+    Vector3 GetPosition(int place);                                    // 0x0046d800
+    void PlacePortraits();                                             // 0x0046d8b0
+    void AddPortraits();                                               // 0x0046d940
+    void FindOutline();                                                // 0x0046dbb0
+    void DeletePortraits();                                            // 0x0046df80
+    int Fade(int value, int low, int high, float steps);               // 0x0046e000
+    void UpdateOutline();                                              // 0x0046e060
+    void SetPortraitsVisible(bool isVisible);                          // 0x0046e1d0
+    void SetObjectsVisible(bool isVisible);                            // 0x0046e210
+    std::string FormatTime(int time);                                  // 0x0046e250
+    void SplitTime(int time, int* minutes, int* seconds, int* tenths); // 0x0046e360
+    void UpdateTimes();                                                // 0x0046e3e0
+    void StartFinish();                                                // 0x0046e770
+    void SetState(int state);                                          // 0x0046e7d0
 
     CPortrait* m_player;               // 0x18
     Container<CPortrait*> m_opponents; // 0x1c

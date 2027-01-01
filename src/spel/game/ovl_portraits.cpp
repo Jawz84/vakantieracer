@@ -9,6 +9,8 @@
 // GLOBAL: SPEL 0x00563a38
 // _Wios_init
 
+#include <stdio.h>
+
 #include "../davisupportlib/format.h"
 #include "../dxdraw/inifile.h"
 #include "../dxdraw/initlib.h"
@@ -497,6 +499,129 @@ void COverlayPortraits::SetObjectsVisible(bool isVisible)
     int count = m_objects.GetCount();
     for (int i = 0; i < count; i++)
         m_objects[i]->SetVisible(isVisible);
+}
+
+// FUNCTION: SPEL 0x0046e250
+std::string COverlayPortraits::FormatTime(int time)
+{
+    int minutes;
+    int seconds;
+    int tenths;
+    SplitTime(time, &minutes, &seconds, &tenths);
+    char text[12];
+    _snprintf(text, 11, "%02d:%02d:%d", minutes, seconds, tenths);
+    text[11] = 0;
+    return text;
+}
+
+// A time in milliseconds as minutes, seconds and tenths.
+// FUNCTION: SPEL 0x0046e360
+void COverlayPortraits::SplitTime(int time, int* minutes, int* seconds, int* tenths)
+{
+    int value = time / 60000;
+    *minutes = value;
+    time -= value * 60000;
+    value = time / 1000;
+    *seconds = value;
+    time -= value * 1000;
+    *tenths = time / 100;
+}
+
+// FUNCTION: SPEL 0x0046e3e0
+void COverlayPortraits::UpdateTimes()
+{
+    int best = 0xfffffff;
+    std::string text;
+    std::string difference;
+    int i;
+    for (i = 0; i < g_opponentCount; i++)
+    {
+        if (g_racers[i].m_isFinished && g_racers[i].m_time < best)
+            best = g_racers[i].m_time;
+    }
+    if (g_raceTime < best)
+        best = g_raceTime;
+    for (i = 0; i < g_opponentCount; i++)
+    {
+        if (g_racers[i].m_isFinished)
+        {
+            if (g_racers[i].m_time == best)
+                text = FormatTime(g_racers[i].m_time);
+            else
+            {
+                difference = FormatTime(g_racers[i].m_time - best);
+                text = "+" + difference;
+            }
+        }
+        else
+            text = "--:--:-";
+        m_places[g_racers[i].m_position]->SetText(text);
+    }
+    if (g_raceTime == best)
+        text = FormatTime(g_raceTime);
+    else
+    {
+        difference = FormatTime(g_raceTime - best);
+        text = "+" + difference;
+    }
+    m_places[g_playerPosition]->SetText(text);
+    int time = (int)(g_timing.GetUnk0x08() * 1000.0f) % 600;
+    if (time < 300)
+        m_places[g_playerPosition]->SetVisible(true);
+    else
+        m_places[g_playerPosition]->SetVisible(false);
+}
+
+// FUNCTION: SPEL 0x0046e770
+void COverlayPortraits::StartFinish()
+{
+    for (int i = 0; i < g_opponentCount; i++)
+        m_opponents[i]->StartFinish(g_racers[i].m_position, m_places[g_racers[i].m_position]);
+    m_player->StartFinish(g_playerPosition, m_places[g_playerPosition]);
+}
+
+// FUNCTION: SPEL 0x0046e7d0
+void COverlayPortraits::SetState(int state)
+{
+    switch (state)
+    {
+        case OVERLAY_WAIT_SCREEN:
+            if (m_state != OVERLAY_WAIT_SCREEN)
+            {
+                SetPortraitsVisible(false);
+                SetObjectsVisible(false);
+            }
+            break;
+        case OVERLAY_FINISH:
+            if (m_state != OVERLAY_FINISH)
+            {
+                SetPortraitsVisible(true);
+                SetObjectsVisible(false);
+                StartFinish();
+            }
+            UpdateTimes();
+            break;
+        default:
+            if (m_state != state)
+            {
+                SetPortraitsVisible(true);
+                SetObjectsVisible(true);
+            }
+            break;
+    }
+    m_state = state;
+}
+
+// FUNCTION: SPEL 0x0046e850
+void COverlayPortraits::Update(int state)
+{
+    if (!g_hasOpponents)
+        return;
+    SetState(state);
+    m_player->Update(g_playerPosition, GetPosition(g_playerPosition));
+    UpdateOutline();
+    for (int i = 0; i < g_opponentCount; i++)
+        m_opponents[i]->Update(g_racers[i].m_position, GetPosition(g_racers[i].m_position));
 }
 
 // SYNTHETIC: SPEL 0x0046e940
