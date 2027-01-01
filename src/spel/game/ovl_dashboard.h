@@ -13,7 +13,24 @@ class CSunnyCounter
 public:
     CSunnyCounter(); // 0x0046b4b0
 
+    void Init(CHudManager* manager); // 0x0046b500
+    void Update(int state);          // 0x0046b9a0: an OverlayState
+
 private:
+    void SetCount(int count);        // 0x0046b6f0
+    void Turn();                     // 0x0046b7a0
+    void SetVisible(bool isVisible); // 0x0046b970
+
+    enum
+    {
+        DIGIT_COUNT = 4
+    };
+
+    // The names of the parts in overlay.ini. That they are members is a guess: the constructor of the
+    // dashboard does not match when they are static in the file.
+    static const char* const DIGITS[DIGIT_COUNT];
+    static const char* const SOUND;
+
     CHudList<CHudElement*> m_digits;
     float m_digitAngle; // from one number to the next
     int m_count;        // what the digits show
