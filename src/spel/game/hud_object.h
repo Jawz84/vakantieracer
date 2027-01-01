@@ -42,7 +42,9 @@ public:
     CHudList() { m_items = new std::vector<T>; }
     ~CHudList()
     {
-        delete m_items;
+        // Without this test VC6 swaps esi and edi in CHudString::~CHudString.
+        if (m_items)
+            delete m_items;
         m_items = 0;
     }
 

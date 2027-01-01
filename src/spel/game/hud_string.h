@@ -15,6 +15,7 @@ class CHudString : public CHudComposite
 {
 public:
     CHudString(const std::string& name, int length, CHudFont* font, int alignment); // 0x00469400
+    ~CHudString();
 
     virtual void Layout() = 0;
     virtual void SetAlignment(int alignment);            // 0x00469890
@@ -41,6 +42,9 @@ protected:
     int m_length;
     std::string m_text;
 };
+
+// SYNTHETIC: SPEL 0x004607b0
+// ??_ECHudString@@UAEPAXI@Z
 
 // VTABLE: SPEL 0x004e0990
 class CHudFixedString : public CHudString
