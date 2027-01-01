@@ -42,6 +42,11 @@ Road::Road() : m_chunks("m_chunks", "int")
     m_drawnIndexCount = 0;
 }
 
+// FUNCTION: SPEL 0x0047b4c0
+Road::~Road()
+{
+}
+
 // The counts are numbers of rectangles, with four corners and two triangles each. The rails get twice the
 // indices.
 // FUNCTION: SPEL 0x0047b520

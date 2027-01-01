@@ -22,6 +22,7 @@ class Road
 {
 public:
     Road();
+    ~Road();
 
     void Allocate(int roadCount, int landCount, int railCount, int extraCount);
     int GetRoadIndexCount();
