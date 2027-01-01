@@ -153,6 +153,9 @@ void CHudComposite::Print() const
     }
 }
 
+// SYNTHETIC: SPEL 0x0045edc0
+// $CRT_CPP_Initializer
+
 // Template code of <vector> for the children.
 // TEMPLATE: SPEL 0x004b3e10
 // ?insert@?$vector@PAVCHudObject@@V?$allocator@PAVCHudObject@@@std@@@std@@QAEXPAPAVCHudObject@@IABQAV3@@Z
