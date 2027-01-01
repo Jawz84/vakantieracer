@@ -26,6 +26,11 @@ public:
     int GetAlignment() const;                  // 0x00469880
     CHudList<CHudElement*>& GetCharacters();   // 0x004698b0
 
+    void Draw(const HudTransform& parent);         // 0x00469800
+    void SetScale(const Vector3& scale);           // 0x004699d0
+    void SetTransform(const HudTransform& parent); // 0x004698f0
+    void SetWidth(float width);                    // 0x004698d0
+
 protected:
     // A second CHudList type: its vtable (0x004e09dc) is not the one of CHudList<CHudObject *>, but has the
     // same functions. That the items are CHudElement is SPECULATIVE.
