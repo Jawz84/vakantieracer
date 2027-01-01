@@ -62,7 +62,10 @@ public:
     void Update(int state); // 0x0046e850
 
 private:
-    void DeletePositions(); // 0x0046d7a0
+    void CreatePositions();                        // 0x0046d710
+    void DeletePositions();                        // 0x0046d7a0
+    void SetPosition(int place, Vector3 position); // 0x0046d7b0
+    Vector3 GetPosition(int place);                // 0x0046d800
 
     CPortrait* m_player;               // 0x18
     Container<CPortrait*> m_opponents; // 0x1c

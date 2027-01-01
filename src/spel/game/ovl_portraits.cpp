@@ -16,6 +16,7 @@
 #include "ai.h"
 #include "hud_utils.h"
 #include "ovl_portraits.h"
+#include "overlay.h"
 
 #define SOURCE "D:\\Work\\RED\\Game\\prog\\Ovl_Portraits.cpp"
 
@@ -35,6 +36,12 @@ static const float FINISH_X = -0.4f;
 static const float FINISH_STRING_X = 0.1f;
 // GLOBAL: SPEL 0x004e0cd0
 static const float FINISH_DEPTH = 0.4f;
+// GLOBAL: SPEL 0x004e0ce4
+static const char* const ELEMENT_NAME = "OVL_PORTRAIT_MGR";
+
+// A place without a portrait.
+// GLOBAL: SPEL 0x00563a40
+static Vector3 g_noPosition = Vector3(10000.0f, 10000.0f, 10000.0f);
 
 // FUNCTION: SPEL 0x0046c830
 CPortrait::CPortrait(CHudManager* manager)
@@ -226,9 +233,65 @@ void CPortrait::SetColor(const HudColor& color)
     m_element->SetColor(color);
 }
 
+// FUNCTION: SPEL 0x0046d280
+COverlayPortraits::COverlayPortraits(CHudManager* manager) : COverlayElement(manager, ELEMENT_NAME)
+{
+    m_positionCount = 0;
+    m_player = NULL;
+    m_outline = NULL;
+    m_isOutlineGettingLighter = true;
+    m_outlineTime = 0.0f;
+    m_positions = NULL;
+    m_state = OVERLAY_WAIT_SCREEN;
+}
+
+// FUNCTION: SPEL 0x0046d710
+void COverlayPortraits::CreatePositions()
+{
+    m_positionCount = g_opponentCount + 1;
+    m_positions = new Vector3[m_positionCount];
+    if (!m_positions)
+        FatalError("%s (%d) Not enough memory for original position table!", SOURCE, 388);
+    for (int i = 0; i < m_positionCount; i++)
+        m_positions[i] = g_noPosition;
+}
+
 // FUNCTION: SPEL 0x0046d7a0
 void COverlayPortraits::DeletePositions()
 {
     if (m_positions)
         delete[] m_positions;
 }
+
+// FUNCTION: SPEL 0x0046d7b0
+void COverlayPortraits::SetPosition(int place, Vector3 position)
+{
+    if (place < 0 || place >= m_positionCount)
+        FatalError("%s (%d) Illegal index in OrigPosTable!a_PosIndex:%d, Size:%d", SOURCE, 426, place,
+                   m_positionCount);
+    m_positions[place] = position;
+}
+
+// FUNCTION: SPEL 0x0046d800
+Vector3 COverlayPortraits::GetPosition(int place)
+{
+    if (place < 0 || place >= m_positionCount)
+        FatalError("%s (%d) Illegal index in OrigPosTable!a_Position:%d, Size:%d", SOURCE, 437, place,
+                   m_positionCount);
+    if (m_positions[place] == g_noPosition)
+        FatalError("%s (%d) Trying to get a position from the m_OrigPosTable that is not valid!Pos: %d, Size: %d",
+                   SOURCE, 444, place, m_positionCount);
+    return m_positions[place];
+}
+
+// SYNTHETIC: SPEL 0x0046e940
+// ??_GCOverlayPortraits@@UAEPAXI@Z
+
+// SYNTHETIC: SPEL 0x0046e960
+// ??1COverlayPortraits@@UAE@XZ
+
+// TEMPLATE: SPEL 0x0046ea10
+// ??1?$Container@PAVCPortrait@@@@QAE@XZ
+
+// VTABLE: SPEL 0x004e0d0c
+// class Container<CPortrait *>
