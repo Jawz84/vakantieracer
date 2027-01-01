@@ -67,3 +67,6 @@ RaceConsole* RaceConsole::Get()
         FatalError("%s (%d) Console not created yet!", "D:\\Work\\RED\\Game\\prog\\RaceConsole.cpp", 78);
     return g_instance;
 }
+
+// SYNTHETIC: SPEL 0x00459450
+// $CRT_CPP_Initializer

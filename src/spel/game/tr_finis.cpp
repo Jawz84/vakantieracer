@@ -114,3 +114,6 @@ int trigger_find_start_position()
     FatalError("(trigger_find_start_position) unable to find finish trigger in map");
     return 0;
 }
+
+// SYNTHETIC: SPEL 0x00440740
+// $CRT_CPP_Initializer

@@ -247,3 +247,6 @@ void CDirtpiece::DoDraw()
     DrawMesh(g_meshItems[g_meshLists[m_meshList].m_items[m_frame]].m_mesh,
              g_meshItems[g_meshLists[m_meshList].m_items[m_frame]].m_texture);
 }
+
+// SYNTHETIC: SPEL 0x00444570
+// $CRT_CPP_Initializer

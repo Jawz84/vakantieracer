@@ -485,3 +485,6 @@ int GetFirstVisibleChunk(int behind)
         chunk += g_chunkOrderCount - 1;
     return chunk;
 }
+
+// SYNTHETIC: SPEL 0x00439dc0
+// $CRT_CPP_Initializer

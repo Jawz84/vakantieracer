@@ -429,3 +429,6 @@ void HandleRaceCamera()
     direction.z = direction.z / length;
     MoveSky(Cosine(((float)atan2(direction.z, direction.x) - PI * 0.5f) * g_sineScale / TWO_PI));
 }
+
+// SYNTHETIC: SPEL 0x00426ca0
+// $CRT_CPP_Initializer

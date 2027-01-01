@@ -191,3 +191,6 @@ void MoveSky(float turn)
     }
     SetSkyParts();
 }
+
+// SYNTHETIC: SPEL 0x004323a0
+// $CRT_CPP_Initializer

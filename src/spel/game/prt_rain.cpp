@@ -55,3 +55,6 @@ void MoveRain(Emitter* emitter)
     matrix._43 = position.z;
     SetEmitterMatrix(emitter, &matrix);
 }
+
+// SYNTHETIC: SPEL 0x0044bf40
+// $CRT_CPP_Initializer

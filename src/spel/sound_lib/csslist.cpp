@@ -82,3 +82,6 @@ int CSndSourceList::Add(int type)
 {
     return Add(GetEngine()->m_types.Get(type));
 }
+
+// SYNTHETIC: SPEL 0x00471780
+// $CRT_CPP_Initializer

@@ -329,3 +329,6 @@ void EndGameOver()
 {
     SetGameState(4);
 }
+
+// SYNTHETIC: SPEL 0x00429a40
+// $CRT_CPP_Initializer

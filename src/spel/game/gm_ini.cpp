@@ -908,3 +908,6 @@ void write_player_info()
         write_ini_string_setting("PLAYER", key, text);
     }
 }
+
+// SYNTHETIC: SPEL 0x00437a10
+// $CRT_CPP_Initializer

@@ -59,3 +59,6 @@ void GiveUnk0x0054d010()
 void EndUnk0x0054d010()
 {
 }
+
+// SYNTHETIC: SPEL 0x0043d0f0
+// $CRT_CPP_Initializer

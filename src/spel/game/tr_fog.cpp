@@ -93,3 +93,6 @@ void StopFog()
         g_d3dDevice.SetFogEnd(1000.0f);
     }
 }
+
+// SYNTHETIC: SPEL 0x00441060
+// $CRT_CPP_Initializer

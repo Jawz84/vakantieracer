@@ -241,3 +241,6 @@ void Console::Draw()
 
 // TEMPLATE: SPEL 0x0045a930
 // ?begin@?$list@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V?$allocator@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@@std@@QAE?AViterator@12@XZ
+
+// SYNTHETIC: SPEL 0x00458f00
+// $CRT_CPP_Initializer

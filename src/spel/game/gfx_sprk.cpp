@@ -227,3 +227,6 @@ void DrawSparks()
         }
     }
 }
+
+// SYNTHETIC: SPEL 0x00432d90
+// $CRT_CPP_Initializer

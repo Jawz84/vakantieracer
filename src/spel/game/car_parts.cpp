@@ -80,7 +80,7 @@ const char* g_partsCountKey = "Count";
 // GLOBAL: SPEL 0x0051969c
 ConnectedTypes* g_connectedTypes = 0;
 
-// SYNTHETIC: SPEL 0x00419d30
+// SYNTHETIC: SPEL 0x0041afd0
 // $CRT_CPP_Initializer
 
 // Keeps an object at its place on the object it is connected to.

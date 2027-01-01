@@ -58,3 +58,6 @@ void InitTrafficLights()
     ResetTimer(1);
     g_trafficLight = 0;
 }
+
+// SYNTHETIC: SPEL 0x00440030
+// $CRT_CPP_Initializer

@@ -231,3 +231,6 @@ void StopMusic()
         g_sndEngine.m_sources.Get(sample)->Stop();
     }
 }
+
+// SYNTHETIC: SPEL 0x0043cf40
+// $CRT_CPP_Initializer

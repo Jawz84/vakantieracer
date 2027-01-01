@@ -90,3 +90,6 @@ void CSndTypeList::Add(const CSndType& type)
           filename);
     m_types[m_count++] = type;
 }
+
+// SYNTHETIC: SPEL 0x00471cf0
+// $CRT_CPP_Initializer

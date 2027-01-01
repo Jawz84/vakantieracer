@@ -946,3 +946,6 @@ void StandStill(int record)
     float& turnSpeed = g_objects[object].m_turnSpeed;
     turnSpeed -= g_timing.GetUnk0x0c() * g_objects[object].m_turnSpeed * 5.0f;
 }
+
+// SYNTHETIC: SPEL 0x00405900
+// $CRT_CPP_Initializer

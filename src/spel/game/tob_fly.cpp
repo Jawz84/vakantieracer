@@ -225,3 +225,6 @@ int RollObject(int object, int angle)
     }
     return 0;
 }
+
+// SYNTHETIC: SPEL 0x0043ec30
+// $CRT_CPP_Initializer

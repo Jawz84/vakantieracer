@@ -164,3 +164,6 @@ int StartCarParts(int source, int object)
                                 g_objects[object].GetVelocity(),
                                 g_objectTypes[g_objects[object].m_type].GetAngles());
 }
+
+// SYNTHETIC: SPEL 0x00445120
+// $CRT_CPP_Initializer

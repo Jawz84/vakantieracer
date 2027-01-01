@@ -743,3 +743,6 @@ bool SampleList::IsPlaying()
         return false;
     return true;
 }
+
+// SYNTHETIC: SPEL 0x00412af0
+// $CRT_CPP_Initializer

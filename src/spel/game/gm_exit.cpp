@@ -67,3 +67,6 @@ void CloseGame()
     GetConnectedTypes()->Close();
     ReleaseObjects();
 }
+
+// SYNTHETIC: SPEL 0x00435970
+// $CRT_CPP_Initializer

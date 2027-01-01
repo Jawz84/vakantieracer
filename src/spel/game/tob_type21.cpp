@@ -15,3 +15,6 @@ int CollideType21(int)
 {
     return 1;
 }
+
+// SYNTHETIC: SPEL 0x0043fd20
+// $CRT_CPP_Initializer

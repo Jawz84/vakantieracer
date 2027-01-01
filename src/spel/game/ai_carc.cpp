@@ -389,3 +389,6 @@ void DriveAiCar(int record)
     if (g_aiRecords[record].m_state != 10 && g_objects[object].m_speed < 0.0f)
         g_objects[object].m_speed = 0.0f;
 }
+
+// SYNTHETIC: SPEL 0x00401d70
+// $CRT_CPP_Initializer

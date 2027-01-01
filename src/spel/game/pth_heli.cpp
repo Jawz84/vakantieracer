@@ -112,3 +112,6 @@ int UpdateHelicopterPath(PathState* state)
     }
     return 0;
 }
+
+// SYNTHETIC: SPEL 0x0044cdf0
+// $CRT_CPP_Initializer

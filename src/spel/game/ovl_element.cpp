@@ -11,3 +11,6 @@ COverlayElement::COverlayElement(CHudManager* manager, const std::string& name) 
 COverlayElement::~COverlayElement()
 {
 }
+
+// SYNTHETIC: SPEL 0x0046c710
+// $CRT_CPP_Initializer

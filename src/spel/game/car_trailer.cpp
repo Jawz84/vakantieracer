@@ -43,7 +43,7 @@ int HandleTrailer(int object);
 // GLOBAL: SPEL 0x00519a50
 Trailer g_trailerRecords[TRAILER_COUNT];
 
-// SYNTHETIC: SPEL 0x0041e640
+// SYNTHETIC: SPEL 0x00420c70
 // $CRT_CPP_Initializer
 
 // FUNCTION: SPEL 0x0041ec30

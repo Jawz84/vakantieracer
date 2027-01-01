@@ -50,3 +50,6 @@ int UpdateIntro()
 void EndIntro()
 {
 }
+
+// SYNTHETIC: SPEL 0x00429f80
+// $CRT_CPP_Initializer

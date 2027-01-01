@@ -4,11 +4,7 @@
 #include <stdarg.h>
 #include <stdio.h>
 
-// The end of Ovl_WaitScreen.cpp. reccmp looks for this pair in the file behind it (docs/MATCHING.md).
-// SYNTHETIC: SPEL 0x004709a0
-// $CRT_CPP_Initializer
-
-// SYNTHETIC: SPEL 0x004709c0
+// SYNTHETIC: SPEL 0x00470ae0
 // $CRT_CPP_Initializer
 
 // FUNCTION: SPEL 0x004709e0

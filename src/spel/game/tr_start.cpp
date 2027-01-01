@@ -46,3 +46,6 @@ int FindStart()
     }
     return 0;
 }
+
+// SYNTHETIC: SPEL 0x00441510
+// $CRT_CPP_Initializer

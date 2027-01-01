@@ -105,7 +105,7 @@ inline void AddVector(Vector3* vector, const Vector3& other)
     vector->z = (vector->z) + other.z;
 }
 
-// SYNTHETIC: SPEL 0x00447e80
+// SYNTHETIC: SPEL 0x00449490
 // $CRT_CPP_Initializer
 
 // The sparks start at the car, at the place of the last collision. The normalized speed is not used.

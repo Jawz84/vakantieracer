@@ -24,7 +24,7 @@ int g_textCount;
 // GLOBAL: SPEL 0x0054e5a4
 char g_texts[MAX_TEXTS][TEXT_SIZE];
 
-// SYNTHETIC: SPEL 0x00441c70
+// SYNTHETIC: SPEL 0x004423c0
 // $CRT_CPP_Initializer
 
 // FUNCTION: SPEL 0x004421e0

@@ -1,5 +1,5 @@
 // Cars that follow the waypoints. Original file: RED\Game\prog\ai_main.CPP. The names are ours.
-// The start-up functions of this file (0x00406780) and of ai_new.cpp (0x00409e80) mark where its
+// The start-up functions of ai_fsm.cpp (0x00406780) and of this file (0x00409e80) mark where its
 // functions begin and end.
 #include <iostream>
 
@@ -1076,3 +1076,6 @@ void CheckCollisions(int object)
         }
     }
 }
+
+// SYNTHETIC: SPEL 0x00409e80
+// $CRT_CPP_Initializer

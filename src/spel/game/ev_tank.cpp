@@ -172,3 +172,6 @@ void EndTank()
     SetView(g_tank.m_oldView);
     SetCameraKind(g_tank.m_oldCamera);
 }
+
+// SYNTHETIC: SPEL 0x0042a510
+// $CRT_CPP_Initializer
