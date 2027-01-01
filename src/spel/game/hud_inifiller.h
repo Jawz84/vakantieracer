@@ -53,6 +53,9 @@ private:
     float m_screenHeight;
 };
 
+// SYNTHETIC: SPEL 0x00465fa0
+// ??_ECHudIniFiller@@UAEPAXI@Z
+
 // SYNTHETIC: SPEL 0x00465fc0
 // ??1CHudIniFiller@@UAE@XZ
 
