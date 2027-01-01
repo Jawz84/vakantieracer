@@ -113,9 +113,9 @@ void Trailer::Detach()
 }
 
 // The handler of a trailer. One that hangs too far from its hitch comes loose, and snaps back after a
-// while. One that stands at more than a right angle is turned back. The parentheses, and the speeds that are
-// reached through their vector, give the order of the original. Not equal: two addresses are added up in the
-// other order.
+// while. One that stands at more than a right angle is turned back. How the forces and the difference are put
+// into vectors, D3DVAL around the time and the other parentheses are guesses: the order of two addresses near the
+// end depends on how many parts the formulas have.
 // FUNCTION: SPEL 0x0041ef00
 int Trailer::Handle()
 {
@@ -133,12 +133,11 @@ int Trailer::Handle()
         own += g_objectTypes[g_objects[m_object].m_type].m_position;
         Vector3 other = RotateVector(m_pullerHitch, g_objectTypes[g_objects[m_puller].m_type].m_matrix);
         other += g_objectTypes[g_objects[m_puller].m_type].m_position;
-        float dx = own.x - other.x;
-        float dz = (own.z - other.z);
-        float square = (dx * dx) + dz * dz;
+        Vector3 difference(own.x - other.x, 0.0f, own.z - other.z);
+        float square = difference.z * difference.z + difference.x * difference.x;
         float distance = (float)sqrt(square);
-        float angle = g_objectTypes[g_objects[m_object].m_type].m_angle -
-                      g_objectTypes[g_objects[m_puller].m_type].m_angle;
+        float angle = g_objectTypes[g_objects[m_object].m_type].m_angle;
+        angle -= g_objectTypes[g_objects[m_puller].m_type].m_angle;
         if (angle < -2048.0f)
             angle += 4096.0f;
         if (angle > 2048.0f)
@@ -150,9 +149,9 @@ int Trailer::Handle()
                 m_isHitched = false;
                 g_objects[m_object].m_unk0x18 |= 8;
                 if ((g_objects[m_object].m_turnSpeed) > 2.0f)
-                    g_objects[m_object].m_turnSpeed = 2.0f;
+                    g_objects[m_object].GetTurnSpeed().y = 2.0f;
                 else if (g_objects[m_object].m_turnSpeed < -2.0f)
-                    g_objects[m_object].m_turnSpeed = -2.0f;
+                    g_objects[m_object].GetTurnSpeed().y = -2.0f;
                 return 0;
             }
             g_objects[m_object].m_unk0x18 |= 8;
@@ -162,21 +161,20 @@ int Trailer::Handle()
             if (g_objects[m_puller].m_speed < 0.0f)
             {
                 if (angle > 1024.0f)
-                    g_objects[m_object].GetTurnSpeed().y -= g_timing.GetUnk0x0c() * (angle - 1024.0f) * 0.5f;
+                    g_objects[m_object].GetTurnSpeed().y -= D3DVAL(g_timing.GetUnk0x0c()) * (angle - 1024.0f) * 0.5f;
                 if (angle < -1024.0f)
-                    g_objects[m_object].m_turnSpeed += g_timing.GetUnk0x0c() * fabs(angle + 1024.0f) * 0.5;
-                Vector3 drag;
-                drag.x = 0.0f;
-                drag.y = 0.0f;
-                drag.z = g_objects[m_puller].m_speed * 2000.0f;
+                    g_objects[m_object].GetTurnSpeed().y += D3DVAL(g_timing.GetUnk0x0c()) * fabs(angle + 1024.0f) * 0.5;
+                Vector3 drag(0.0f, 0.0f, g_objects[m_puller].m_speed);
+                drag *= 2000.0f;
                 g_objects[m_puller].AddForce(-drag, m_pullerHitch);
             }
             else
             {
                 if (angle > 1024.0f)
-                    g_objects[m_object].GetTurnSpeed().y -= g_timing.GetUnk0x0c() * (angle - 1024.0f) * 0.05f;
+                    g_objects[m_object].GetTurnSpeed().y -= D3DVAL(g_timing.GetUnk0x0c()) * (angle - 1024.0f) * 0.05f;
                 if (angle < -1024.0f)
-                    g_objects[m_object].m_turnSpeed += g_timing.GetUnk0x0c() * fabs(angle + 1024.0f) * 0.05f;
+                    g_objects[m_object].GetTurnSpeed().y +=
+                        D3DVAL(g_timing.GetUnk0x0c()) * fabs(angle + 1024.0f) * 0.05f;
             }
         }
         if (fabs(g_objects[m_object].m_speed) > 1.0 && m_puller == g_playerObject)
@@ -185,25 +183,26 @@ int Trailer::Handle()
             if (g_objects[m_puller].m_speed < 0.0f)
             {
                 Vector3 force = GetForce();
-                g_objects[m_puller].AddForce(Vector3(-(Sine(angle) * mass * -0.49f), 0.0f, -force.z), m_pullerHitch);
+                Vector3 drag(Sine(angle) * mass * -0.49f, 0.0f, force.z);
+                g_objects[m_puller].AddForce(-drag, m_pullerHitch);
             }
             else
             {
                 float turn = g_objectTypes[g_objects[m_object].m_type].m_angle -
                              g_objectTypes[g_objects[m_puller].m_type].m_angle;
-                Vector3 drag;
+                Vector3 drag(0.0f, 0.0f, 0.0f);
                 drag.z = Cosine(turn) * mass * 1.96f;
                 drag.x = Sine(turn) * mass * -0.98f;
-                g_objects[m_puller].AddForce(Vector3(-drag.x, 0.0f, -drag.z), m_pullerHitch);
+                g_objects[m_puller].AddForce(-drag, m_pullerHitch);
             }
         }
         StopGhost();
     }
     else
     {
-        g_objects[m_object].GetVelocity().x -= g_timing.GetUnk0x0c() * g_objects[m_object].m_sideSpeed * 2.0f;
-        g_objects[m_object].GetVelocity().z -= g_timing.GetUnk0x0c() * g_objects[m_object].m_speed;
-        g_objects[m_object].GetTurnSpeed().y -= g_timing.GetUnk0x0c() * g_objects[m_object].m_turnSpeed * 5.0f;
+        g_objects[m_object].GetVelocity().x -= D3DVAL(g_timing.GetUnk0x0c()) * g_objects[m_object].m_sideSpeed * 2.0f;
+        g_objects[m_object].GetVelocity().z -= D3DVAL(g_timing.GetUnk0x0c()) * g_objects[m_object].m_speed;
+        g_objects[m_object].GetTurnSpeed().y -= D3DVAL(g_timing.GetUnk0x0c()) * g_objects[m_object].m_turnSpeed * 5.0f;
         if (m_looseTime > 2.0f)
         {
             Snap(m_puller);
