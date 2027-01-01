@@ -3,7 +3,12 @@
 
 #include "../dxdraw/inifile.h"
 #include "../dxdraw/initlib.h"
+#include "../engine/animsys.h"
 #include "../engine/math3d.h"
+#include "../engine/mesh.h"
+#include "../engine/object3d.h"
+#include "../engine/texture.h"
+#include "settings.h"
 #include "hud_utils.h"
 
 #define SOURCE "D:\\Work\\RED\\Game\\prog\\Hud_IniFiller.cpp"
@@ -45,6 +50,8 @@ static const char* const KEY_WIDTH = "Width";
 static const char* const KEY_HEIGHT = "Height";
 // GLOBAL: SPEL 0x004e0a74
 static const char* const KEY_VISIBLE = "Visible";
+// GLOBAL: SPEL 0x004e0a78
+static const char* const KEY_COLOR = "RGBA";
 // GLOBAL: SPEL 0x004e0a7c
 static const char* const KEY_COUNT = "Count";
 static const float DEGREES = 360.0f;
@@ -254,6 +261,27 @@ void CHudIniFiller::FillCompositePosition(CHudComposite* composite)
     composite->SetPosition(position);
 }
 
+// The same units as FillElementPosition; without a position the text is at the top left.
+// Only an effective match: the original has position and the pixel sizes in other places on the stack.
+// STUB: SPEL 0x00462980
+void CHudIniFiller::FillStringPosition(CHudString* string)
+{
+    FillSize(string);
+    float angle = PI * 0.5f;
+    float aspect = (float)g_screenWidth / g_screenHeight;
+    float size = tan(angle * 0.5f) * 0.99f;
+    float pixelWidth = size * 0.003125f;
+    float pixelHeight = size * 0.00416666667f;
+    float ratio = 1.33333333f / aspect;
+    Vector3 position(-1.0f, ratio, 0.0f);
+    if (!ReadVector(string->GetName(), KEY_POSITION, &position))
+        return;
+    position.x = pixelWidth * position.x - 1.0f;
+    position.y = (1.0f - pixelHeight * position.y) * ratio;
+    position.z = position.z * size * 0.003125f;
+    string->SetPosition(position);
+}
+
 // FUNCTION: SPEL 0x00462b40
 void CHudIniFiller::FillScale(CHudObject* object)
 {
@@ -408,6 +436,58 @@ void CHudIniFiller::AddString(const std::string& name)
         width = font->GetMaxWidth();
     string->SetWidth(length * width / m_screenWidth);
     string->Refresh();
+}
+
+// A rectangle with a part of a texture on it; x, y, width and height are pixels of the texture.
+// FUNCTION: SPEL 0x00464de0
+int CHudIniFiller::CreateCharacter(float x, float y, float width, float height, const std::string& textureName)
+{
+    int texture = g_animSystem.FindTexture(textureName.c_str());
+    if (texture == -1)
+        HUD_THROW(939, "Invalid texture name " + textureName + " in ini-file");
+    Texture& data = g_textures[texture];
+    if (data.m_width == 0 || data.m_height == 0)
+        HUD_THROW(944, "Texture " + textureName + " width / height is 0");
+
+    float halfWidth = width * 0.5f;
+    D3DLVERTEX vertices[4];
+    vertices[0].x = -halfWidth;
+    float halfHeight = height * 0.5f;
+    vertices[0].y = halfHeight;
+    vertices[0].z = 0.0f;
+    vertices[0].tu = x / data.m_width;
+    vertices[0].tv = y / data.m_height;
+    vertices[0].specular = 0;
+    vertices[0].color = 0xffffffff;
+    vertices[1].x = halfWidth;
+    vertices[1].y = halfHeight;
+    vertices[1].z = 0.0f;
+    vertices[1].tu = (x + width) / data.m_width;
+    vertices[1].tv = y / data.m_height;
+    vertices[1].specular = 0;
+    vertices[1].color = 0xffffffff;
+    vertices[2].x = halfWidth;
+    vertices[2].y = -halfHeight;
+    vertices[2].z = 0.0f;
+    vertices[2].tu = (x + width) / data.m_width;
+    vertices[2].tv = (y + height) / data.m_height;
+    vertices[2].specular = 0;
+    vertices[2].color = 0xffffffff;
+    vertices[3].x = -halfWidth;
+    vertices[3].y = -halfHeight;
+    vertices[3].z = 0.0f;
+    vertices[3].tu = x / data.m_width;
+    vertices[3].tv = (y + height) / data.m_height;
+    vertices[3].specular = 0;
+    vertices[3].color = 0xffffffff;
+    WORD indices[6] = {0, 1, 2, 0, 2, 3};
+
+    int mesh = CreateMesh(vertices, 4, indices, 6);
+    int type = CreateMeshType(mesh, texture, DoNothing);
+    if (g_alphaBlending)
+        g_objectTypes[type].m_shadeMode = 1;
+    g_objectTypes[type].m_isVisible = 1;
+    return type;
 }
 
 // Nothing calls these two. Positions are read in pixels of a screen of this size.
