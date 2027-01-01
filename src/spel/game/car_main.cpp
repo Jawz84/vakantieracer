@@ -146,6 +146,17 @@ int get_free_car_list_entry()
     return -1;
 }
 
+// FUNCTION: SPEL 0x00419ce0
+void ClearCarList()
+{
+    for (int i = 0; i < CAR_LIST_COUNT; i++)
+    {
+        g_carList[i].m_isUsed = 0;
+        g_carList[i].m_kind = 0;
+        g_carList[i].m_object = 0;
+    }
+}
+
 // FUNCTION: SPEL 0x00419d00
 void AddToCarList(int object, int kind)
 {
