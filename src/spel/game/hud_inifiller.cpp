@@ -340,6 +340,26 @@ void CHudIniFiller::FillRotation(CHudObject* object)
     object->SetRotation(rotation);
 }
 
+// Four numbers: red, green, blue and alpha. The count has a name of its own and the text is not made with
+// "=": both decide whether the compiler copies the destructor of the text into the end of the function.
+// FUNCTION: SPEL 0x004630a0
+void CHudIniFiller::FillColor(CHudObject* object)
+{
+    std::string text(ReadIniString(object->GetName(), KEY_COLOR));
+    if (text.empty())
+        return;
+    int count = get_ini_arguments_online(text.c_str(), SEPARATOR);
+    if (count != 4)
+        HUD_THROW(618, "Invalid number of arguments for RGBA " + object->GetName());
+
+    int red = get_ini_argument_value(0);
+    int green = get_ini_argument_value(1);
+    int blue = get_ini_argument_value(2);
+    int alpha = get_ini_argument_value(3);
+    object->SetColor(RGBA_MAKE(red, green, blue, alpha));
+    object->AsElement(); // the result is not used
+}
+
 // FUNCTION: SPEL 0x004633f0
 bool CHudIniFiller::ReadVector(const std::string& section, const std::string& key, Vector3* vector)
 {
