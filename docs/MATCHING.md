@@ -54,7 +54,7 @@ A line with `-` is the original, a line with `+` is ours. Our build links with `
 
 ## Menu.exe
 
-One file per unit in `src/menu`, with the unit's own name. `data/menu.csv` has the unit of each function. Files have Windows line endings.
+One file per unit in `src/menu`, with the unit's own name. The program itself is `Menu.dpr`. `data/menu.csv` has the unit of each function. Files have Windows line endings.
 
 ```pascal
 // FUNCTION: MENU 0x0047ae10

@@ -11,6 +11,7 @@ A function has its address in the line above its implementation: // FUNCTION: ME
 With STUB: instead of FUNCTION: it is declared but not written yet, and is not compared.
 Another line there, // KEEP: statement, gives a statement that uses it, for a routine that is overloaded
 or not visible outside its unit. Lines that start with // are not compiled and do not count as lines.
+The program itself is Menu.dpr: the annotation of its main block is in the line above the last begin.
 A unit that Davilex did not have in D:\\aVak\\source starts with its folder: // FOLDER: d:\\entertainmentlib
 or // FOLDER: d:\\avak\\components
 Instructions have to be equal. What an address in them stands for is compared too:
@@ -39,14 +40,16 @@ from inventory import pattern  # noqa: E402
 from routine import MD, walk  # noqa: E402
 
 SOURCE = ROOT / 'src' / 'menu'
+PROGRAM = SOURCE / 'Menu.dpr'
 BUILD = ROOT / 'build' / 'menu'
+PROJECT = BUILD / 'menu.dpr'  # the copy of PROGRAM, with a unit that uses everything
 COPY = BUILD / 'source'  # tools/delphi/dcc.sh shows it to the compiler as D:\aVak\source
 LIBRARY = BUILD / 'entertainmentlib'  # and this one as D:\entertainmentlib
 COMPONENTS = BUILD / 'components'  # and this one as D:\avak\components
 FOLDERS = {r'D:\aVak\source': COPY, r'd:\entertainmentlib': LIBRARY, r'd:\avak\components': COMPONENTS}
 # Davilex's settings: no optimizer, stack frames, and checks of ranges, overflow and assertions.
 OPTIONS = ['-$O-', '-$W+', '-$R+', '-$Q+', '-$C+']
-HEADER = re.compile(r'\s*(?:class\s+)?(?:function|procedure|constructor|destructor)\s+([\w.]+)|\s*(?:initialization|finalization)\s*$', re.I)
+HEADER = re.compile(r'\s*(?:class\s+)?(?:function|procedure|constructor|destructor)\s+([\w.]+)|\s*(?:initialization|finalization|begin)\s*$', re.I)
 
 
 def read_sources():
@@ -58,14 +61,15 @@ def read_sources():
         folder.mkdir(parents=True, exist_ok=True)
         for old in folder.glob('*'):
             old.unlink()
-    for path in sorted(SOURCE.glob('*.pas')):
+    for path in sorted([*SOURCE.glob('*.pas'), PROGRAM]):
         lines = path.read_text(encoding='latin-1').splitlines()
         code = [line for line in lines if not line.lstrip().startswith('//')]
         folder = re.match(r'// FOLDER: (\S+)\s*$', lines[0]) if lines else None
         folder = folder[1] if folder else r'D:\aVak\source'
         if folder not in FOLDERS:
             sys.exit(f'{path.name}:1: the folder has to be one of {", ".join(FOLDERS)}')
-        (FOLDERS[folder] / path.name).write_bytes('\r\n'.join(code).encode('latin-1') + b'\r\n')
+        copy = PROJECT if path == PROGRAM else FOLDERS[folder] / path.name
+        copy.write_bytes('\r\n'.join(code).encode('latin-1') + b'\r\n')
         address = keep = None
         for i, line in enumerate(lines):
             if m := re.match(r'\s*// (FUNCTION|STUB): MENU (0x[0-9a-f]{8})\s*$', line):
@@ -78,8 +82,8 @@ def read_sources():
                 name = HEADER.match(line)
                 if not name:
                     sys.exit(f'{path.name}:{i + 1}: no routine below the annotation')
-                # In a .map, the initialization of a unit has the name of the unit.
-                name = {'initialization': path.stem, 'finalization': 'Finalization'}.get(name[0].strip().lower(), name[1])
+                # In a .map, the initialization of a unit has the name of the unit, and so does the main block.
+                name = {'initialization': path.stem, 'begin': path.stem, 'finalization': 'Finalization'}.get(name[0].strip().lower(), name[1])
                 out[address] = path.stem, name, keep, stub
                 address = keep = None
     return out
@@ -94,16 +98,17 @@ def declared_classes():
 
 
 def compile_units(wanted):
-    """Build a program that uses every routine and every class: Delphi leaves out what nothing uses."""
-    units = sorted({u for u, _, _, _ in wanted.values()})
-    text = ['program menu;', f'uses {", ".join(units)};', 'var P: Pointer;', 'begin',
+    """Build the program, with a unit more that uses every routine and every class: Delphi leaves out what nothing uses."""
+    units = sorted({u for u, _, _, _ in wanted.values()} - {PROGRAM.stem})
+    text = ['unit KeepAll;', 'interface', 'implementation', f'uses {", ".join(units)};', 'var P: Pointer;', 'initialization',
             *(f'  {keep}' if keep else f'  P := @{u}.{n};' for u, n, keep, _ in wanted.values()
-              if n not in (u, 'Finalization')),
+              if u != PROGRAM.stem and n not in (u, 'Finalization')),
             *(f'  P := Pointer({u}.{c});' for u, c in declared_classes()), 'end.']
-    (BUILD / 'menu.dpr').write_bytes('\r\n'.join(text).encode() + b'\r\n')
+    (COPY / 'KeepAll.pas').write_bytes('\r\n'.join(text).encode() + b'\r\n')
+    PROJECT.write_bytes(re.sub(rb'(?m)^uses\b', b'uses KeepAll,', PROJECT.read_bytes(), count=1))
     for old in ('menu.exe', 'menu.map'):
         (BUILD / old).unlink(missing_ok=True)
-    r = subprocess.run([ROOT / 'tools' / 'delphi' / 'dcc.sh', BUILD / 'menu.dpr', BUILD, *OPTIONS,
+    r = subprocess.run([ROOT / 'tools' / 'delphi' / 'dcc.sh', PROJECT, BUILD, *OPTIONS,
                         '-U' + ';'.join(FOLDERS)], capture_output=True, text=True)
     if r.returncode or not (BUILD / 'menu.exe').exists():
         sys.exit(f'src/menu does not compile:\n{r.stdout[-3000:]}{r.stderr[-1000:]}')
@@ -115,6 +120,8 @@ class Side:
     def __init__(self, image, names):
         # The code refers to a class by the pointer 76 bytes before its virtual methods.
         self.image, self.names = image, {t - 76: f'class {name}' for t, name in image.classes().items()} | names
+        # The program starts with the address of the linker's list of units. Ours has a unit more.
+        self.names[next(image.pointers[a] for a in image.relocs if a >= image.entry)] = "the linker's list of units"
 
     def lines(self, start, limit):
         """The code of a routine as text, and the variables and the typed constants in it."""
