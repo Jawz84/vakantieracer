@@ -110,6 +110,22 @@ CHudIniFiller::CHudIniFiller(CHudManager* manager, const std::string& fileName)
 {
 }
 
+// FUNCTION: SPEL 0x00461190
+void CHudIniFiller::Fill()
+{
+    set_ini_filename(m_fileName.c_str());
+    try {
+        FillComposites();
+        FillElements();
+        FillFonts();
+        FillStrings();
+    } catch (CHudException& exception) {
+        FatalError(exception.GetText().c_str());
+    } catch (...) {
+        FatalError("Unknown error filling overlay (%s %d)", SOURCE, 182);
+    }
+}
+
 // FUNCTION: SPEL 0x00461240
 void CHudIniFiller::FillComposites()
 {
@@ -328,6 +344,28 @@ bool CHudIniFiller::ReadVector(const std::string& section, const std::string& ke
         return false;
     ReadXYZ(text, &vector->x, &vector->y, &vector->z);
     return true;
+}
+
+// FUNCTION: SPEL 0x004634e0
+void CHudIniFiller::ReadXYZ(const std::string& text, float* x, float* y, float* z)
+{
+    int count = get_ini_arguments_online(text.c_str(), SEPARATOR);
+    if (count > 3 || count < 2)
+        HUD_THROW(683, "Invalid no of X;Y;Z arguments (" + IntToString(count) + " for line " + text);
+
+    try
+    {
+        GetIniArgumentFloat(0, x);
+        GetIniArgumentFloat(1, y);
+        if (count == 3)
+            GetIniArgumentFloat(2, z);
+    }
+    catch (char* error)
+    {
+        std::string errorText = error;
+        std::string errorPrefix = "Incorrect X;Y;Z-values in ReadXYZ: ";
+        HUD_THROW(697, errorPrefix + errorText);
+    }
 }
 
 // FUNCTION: SPEL 0x00463940
