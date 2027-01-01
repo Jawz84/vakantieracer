@@ -15,9 +15,6 @@ CHudFont::CHudFont(const std::string& name) : m_distance(0.0f), m_maxWidth(0.0f)
     }
 }
 
-// SYNTHETIC: SPEL 0x00460780
-// $CRT_CPP_Initializer
-
 // FUNCTION: SPEL 0x00460970
 int CHudFont::GetAnimation(char character) const
 {
@@ -87,3 +84,6 @@ void CHudFont::RecalculateMaxWidth()
     for (int i = 0; i < HUD_CHARACTER_COUNT; i++)
         m_maxWidth = __max(m_maxWidth, m_characters[i].m_width);
 }
+
+// SYNTHETIC: SPEL 0x00460f00
+// $CRT_CPP_Initializer

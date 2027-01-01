@@ -152,3 +152,6 @@ void CHudElement::Print() const
 {
     Log("Name = %s (Element)\n", m_name.c_str());
 }
+
+// SYNTHETIC: SPEL 0x0045fbb0
+// $CRT_CPP_Initializer

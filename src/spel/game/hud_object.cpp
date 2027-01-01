@@ -19,9 +19,6 @@ void PrintTransform(const HudTransform& transform)
     Log("\tScale:       %4.4f %4.4f %4.4f\n", transform.m_scale.x, transform.m_scale.y, transform.m_scale.z);
 }
 
-// SYNTHETIC: SPEL 0x0045e060
-// $CRT_CPP_Initializer
-
 // FUNCTION: SPEL 0x0045e1d0
 CHudObject::CHudObject(const std::string& name, bool isVisible)
     : m_position(0.0f, 0.0f, 0.0f), m_scale(1.0f, 1.0f, 1.0f), m_rotation(0.0f, 0.0f, 0.0f),
@@ -154,3 +151,6 @@ void SetHudColored(bool isColored)
 {
     g_isHudColored = isColored;
 }
+
+// SYNTHETIC: SPEL 0x0045e550
+// $CRT_CPP_Initializer

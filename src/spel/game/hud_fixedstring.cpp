@@ -77,3 +77,6 @@ void CHudFixedString::Layout()
         }
     }
 }
+
+// SYNTHETIC: SPEL 0x00460780
+// $CRT_CPP_Initializer

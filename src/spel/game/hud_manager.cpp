@@ -321,6 +321,15 @@ void CHudManager::EndDraw(D3DMATRIX* view, D3DMATRIX* projection, int* unk3, int
     g_d3dDevice.SetTextureFilter(m_wasTextureFilterOn);
 }
 
+// FUNCTION: SPEL 0x00468780
+void CHudManager::Print() const
+{
+    if (m_root)
+        m_root->Print();
+    else
+        Log("Empty tree\n");
+}
+
 // These two constructors lie in other files (see below); they are here until those files are complete.
 
 // It lies between Hud_Element.cpp and Hud_FixedString.cpp.
@@ -344,6 +353,12 @@ CHudPropString::CHudPropString(const std::string& name, int length, CHudFont* fo
 
 // TEMPLATE: SPEL 0x00468830
 // ??1?$Container@PAVCHudString@@@@QAE@XZ
+
+// TEMPLATE: SPEL 0x00468870
+// ?GetCount@?$CHudList@PAVCHudFont@@@@UBEHXZ
+
+// TEMPLATE: SPEL 0x00468890
+// ?GetLast@?$CHudList@PAVCHudFont@@@@UBEPAPAVCHudFont@@XZ
 
 // VTABLE: SPEL 0x004e0bb4
 // class Container<CHudString *>
