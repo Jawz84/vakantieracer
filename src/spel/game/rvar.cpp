@@ -66,3 +66,6 @@ bool RVar::HasNameOf(const RVar* other) const
         return false;
     return true;
 }
+
+// SYNTHETIC: SPEL 0x00459c10
+// $CRT_CPP_Initializer

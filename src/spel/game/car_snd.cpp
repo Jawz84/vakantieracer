@@ -20,7 +20,7 @@
 
 #define SOURCE "D:\\Work\\RED\\Game\\prog\\car_snd.cpp"
 
-// SYNTHETIC: SPEL 0x0041d7a0
+// SYNTHETIC: SPEL 0x0041e640
 // $CRT_CPP_Initializer
 
 // FUNCTION: SPEL 0x0041d7d0

@@ -42,7 +42,7 @@ void DeleteShadow();         // 0x00419ca0
 // GLOBAL: SPEL 0x00518ae0
 CarListEntry g_carList[CAR_LIST_COUNT] = {0};
 
-// SYNTHETIC: SPEL 0x004195d0
+// SYNTHETIC: SPEL 0x00419d30
 // $CRT_CPP_Initializer
 
 // FUNCTION: SPEL 0x00419860

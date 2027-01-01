@@ -171,3 +171,6 @@ int UpdateFogChange()
 void EndFogChange()
 {
 }
+
+// SYNTHETIC: SPEL 0x004290b0
+// $CRT_CPP_Initializer

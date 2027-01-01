@@ -23,7 +23,7 @@ const float CSndEngine::s_speedOfSound = 340.0f;
 // GLOBAL: SPEL 0x004e0d9c
 const float CSndEngine::s_version = 1.13f;
 
-// SYNTHETIC: SPEL 0x00471f90
+// SYNTHETIC: SPEL 0x00472ad0
 // $CRT_CPP_Initializer
 
 // FUNCTION: SPEL 0x00471fc0

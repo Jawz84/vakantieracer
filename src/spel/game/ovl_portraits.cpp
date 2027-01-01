@@ -635,3 +635,6 @@ void COverlayPortraits::Update(int state)
 
 // VTABLE: SPEL 0x004e0d0c
 // class Container<CPortrait *>
+
+// SYNTHETIC: SPEL 0x0046e910
+// $CRT_CPP_Initializer

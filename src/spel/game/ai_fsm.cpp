@@ -334,3 +334,6 @@ int IsPathInUse(int path)
             return 1;
     return 0;
 }
+
+// SYNTHETIC: SPEL 0x00406780
+// $CRT_CPP_Initializer

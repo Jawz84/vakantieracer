@@ -70,7 +70,7 @@ extern const float PART_BOUNCE = 0.8f;
 // GLOBAL: SPEL 0x005000f4
 const char* g_partName = "Par_Damage";
 
-// SYNTHETIC: SPEL 0x004423c0
+// SYNTHETIC: SPEL 0x004434b0
 // $CRT_CPP_Initializer
 
 // The velocity turned by a random angle, and up to 15 faster or slower to each side.

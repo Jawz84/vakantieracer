@@ -161,3 +161,6 @@ void HandleLooking()
         WriteCameraMatrix(turned);
     }
 }
+
+// SYNTHETIC: SPEL 0x00428270
+// $CRT_CPP_Initializer

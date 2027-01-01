@@ -1,5 +1,5 @@
 // The opponents and the police cars. Original file: RED\Game\prog\ai_new.cpp. The names are ours.
-// The start-up functions of this file (0x00409e80) and of ai_nwtrf.cpp (0x0040b080) mark where its
+// The start-up functions of ai_main.CPP (0x00409e80) and of this file (0x0040b080) mark where its
 // functions begin and end. docs/reference/ai.md describes the triggers.
 #include <iostream>
 
@@ -72,7 +72,7 @@ int ClearWays();                                                        // 0x004
 // GLOBAL: SPEL 0x005166c8
 int g_opponentCount;
 
-// SYNTHETIC: SPEL 0x00409e80
+// SYNTHETIC: SPEL 0x0040b080
 // $CRT_CPP_Initializer
 
 // Whether a point lies behind a car, seen along the road.

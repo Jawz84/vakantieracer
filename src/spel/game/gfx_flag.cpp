@@ -173,3 +173,6 @@ void DrawFlag()
         g_d3dDevice.SetTextureFilter(2);
     g_d3dDevice.SetZBuffer(1);
 }
+
+// SYNTHETIC: SPEL 0x0042d160
+// $CRT_CPP_Initializer

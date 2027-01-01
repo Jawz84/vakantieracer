@@ -863,3 +863,6 @@ void TweakRacers()
         fclose(file);
     }
 }
+
+// SYNTHETIC: SPEL 0x00422d40
+// $CRT_CPP_Initializer

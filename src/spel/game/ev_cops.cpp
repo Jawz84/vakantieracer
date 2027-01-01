@@ -228,3 +228,6 @@ void FindArrestSamples()
     FindSamples(g_unk0x00519cf8, 0);
     FindSamples(g_unk0x00519cfc, 0);
 }
+
+// SYNTHETIC: SPEL 0x004288f0
+// $CRT_CPP_Initializer

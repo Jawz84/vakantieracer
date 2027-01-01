@@ -97,3 +97,6 @@ void SplitTime(int time, int* minutes, int* seconds, int* hundredths)
     time -= value * 1000;
     *hundredths = time / 100;
 }
+
+// SYNTHETIC: SPEL 0x004706c0
+// $CRT_CPP_Initializer

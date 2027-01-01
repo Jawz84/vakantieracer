@@ -528,3 +528,6 @@ void BonusScript::CallFrame(int object, const std::string& name)
         g_objectArray[object].m_frameScript = FindMethod("CBonus", "OnFramecall_" + name);
     CallMethod(&object, g_objectArray[object].m_frameScript);
 }
+
+// SYNTHETIC: SPEL 0x0045c530
+// $CRT_CPP_Initializer

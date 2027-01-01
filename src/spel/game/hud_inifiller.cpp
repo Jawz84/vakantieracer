@@ -280,8 +280,7 @@ void CHudIniFiller::FillCompositePosition(CHudComposite* composite)
 }
 
 // The same units as FillElementPosition; without a position the text is at the top left.
-// Only an effective match: the original has position and the pixel sizes in other places on the stack.
-// STUB: SPEL 0x00462980
+// FUNCTION: SPEL 0x00462980
 void CHudIniFiller::FillStringPosition(CHudString* string)
 {
     FillSize(string);
@@ -294,8 +293,11 @@ void CHudIniFiller::FillStringPosition(CHudString* string)
     Vector3 position(-1.0f, ratio, 0.0f);
     if (!ReadVector(string->GetName(), KEY_POSITION, &position))
         return;
-    position.x = pixelWidth * position.x - 1.0f;
-    position.y = (1.0f - pixelHeight * position.y) * ratio;
+    // The copies are a guess: without them the two products load position first.
+    float scaleX = pixelWidth;
+    float scaleY = pixelHeight;
+    position.x = scaleX * position.x - 1.0f;
+    position.y = (1.0f - scaleY * position.y) * ratio;
     position.z = position.z * size * 0.003125f;
     string->SetPosition(position);
 }
@@ -336,6 +338,26 @@ void CHudIniFiller::FillRotation(CHudObject* object)
     ReadVector(object->GetName(), KEY_ROTATION, &rotation);
     rotation = rotation * g_anglesPerDegree;
     object->SetRotation(rotation);
+}
+
+// Four numbers: red, green, blue and alpha. The count has a name of its own and the text is not made with
+// "=": both decide whether the compiler copies the destructor of the text into the end of the function.
+// FUNCTION: SPEL 0x004630a0
+void CHudIniFiller::FillColor(CHudObject* object)
+{
+    std::string text(ReadIniString(object->GetName(), KEY_COLOR));
+    if (text.empty())
+        return;
+    int count = get_ini_arguments_online(text.c_str(), SEPARATOR);
+    if (count != 4)
+        HUD_THROW(618, "Invalid number of arguments for RGBA " + object->GetName());
+
+    int red = get_ini_argument_value(0);
+    int green = get_ini_argument_value(1);
+    int blue = get_ini_argument_value(2);
+    int alpha = get_ini_argument_value(3);
+    object->SetColor(RGBA_MAKE(red, green, blue, alpha));
+    object->AsElement(); // the result is not used
 }
 
 // FUNCTION: SPEL 0x004633f0

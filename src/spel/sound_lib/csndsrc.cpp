@@ -279,3 +279,6 @@ void CSndSource::Update(D3DVECTOR position, D3DVECTOR velocity, int loop)
     SetPanning(GetPanning(direction, front));
     SetPitch(GetDopplerPitch(listenerVelocity, velocity, direction));
 }
+
+// SYNTHETIC: SPEL 0x00471480
+// $CRT_CPP_Initializer

@@ -219,7 +219,7 @@ inline void SetThrottle(float throttle)
     g_throttle = throttle;
 }
 
-// SYNTHETIC: SPEL 0x00439dc0
+// SYNTHETIC: SPEL 0x0043bf70
 // $CRT_CPP_Initializer
 
 // Makes the car of the player, with its trailer and its loose parts, and reads how the cars of this league drive.

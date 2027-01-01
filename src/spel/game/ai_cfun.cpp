@@ -567,3 +567,6 @@ int IsFarFromTarget(int record)
 {
     return abs(GetChunkDifference(g_objects[g_aiRecords[record].m_object].m_chunk, g_objects[g_aiRecords[record].m_target].m_chunk)) > 50;
 }
+
+// SYNTHETIC: SPEL 0x004031e0
+// $CRT_CPP_Initializer

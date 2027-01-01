@@ -325,3 +325,6 @@ void DrawSkidMarks()
     if (!g_isPaletteMode && g_alphaBlending)
         GetDevice()->SetRenderState(D3DRENDERSTATE_ALPHABLENDENABLE, 0);
 }
+
+// SYNTHETIC: SPEL 0x00431fd0
+// $CRT_CPP_Initializer

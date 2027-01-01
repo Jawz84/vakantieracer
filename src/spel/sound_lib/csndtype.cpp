@@ -33,3 +33,6 @@ CSndType::CSndType()
 CSndType::~CSndType()
 {
 }
+
+// SYNTHETIC: SPEL 0x00471f90
+// $CRT_CPP_Initializer

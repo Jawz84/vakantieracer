@@ -208,3 +208,6 @@ void SetView(int view)
         break;
     }
 }
+
+// SYNTHETIC: SPEL 0x004275f0
+// $CRT_CPP_Initializer

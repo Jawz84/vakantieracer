@@ -460,3 +460,6 @@ void HandleRacerCollision(int object, int other)
     if (other == g_playerObject)
         g_copRadio.Say(6, object);
 }
+
+// SYNTHETIC: SPEL 0x00410a90
+// $CRT_CPP_Initializer

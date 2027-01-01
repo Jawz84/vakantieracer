@@ -246,3 +246,6 @@ void MapEnvironment(int object)
         g_meshes[mesh].m_vertices[i].tv = middle.y / size + 0.5;
     }
 }
+
+// SYNTHETIC: SPEL 0x0043dbb0
+// $CRT_CPP_Initializer

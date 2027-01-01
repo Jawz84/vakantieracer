@@ -62,3 +62,6 @@ void EndFinish()
     g_isFinished = 1;
     SetGameState(4);
 }
+
+// SYNTHETIC: SPEL 0x00428b10
+// $CRT_CPP_Initializer

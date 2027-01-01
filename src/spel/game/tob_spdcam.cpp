@@ -57,3 +57,6 @@ void RemoveSpeedCamera(int object)
             g_chunks[g_chunkOrder[index]].m_triggers[1] = 0;
     }
 }
+
+// SYNTHETIC: SPEL 0x0043ddc0
+// $CRT_CPP_Initializer

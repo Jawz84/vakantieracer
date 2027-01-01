@@ -163,3 +163,6 @@ void EndStartEngines()
     if (g_isCop)
         g_message = 47;
 }
+
+// SYNTHETIC: SPEL 0x00429eb0
+// $CRT_CPP_Initializer

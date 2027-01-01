@@ -19,3 +19,6 @@ int HandleTrafficCar(int object)
         g_objectTypes[g_objects[object].GetSubObject(i)].UpdateMatrix();
     return 1;
 }
+
+// SYNTHETIC: SPEL 0x00413520
+// $CRT_CPP_Initializer

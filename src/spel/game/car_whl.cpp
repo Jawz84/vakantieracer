@@ -238,10 +238,38 @@ void TurnSteeredWheels(int object)
     }
 }
 
-// The comparison needs this stub: without it the calls look the same.
-// STUB: SPEL 0x004237b0
+// The wheels of another car: the first two turn with the car itself. It works out the place on the road below
+// the car, but does not use it; that it is a vector is a guess, from the code that is left of it. The parentheses
+// around the coordinates give the order of the original.
+// FUNCTION: SPEL 0x004237b0
 void TurnWheels(int object)
 {
+    int mesh = g_meshItems[g_meshLists[SUB_OBJECT(0).m_list].m_items[CAR_WHEEL]].m_mesh;
+    float radius = (float)fabs(g_meshes[mesh].m_bounds.m_corners[0].y);
+    if (g_objects[object].m_subObjectCount < 4)
+        FatalError("%s[%d] : object (%d) doesn't have wheel subobjects\n", SOURCE, 308, object);
+    float turn = g_sineScale / (radius * 2.0f) * g_timing.GetUnk0x0c() * g_objects[object].m_speed;
+    SUB_OBJECT(0).GetAngles().x -= turn;
+    SUB_OBJECT(1).GetAngles().x -= turn;
+    SUB_OBJECT(2).GetAngles().x -= turn;
+    SUB_OBJECT(3).GetAngles().x -= turn;
+    float angle = g_objects[object].m_turnSpeed;
+    angle *= 400.0f;
+    if (angle > 500.0f)
+        angle = 500.0f;
+    else if (angle < -500.0f)
+        angle = -500.0f;
+    SUB_OBJECT(0).m_angle = angle;
+    SUB_OBJECT(1).m_angle = angle;
+    int chunk = g_chunkOrder[g_objects[object].m_chunk];
+    float height = g_chunks[chunk].GetHeight((g_objectTypes[g_objects[object].m_type].m_position.x),
+                                             (g_objectTypes[g_objects[object].m_type].m_position.z));
+    Vector3 ground(g_objectTypes[g_objects[object].m_type].m_position.x, height,
+                   g_objectTypes[g_objects[object].m_type].m_position.z);
+    SUB_OBJECT(0).UpdateMatrix();
+    SUB_OBJECT(1).UpdateMatrix();
+    SUB_OBJECT(2).UpdateMatrix();
+    SUB_OBJECT(3).UpdateMatrix();
 }
 
 // FUNCTION: SPEL 0x00423a90
@@ -589,3 +617,6 @@ void DrawChunkWaypoints(int chunk)
         }
     }
 }
+
+// SYNTHETIC: SPEL 0x00425890
+// $CRT_CPP_Initializer

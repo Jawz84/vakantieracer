@@ -270,3 +270,6 @@ void ResumeOpponentTimers()
         for (int i = 0; i < OPPONENT_COUNT; i++)
             ResumeTimer(timers[i]);
 }
+
+// SYNTHETIC: SPEL 0x0041d7a0
+// $CRT_CPP_Initializer

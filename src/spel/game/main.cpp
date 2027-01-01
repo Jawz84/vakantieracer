@@ -194,3 +194,6 @@ void SaveScreenshot()
     save_bmp(1, path);
     g_screenshotCount++;
 }
+
+// SYNTHETIC: SPEL 0x00441c70
+// $CRT_CPP_Initializer

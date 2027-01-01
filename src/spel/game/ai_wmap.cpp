@@ -39,7 +39,7 @@ struct Way
 // GLOBAL: SPEL 0x00516cd8
 Way g_wayRecords[WAY_COUNT];
 
-// SYNTHETIC: SPEL 0x00413520
+// SYNTHETIC: SPEL 0x00414b20
 // $CRT_CPP_Initializer
 
 // This and the next one lie between ai_radio.cpp and ai_wmap.cpp.

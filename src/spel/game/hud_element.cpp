@@ -31,7 +31,10 @@ void CHudElement::Draw(const HudTransform& parent)
     Vector3 position = GetPosition();
     position.x = GetPosition().x * parent.m_width + parent.m_position.x;
     position.y = GetPosition().y * parent.m_height + parent.m_position.y;
-    position.z += parent.m_position.z; position.z += 1.0;
+    // That this sum is a double of its own is a guess. It gives the order of the original.
+    double depth = parent.m_position.z;
+    depth += position.z;
+    position.z = depth + 1.0;
     g_objectTypes[m_object].m_position = position;
     Vector3 scale = GetScale(); // not used
     g_objectTypes[m_object].m_scale = parent.m_scale * GetScale();

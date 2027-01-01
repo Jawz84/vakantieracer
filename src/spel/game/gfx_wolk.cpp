@@ -388,3 +388,6 @@ void DrawClouds()
     if (g_unk0x0054cbc2 && g_alphaBlending)
         g_d3dDevice.m_device->SetRenderState(D3DRENDERSTATE_ALPHABLENDENABLE, 0);
 }
+
+// SYNTHETIC: SPEL 0x00433d00
+// $CRT_CPP_Initializer

@@ -85,3 +85,6 @@ int UpdateTrainPath(PathState* state)
     }
     return 0;
 }
+
+// SYNTHETIC: SPEL 0x0044e4a0
+// $CRT_CPP_Initializer

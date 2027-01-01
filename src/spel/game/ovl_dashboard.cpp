@@ -268,3 +268,6 @@ void COverlayDashboard::Update(int state)
 
 // VTABLE: SPEL 0x004e09dc
 // class CHudList<CHudElement *>
+
+// SYNTHETIC: SPEL 0x0046c300
+// $CRT_CPP_Initializer

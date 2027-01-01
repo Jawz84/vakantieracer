@@ -67,3 +67,6 @@ int StartCopPath(int path)
     }
     return 1;
 }
+
+// SYNTHETIC: SPEL 0x0044c750
+// $CRT_CPP_Initializer
