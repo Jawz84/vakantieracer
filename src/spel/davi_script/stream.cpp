@@ -109,3 +109,6 @@ std::string FormatScriptText(const char* format, ...)
 {
     return FormatArguments(&format);
 }
+
+// SYNTHETIC: SPEL 0x004a4e00
+// $CRT_CPP_Initializer

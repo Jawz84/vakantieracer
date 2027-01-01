@@ -71,3 +71,6 @@ void UnaryInstruction::Describe(std::string& operation, std::string& operands) c
     operation = "UNOP " + GetUnaryOperatorName(m_operator);
     operands = GetTypeName(m_type);
 }
+
+// SYNTHETIC: SPEL 0x004afad0
+// $CRT_CPP_Initializer

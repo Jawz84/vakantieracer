@@ -90,3 +90,6 @@ bool ScriptValue::IsVoid() const
 {
     return m_type == SCRIPT_VOID;
 }
+
+// SYNTHETIC: SPEL 0x0049ccc0
+// $CRT_CPP_Initializer

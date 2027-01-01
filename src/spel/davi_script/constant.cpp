@@ -48,3 +48,6 @@ void ScriptConstant::Push(ScriptFrame& frame)
 void ScriptConstant::Update(int, ScriptFrame&, const ScriptValue&)
 {
 }
+
+// SYNTHETIC: SPEL 0x004ad6c0
+// $CRT_CPP_Initializer

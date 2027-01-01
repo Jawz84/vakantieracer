@@ -67,3 +67,6 @@ int NativeVariable::Bind(ScriptItems& items)
 {
     return !items.Find(0, m_name.c_str(), (void**)&m_get, (void**)&m_set);
 }
+
+// SYNTHETIC: SPEL 0x004ac600
+// $CRT_CPP_Initializer

@@ -87,3 +87,6 @@ std::string ScriptValue::ToString() const
         return "";
     }
 }
+
+// SYNTHETIC: SPEL 0x004aa7a0
+// $CRT_CPP_Initializer

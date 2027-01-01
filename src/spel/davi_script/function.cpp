@@ -90,3 +90,6 @@ ScriptSymbol* ReadFunction(std::istream& in, ScriptLinks& links, ScriptSymbol* p
         return 0;
     }
 }
+
+// SYNTHETIC: SPEL 0x004a9a00
+// $CRT_CPP_Initializer

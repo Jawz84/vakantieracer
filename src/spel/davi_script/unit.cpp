@@ -49,3 +49,6 @@ void ScriptUnit::CallMethod(const void* object, ScriptFunction* method)
     m_stack.Push(object);
     method->Call(m_stack);
 }
+
+// SYNTHETIC: SPEL 0x004a1640
+// $CRT_CPP_Initializer

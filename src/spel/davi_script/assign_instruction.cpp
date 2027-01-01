@@ -50,3 +50,6 @@ AssignInstruction::AssignInstruction(std::istream& in, ScriptLinks& links) : Scr
     m_value.Read(in);
     ReadLink(in, (ScriptSymbol**)&m_variable, links);
 }
+
+// SYNTHETIC: SPEL 0x004af130
+// $CRT_CPP_Initializer

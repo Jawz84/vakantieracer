@@ -28,3 +28,6 @@ void PushConstantInstruction::Describe(std::string& operation, std::string& oper
     operation = "PUSHCONST";
     operands = m_value.ToString();
 }
+
+// SYNTHETIC: SPEL 0x004aed00
+// $CRT_CPP_Initializer

@@ -23,3 +23,6 @@ void CallInstruction::Describe(std::string& operation, std::string& operands) co
     operation = "CALL";
     operands = m_function->GetFullName();
 }
+
+// SYNTHETIC: SPEL 0x004af6a0
+// $CRT_CPP_Initializer

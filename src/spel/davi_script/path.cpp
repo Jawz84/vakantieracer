@@ -117,3 +117,6 @@ ScriptSymbol* ScriptPath::Find(ScriptSymbol* program) const
 
 // TEMPLATE: SPEL 0x004ade90
 // ?_Xran@?$vector@PAVScriptSymbol@@V?$allocator@PAVScriptSymbol@@@std@@@std@@IBEXXZ
+
+// SYNTHETIC: SPEL 0x004adf70
+// $CRT_CPP_Initializer
