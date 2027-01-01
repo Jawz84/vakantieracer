@@ -1,4 +1,4 @@
-// The dashboard: the counter of the sunnies. Original file:
+// The dashboard: the speed, the damage, the turbo and the sunnies. Original file:
 // RED\Game\prog\Ovl_Dashboard.cpp. The names are ours.
 #include <stdlib.h>
 
@@ -9,6 +9,8 @@
 #include "hud_utils.h"
 #include "overlay.h"
 #include "ovl_dashboard.h"
+#include "plr_car.h"
+#include "plr_main.h"
 #include "snd_main.h"
 
 extern int g_money; // 0x0054d000, in plr_main.cpp
@@ -25,6 +27,13 @@ static const float DIGIT_TIME = 0.25f;
 
 // GLOBAL: SPEL 0x004e0c54
 const char* const CSunnyCounter::SOUND = "SUNNIES";
+
+// GLOBAL: SPEL 0x004e0c84
+static const float MAX_SPEED = 200.0f;
+// GLOBAL: SPEL 0x004e0c8c
+static const float MAX_DAMAGE = 100.0f;
+// GLOBAL: SPEL 0x004e0c90
+static const float MAX_TURBO = 100.0f;
 
 // An angle for the sines of the engine, from a number of turns. That this is a function is a guess:
 // CSunnyCounter::Init does not match without it.
@@ -139,6 +148,65 @@ void CSunnyCounter::Update(int state)
         SetVisible(true);
     m_target = g_money;
     Turn();
+}
+
+// FUNCTION: SPEL 0x0046c100
+Vector3 COverlayDashboard::GetIndicatorRotation()
+{
+    float speed = g_unk0x0054cffc;
+    Vector3 rotation(0.0f, 0.0f, 0.0f);
+    if (speed < 0.0f)
+        return rotation;
+    rotation.z = speed / MAX_SPEED * m_indicatorAngle;
+    if (rotation.z >= m_indicatorAngle)
+        rotation.z = m_indicatorAngle;
+    return rotation;
+}
+
+// FUNCTION: SPEL 0x0046c170
+Vector3 COverlayDashboard::GetDamageRotation()
+{
+    float damage = g_unk0x0054cff8;
+    Vector3 rotation(0.0f, 0.0f, 0.0f);
+    if (damage < 0.0f)
+        return rotation;
+    rotation.z = damage / MAX_DAMAGE * m_damageAngle;
+    return rotation;
+}
+
+// FUNCTION: SPEL 0x0046c1d0
+Vector3 COverlayDashboard::GetTurboRotation()
+{
+    float turbo = g_unk0x0054d00c;
+    Vector3 rotation(0.0f, 0.0f, 0.0f);
+    if (turbo < 0.0f)
+        return rotation;
+    rotation.z = turbo / MAX_TURBO * m_turboAngle;
+    return rotation;
+}
+
+// FUNCTION: SPEL 0x0046c230
+void COverlayDashboard::SetVisible(bool isVisible)
+{
+    m_indicator->SetVisible(isVisible);
+    m_damage->SetVisible(isVisible);
+    m_turbo->SetVisible(isVisible);
+    int count = m_objects.GetCount();
+    for (int i = 0; i < count; i++)
+        m_objects[i]->SetVisible(isVisible);
+}
+
+// FUNCTION: SPEL 0x0046c280
+void COverlayDashboard::Update(int state)
+{
+    if (state == OVERLAY_WAIT_SCREEN || state == OVERLAY_FINISH)
+        SetVisible(false);
+    else
+        SetVisible(true);
+    m_indicator->SetRotation(GetIndicatorRotation());
+    m_damage->SetRotation(GetDamageRotation());
+    m_turbo->SetRotation(GetTurboRotation());
+    m_sunnies.Update(state);
 }
 
 // VTABLE: SPEL 0x004e09dc

@@ -50,6 +50,11 @@ public:
     void Update(int state); // 0x0046c280
 
 private:
+    Vector3 GetIndicatorRotation();  // 0x0046c100
+    Vector3 GetDamageRotation();     // 0x0046c170
+    Vector3 GetTurboRotation();      // 0x0046c1d0
+    void SetVisible(bool isVisible); // 0x0046c230
+
     CSunnyCounter m_sunnies;         // 0x18
     CHudElement* m_damage;           // 0x34: OVL_SPEED_DAMAGE
     CHudElement* m_turbo;            // 0x38: OVL_SPEED_TURBO
