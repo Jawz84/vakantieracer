@@ -3,9 +3,15 @@
 // 0x0047f410 on between it and obj_mstx.cpp; that they belong here is a guess.
 //
 // FatalError gets the path and the line of the original source, so they are written out here.
+// Camera::Update uses the operators of D3DVECTOR.
+#define D3D_OVERLOADS
+#include <d3dtypes.h>
+
 #include "../dxdraw/initlib.h"
 #include "camera.h"
+#include "d3dutils.h"
 #include "math3d.h"
+#include "object3d.h"
 
 #define SOURCE "D:\\Work\\RED\\Engine\\prog\\cam_main.cpp"
 #define MODE_FLAGS                                                                                 \
@@ -172,14 +178,99 @@ void Camera::UnlockTarget()
     m_targetLockOffset = g_noOffset;
 }
 
-// The comparison needs this stub: the functions that place a camera call two that are not written
-// yet.
-#pragma auto_inline(off) // else the compiler copies the empty stub into its callers
-// STUB: SPEL 0x0047f440
+// FUNCTION: SPEL 0x0047f440
 void Camera::Update()
 {
+    if (m_follow == 1)
+    {
+        Log("FOLLOW-MODE is ON.\n");
+        m_position = m_followPositions[m_followIndex];
+        m_matrix = m_followMatrices[m_followIndex];
+        m_followPositions[m_followIndex] = g_objectTypes[m_followType].m_position;
+        m_followMatrices[m_followIndex] = g_objectTypes[m_followType].m_matrix;
+        m_followIndex++;
+        if (m_followIndex >= 5)
+            m_followIndex = 0;
+        Vector3 offset;
+        offset = RotateVector(m_followOffset, m_matrix);
+        m_position += offset;
+    }
+    else
+    {
+        if (m_position_lock == 1)
+        {
+            Log("POSITION LOCK is ON.\n");
+            if (m_positionLockType == -1)
+            {
+                m_position = m_positionLockOffset;
+            }
+            else
+            {
+                int type = m_positionLockType;
+                m_position = g_objectTypes[type].m_position;
+                m_matrix = g_objectTypes[type].m_matrix;
+                Vector3 offset;
+                offset = RotateVector(m_positionLockOffset, m_matrix);
+                m_position += offset;
+            }
+        }
+        m_target = GetAxisZ(m_matrix);
+        m_target += m_position;
+        if (m_target_lock == 1)
+        {
+            Log("TARGET LOCK is ON.\n");
+            if (m_targetLockType == -1)
+            {
+                m_target = m_targetLockOffset;
+            }
+            else
+            {
+                Vector3 offset;
+                offset = RotateVector(m_targetLockOffset, g_objectTypes[m_targetLockType].m_matrix);
+                m_target = offset + g_objectTypes[m_targetLockType].m_position;
+            }
+        }
+
+        // Nothing uses the second and the third.
+        static Vector3 difference; // 0x00569770
+        static Vector3 unused1;
+        static Vector3 unused2;
+        static Vector3 world; // 0x005697a0
+        static Vector3 local; // 0x005697b0
+        if (m_dampening == 1)
+        {
+            Log("DAMPENING is ON.\n");
+            difference = m_position - m_lastPosition;
+            Vector3 offset;
+            offset = RotateVector(difference, TransposeMatrix(g_objectTypes[m_targetLockType].m_matrix));
+            local = offset * m_dampeningFactor;
+            world = RotateVector(local, g_objectTypes[m_targetLockType].m_matrix);
+            m_position = world + m_lastPosition;
+        }
+        if (m_targetDampening == 1)
+        {
+            difference = m_target - m_lastTarget;
+            local = difference * m_targetDampeningFactor;
+            world = local;
+            m_target = world + m_lastTarget;
+            m_lastTarget = m_target;
+        }
+        if (m_isTilting == 1)
+            m_up = GetAxisY(m_matrix);
+        else
+            m_up = Vector3(0.0f, 1.0f, 0.0f);
+
+        Vector3 direction = Normalize(m_target - m_position);
+        Vector3 up = m_up;
+        up = Normalize(up);
+        Vector3 right = Normalize(CrossProduct(up, direction));
+        up = Normalize(CrossProduct(direction, right));
+        SetAxisX(m_matrix, right);
+        SetAxisY(m_matrix, up);
+        SetAxisZ(m_matrix, direction);
+    }
+    m_lastPosition = m_position;
 }
-#pragma auto_inline(on)
 
 // TEMPLATE: SPEL 0x0047fd30
 // T_ARRAY<_D3DVECTOR>::New
