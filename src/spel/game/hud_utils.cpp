@@ -94,3 +94,6 @@ void ThrowExpressionFailed(const std::string& expression, const std::string& fil
 {
     throw CHudException("Expression \"" + expression + "\" failed (" + file + " " + IntToString(line) + ")");
 }
+
+// SYNTHETIC: SPEL 0x0046a4e0
+// $CRT_CPP_Initializer

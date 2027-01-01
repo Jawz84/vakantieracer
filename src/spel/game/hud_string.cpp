@@ -43,3 +43,9 @@ void CHudString::CreateCharacters(CHudManager* manager)
         m_characters.Add(character);
     }
 }
+
+// SYNTHETIC: SPEL 0x004699f0
+// $CRT_CPP_Initializer
+
+// TEMPLATE: SPEL 0x00469a20
+// ??1?$CHudList@PAVCHudElement@@@@QAE@XZ

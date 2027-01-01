@@ -61,3 +61,6 @@ void CHudPropString::LayoutRight(const std::string& text, float scale)
         x -= width + GetFont()->GetDistance() * scale;
     }
 }
+
+// SYNTHETIC: SPEL 0x00469340
+// $CRT_CPP_Initializer

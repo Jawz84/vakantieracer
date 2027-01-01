@@ -157,7 +157,7 @@ public:
     void SetAnimation(int animation);
 
 protected:
-    friend class WaitScreenOverlay;
+    friend class COverlayWaitScreen;
 
     int m_object; // -1 without one
 };

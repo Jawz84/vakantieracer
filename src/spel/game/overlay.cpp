@@ -22,9 +22,6 @@
 
 #define SOURCE "D:\\Work\\RED\\Game\\prog\\Overlay.cpp"
 
-// SYNTHETIC: SPEL 0x0046a4e0
-// $CRT_CPP_Initializer
-
 // GLOBAL: SPEL 0x00563998
 CRaceOverlay g_overlay;
 
@@ -189,6 +186,9 @@ void CRaceOverlay::UpdateElements()
         element->Update(m_state);
     }
 }
+
+// SYNTHETIC: SPEL 0x0046b3f0
+// $CRT_CPP_Initializer
 
 // SYNTHETIC: SPEL 0x0046b420
 // ??1CRaceOverlay@@QAE@XZ
