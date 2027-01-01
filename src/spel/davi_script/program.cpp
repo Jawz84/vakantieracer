@@ -73,3 +73,6 @@ ScriptFunction* ScriptProgram::FindMethod(const std::string& className, const st
         return (ScriptFunction*)symbol;
     return 0;
 }
+
+// SYNTHETIC: SPEL 0x0049f5a0
+// $CRT_CPP_Initializer
