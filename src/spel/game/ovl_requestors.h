@@ -26,11 +26,13 @@ public:
     void Update(int state); // 0x0046f570
 
 private:
-    void FadeIn();            // 0x0046f090
-    void FadeOut();           // 0x0046f140
-    void StartFade();         // 0x0046f1f0
-    void UpdateFrozenFrame(); // 0x0046f210
-    void CheckElements();     // 0x0046f590
+    void FadeIn();             // 0x0046f090
+    void FadeOut();            // 0x0046f140
+    void StartFade();          // 0x0046f1f0
+    void UpdateFrozenFrame();  // 0x0046f210
+    void UpdateGameText();     // 0x0046f260
+    void ShowState(int state); // 0x0046f3f0
+    void CheckElements();      // 0x0046f590
 
     // The names of the parts in overlay.ini, and its own. That they are members is a guess: the constructor
     // does not match when they are static in the file.

@@ -9,9 +9,13 @@
 
 #include "../engine/timing.h"
 #include "ai.h"
+#include "events.h"
 #include "hud_manager.h"
 #include "hud_utils.h"
+#include "lan_main.h"
+#include "overlay.h"
 #include "ovl_requestors.h"
+#include "plr_car.h"
 #include "settings.h"
 
 #define SOURCE "D:\\Work\\RED\\Game\\prog\\Ovl_Requestors.cpp"
@@ -40,6 +44,9 @@ const char* const COverlayRequestors::RACE_OVER = "STRING_RACE_OVER";
 const char* const COverlayRequestors::TOTAL_LOSS = "STRING_TOTAL_LOSS";
 // GLOBAL: SPEL 0x004e0d48
 const char* const COverlayRequestors::ARRESTED = "STRING_ARRESTED";
+// How long a game text stays, in seconds.
+// GLOBAL: SPEL 0x004e0d4c
+static const float GAME_TEXT_TIME = 2.75f;
 
 inline HudColor SetAlpha(int color, int alpha)
 {
@@ -130,6 +137,88 @@ void COverlayRequestors::UpdateFrozenFrame()
             break;
         }
     }
+}
+
+// A new message takes the place of the last one, and then fades away.
+// FUNCTION: SPEL 0x0046f260
+void COverlayRequestors::UpdateGameText()
+{
+    if (g_message != -1)
+    {
+        m_gameTextStart = g_timing.GetUnk0x08();
+        m_message = g_message;
+        g_message = -1;
+        m_gameText->SetText(GET_TEXT(m_message));
+    }
+    float time = g_timing.GetUnk0x08() - m_gameTextStart;
+    if (time < GAME_TEXT_TIME && m_message != -1)
+    {
+        int color = m_gameText->GetColor().m_value;
+        int alpha = 255 - (int)(time / GAME_TEXT_TIME * 255.0f);
+        if (alpha < 0)
+            alpha = 0;
+        else if (alpha > 255)
+            alpha = 255;
+        m_gameText->SetColor(SetAlpha(color, alpha));
+        m_gameText->SetVisible(true);
+    }
+    else
+        m_gameText->SetVisible(false);
+}
+
+// The frame for driving the wrong way is off for the first 0.4 second of each second.
+// FUNCTION: SPEL 0x0046f3f0
+void COverlayRequestors::ShowState(int state)
+{
+    m_pauseHeader->SetVisible(false);
+    m_pauseText->SetVisible(false);
+    m_quitHeader->SetVisible(false);
+    m_quitText->SetVisible(false);
+    m_body->SetVisible(false);
+    m_turnaroundFrame->SetVisible(false);
+    m_frozenFrame->SetVisible(false);
+    m_raceOver->SetVisible(false);
+    m_totalLoss->SetVisible(false);
+    m_arrested->SetVisible(false);
+    switch (state)
+    {
+    case OVERLAY_PAUSE:
+        m_pauseHeader->SetVisible(true);
+        m_pauseText->SetVisible(true);
+        m_body->SetVisible(true);
+        break;
+    case OVERLAY_QUIT:
+        m_quitHeader->SetVisible(true);
+        m_quitText->SetVisible(true);
+        m_body->SetVisible(true);
+        break;
+    case OVERLAY_TOTAL_LOSS:
+        m_raceOver->SetVisible(true);
+        m_totalLoss->SetVisible(true);
+        break;
+    case OVERLAY_ARRESTED:
+        m_raceOver->SetVisible(true);
+        m_arrested->SetVisible(true);
+        break;
+    }
+    UpdateFrozenFrame();
+    float time = g_timing.GetUnk0x08();
+    float fraction = time - (int)g_timing.GetUnk0x08();
+    if (!IsOnOwnSide(g_playerObject))
+    {
+        if (fraction > 0.4f)
+            m_turnaroundFrame->SetVisible(true);
+        else
+            m_turnaroundFrame->SetVisible(false);
+    }
+    UpdateGameText();
+}
+
+// FUNCTION: SPEL 0x0046f570
+void COverlayRequestors::Update(int state)
+{
+    CheckElements();
+    ShowState(state);
 }
 
 // FUNCTION: SPEL 0x0046f590
