@@ -5,7 +5,49 @@
 #include "hud_manager.h"
 #include "ovl_element.h"
 
-class CPortrait; // 0x6c bytes
+// What a portrait does.
+enum PortraitState
+{
+    PORTRAIT_RACES,
+    PORTRAIT_MOVES,
+    PORTRAIT_FINISHES
+};
+
+// The portrait of one driver.
+class CPortrait
+{
+public:
+    CPortrait(CHudManager* manager); // 0x0046c830
+
+    void Init(const std::string& name, int place);         // 0x0046c880
+    void Exit();                                           // 0x0046ca00
+    void SetVisible(bool isVisible);                       // 0x0046ca10
+    void SetPosition(Vector3 position);                    // 0x0046ca30
+    void StartMove(int place, Vector3 target);             // 0x0046ca80
+    void StartFinish(int place, CHudString* finishString); // 0x0046cad0
+    void SetPlace(int place, Vector3 position);            // 0x0046cbe0
+    void Move();                                           // 0x0046cc10
+    void Finish();                                         // 0x0046cdc0
+    void Update(int place, Vector3 position);              // 0x0046d1e0
+    void SetColor(const HudColor& color);                  // 0x0046d240
+
+private:
+    CHudManager* m_manager;
+    CHudElement* m_element;
+    CHudString* m_finishString; // the time of the driver: m_FinStrElement in the original
+    Vector3 m_firstPosition;    // 0x0c: the one in overlay.ini
+    Vector3 m_position;         // 0x18
+    Vector3 m_start;            // 0x24: of a move
+    Vector3 m_target;           // 0x30
+    Vector3 m_stringStart;      // 0x3c
+    Vector3 m_stringTarget;     // 0x48
+    int m_state;                // 0x54: a PortraitState
+    int m_place;                // 0x58: in the race
+    int m_newPlace;             // 0x5c
+    float m_time;               // 0x60: since the start of a move
+    float m_moveAngle;          // 0x64: goes to a quarter of a turn
+    float m_depthAngle;         // 0x68: goes to half a turn
+};
 
 #pragma pack(push, 1)
 

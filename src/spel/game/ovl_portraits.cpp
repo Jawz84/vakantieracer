@@ -1,5 +1,175 @@
 // The portraits. Original file: RED\Game\prog\Ovl_Portraits.cpp. The names are ours.
+//
+// The checks and FatalError get the path and the line of the original source, so they are written out here.
+#include <iostream>
+
+// GLOBAL: SPEL 0x00563a39
+// _Ios_init
+
+// GLOBAL: SPEL 0x00563a38
+// _Wios_init
+
+#include "../davisupportlib/format.h"
+#include "../dxdraw/initlib.h"
+#include "../engine/math3d.h"
+#include "../engine/timing.h"
+#include "ai.h"
+#include "hud_utils.h"
 #include "ovl_portraits.h"
+
+#define SOURCE "D:\\Work\\RED\\Game\\prog\\Ovl_Portraits.cpp"
+
+// GLOBAL: SPEL 0x004e0cb4
+static const float MOVE_TIME = 0.6f;
+// GLOBAL: SPEL 0x004e0cb8
+static const float MOVE_DEPTH = 0.03f;
+// GLOBAL: SPEL 0x004e0cbc
+static const float WINNER_FINISH_TIME = 1.2f;
+// GLOBAL: SPEL 0x004e0cc4
+static const float FINISH_INTERVAL = 0.2f;
+// GLOBAL: SPEL 0x004e0cc8
+static const float FINISH_X = -0.4f;
+// GLOBAL: SPEL 0x004e0ccc
+static const float FINISH_STRING_X = 0.1f;
+
+// FUNCTION: SPEL 0x0046c830
+CPortrait::CPortrait(CHudManager* manager)
+{
+    m_manager = manager;
+    m_state = PORTRAIT_RACES;
+    m_element = NULL;
+    m_firstPosition = Vector3(-1.0f, -1.0f, -1.0f);
+    m_time = 0.0f;
+    m_finishString = NULL;
+}
+
+// FUNCTION: SPEL 0x0046c880
+void CPortrait::Init(const std::string& name, int place)
+{
+    m_element = m_manager->FindElement(name);
+    CheckPointer(m_element, FormatString("Element %s not found", name.c_str()), std::string(SOURCE), 86);
+    m_position = m_firstPosition = m_element->GetPosition();
+    m_place = place;
+}
+
+// FUNCTION: SPEL 0x0046ca00
+void CPortrait::Exit()
+{
+}
+
+// FUNCTION: SPEL 0x0046ca10
+void CPortrait::SetVisible(bool isVisible)
+{
+    if (m_element)
+        m_element->SetVisible(isVisible);
+}
+
+// FUNCTION: SPEL 0x0046ca30
+void CPortrait::SetPosition(Vector3 position)
+{
+    if (!m_element)
+        FatalError("%s (%d) Element not initted yet!", SOURCE, 110);
+    m_position = position;
+    m_element->SetPosition(m_position);
+}
+
+// FUNCTION: SPEL 0x0046ca80
+void CPortrait::StartMove(int place, Vector3 target)
+{
+    m_state = PORTRAIT_MOVES;
+    m_newPlace = place;
+    m_start = m_position;
+    m_target = target;
+    m_depthAngle = 0.0f;
+    m_moveAngle = 0.0f;
+    m_time = 0.0f;
+}
+
+// FUNCTION: SPEL 0x0046cad0
+void CPortrait::StartFinish(int place, CHudString* finishString)
+{
+    Vector3 target(FINISH_X, 0.5f - 1.5f / (g_opponentCount + 1) * place, 0.0f);
+    m_state = PORTRAIT_FINISHES;
+    m_target = target;
+    m_start = m_position;
+    m_newPlace = place;
+    m_depthAngle = 0.0f;
+    m_moveAngle = 0.0f;
+    m_finishString = finishString;
+    m_stringStart = target;
+    m_stringStart.x = 1.0f;
+    m_stringTarget = target;
+    m_stringTarget.x = FINISH_STRING_X;
+    m_finishString->SetPosition(m_stringStart);
+    if (place == 0)
+        m_time = 0.0f;
+    else
+        m_time = -WINNER_FINISH_TIME - place * FINISH_INTERVAL;
+    SetColor(HudColor(0xffffffff));
+}
+
+// FUNCTION: SPEL 0x0046cbe0
+void CPortrait::SetPlace(int place, Vector3 position)
+{
+    if (place != m_place)
+        StartMove(place, position);
+}
+
+// FUNCTION: SPEL 0x0046cc10
+void CPortrait::Move()
+{
+    if (!m_element)
+        FatalError("%s (%d) Element not initted yet!", SOURCE, 183);
+    Vector3 distance = m_target - m_start;
+    m_moveAngle += g_sineScale * 0.25f / (MOVE_TIME / g_timing.GetUnk0x0c());
+    m_depthAngle += g_sineScale * 0.5f / (MOVE_TIME / g_timing.GetUnk0x0c());
+    distance = distance * Sine(m_moveAngle);
+    if (m_newPlace < m_place)
+        distance.z = -(Sine(m_depthAngle) * MOVE_DEPTH);
+    else
+        distance.z = Sine(m_depthAngle) * MOVE_DEPTH;
+    m_position = distance + m_start;
+    m_element->SetPosition(m_position);
+    m_time += g_timing.GetUnk0x0c();
+    if (m_time >= MOVE_TIME)
+    {
+        m_place = m_newPlace;
+        m_depthAngle = 0.0f;
+        m_moveAngle = 0.0f;
+        m_state = PORTRAIT_RACES;
+        m_time = 0.0f;
+        m_position = m_target;
+        m_element->SetPosition(m_position);
+    }
+}
+
+// FUNCTION: SPEL 0x0046d1e0
+void CPortrait::Update(int place, Vector3 position)
+{
+    switch (m_state)
+    {
+        case PORTRAIT_RACES:
+            SetPlace(place, position);
+            break;
+        case PORTRAIT_MOVES:
+            Move();
+            break;
+        case PORTRAIT_FINISHES:
+            Finish();
+            break;
+        default:
+            FatalError("%s (%d) Illegal state for portrait!", SOURCE, 312);
+            break;
+    }
+}
+
+// FUNCTION: SPEL 0x0046d240
+void CPortrait::SetColor(const HudColor& color)
+{
+    if (!m_element)
+        FatalError("%s (%d) Element not initted yet!", SOURCE, 321);
+    m_element->SetColor(color);
+}
 
 // FUNCTION: SPEL 0x0046d7a0
 void COverlayPortraits::DeletePositions()
