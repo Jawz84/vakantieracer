@@ -19,6 +19,7 @@
 #include "../engine/ifc_main.h"
 #include "../engine/math3d.h"
 #include "../engine/mesh.h"
+#include "../engine/motion.h"
 #include "../engine/obj_main.h"
 #include "../engine/object.h"
 #include "../engine/timing.h"

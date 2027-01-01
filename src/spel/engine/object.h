@@ -10,18 +10,9 @@
 #include "vector.h"
 
 class ScriptFunction;
+struct MotionState;
 
 const int SUB_OBJECT_COUNT = 10;
-
-// Where an object is and how it moves.
-struct MotionState
-{
-    Vector3 m_force;
-    Vector3 m_velocity;
-    Vector3 m_position;
-    char m_unk0x24[0x2c - 0x24];
-    float m_angle;
-};
 
 struct Object
 {

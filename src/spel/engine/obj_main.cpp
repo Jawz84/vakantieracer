@@ -5,9 +5,12 @@
 #include "collision.h"
 #include "d3dev.h"
 #include "d3dutils.h"
+#include "float_to_int.h"
 #include "ifc_main.h"
+#include "math3d.h"
 #include "mesh.h"
 #include "mesh_list.h"
+#include "motion.h"
 #include "obj_dmg.h"
 #include "obj_main.h"
 #include "obj_mstx_cache.h"
@@ -530,11 +533,54 @@ void Object::Draw()
     }
 }
 
-// Not written yet, like IntegrateRk4: both round the angle with frndint and fistp, and nothing but inline
-// assembly is known to give those. StepObjects needs the names.
-// STUB: SPEL 0x004749e0
+// The name is ours. With the operators of vector.h instead, the code is not that of the original.
+inline Vector3 Scale(const Vector3& vector, float factor)
+{
+    Vector3 result;
+    result.x = vector.x * factor;
+    result.y = vector.y * factor;
+    result.z = vector.z * factor;
+    return result;
+}
+
+// Moves an object for a step in time: its place in the direction it looks, then its angle and its speeds. In a slide
+// the velocity of the slide moves it instead of its own.
+// FUNCTION: SPEL 0x004749e0
 void Object::Integrate(float time, float part, int isHit, int slides, Vector3* slideVelocity)
 {
+    int angle;
+    int back;
+    int rounded;
+    Vector3 step;
+    if (time < 0.0f)
+        FatalError("%s[%d] : Illegal dt [%f] while integrating\n", SOURCE, 953, time);
+    FloatToInt(angle, g_objectTypes[m_type].m_angle);
+    if (slides)
+        step = Scale(Scale(*slideVelocity, 10.0f), time);
+    else
+        step = Scale(Scale(Scale(GetVelocity(), part), 10.0f), time);
+    Vector3 move;
+    move.x = (Cosine(angle) * step.x) - Sine(angle) * step.z;
+    move.z = Cosine(angle) * step.z + Sine(angle) * step.x;
+    FloatToInt(rounded, move.x * 10000.0f);
+    move.x = (float)rounded;
+    move.x *= SPEED_STEP;
+    FloatToInt(rounded, move.z * 10000.0f);
+    move.z = rounded * SPEED_STEP;
+    part = m_turnSpeed * time;
+    move.y = 0.0f;
+    g_objectTypes[m_type].m_position += move;
+    float turn = part * g_sineScale / TWO_PI;
+    if (isHit == 0)
+        g_objectTypes[m_type].m_angle += turn;
+    FloatToInt(back, -turn);
+    step.x = Cosine(back) * m_sideSpeed - Sine(back) * m_speed;
+    step.y = m_unk0xb4;
+    step.z = Cosine(back) * m_speed + Sine(back) * m_sideSpeed;
+    GetVelocity() = step;
+    Vector3 gain = *(Vector3*)&m_forceX * m_inverseMass;
+    GetVelocity() += gain * time;
+    m_turnSpeed += m_torque * m_inverseInertia * time;
 }
 
 // Adds a force on the object at a point of it. The height of the point does not matter.
@@ -904,6 +950,31 @@ void FreeSubObjects(int object)
     g_objects[object].m_subObjectCount = 0;
 }
 
+// Works out the change of a state in a step and adds it to that state. The position changes in the direction of the
+// object.
+// FUNCTION: SPEL 0x00476120
+void MotionState::Step(const MotionState* from, MotionChange* change, float time)
+{
+    int angle;
+    change->m_velocity = (from->m_force * from->m_inverseMass) * time;
+    change->m_position = Vector3(time * from->m_velocity.x, time * from->m_velocity.y, time * from->m_velocity.z);
+    change->m_turnSpeed = time * (from->m_torque * from->m_inverseInertia);
+    change->m_angle = (from->m_turnSpeed) * time;
+    m_velocity = from->m_velocity + change->m_velocity;
+    m_turnSpeed = from->m_turnSpeed + change->m_turnSpeed;
+    FloatToInt(angle, m_angle);
+    Vector3 move;
+    move.x = Cosine(angle) * change->m_position.x - Sine(angle) * change->m_position.z;
+    move.z = (Cosine(angle) * change->m_position.z) + Sine(angle) * change->m_position.x;
+    Vector3 scaled = move * 10.0f;
+    scaled.y = 0.0f;
+    m_position = scaled + from->m_position;
+    m_angle = change->m_angle * g_sineScale / TWO_PI + from->m_angle;
+    m_inverseMass = from->m_inverseMass;
+    m_inverseInertia = from->m_inverseInertia;
+}
+
+// Not written yet; StepObjects needs the name.
 // STUB: SPEL 0x004762b0
 void Object::IntegrateRk4(int object, float time, float part, int isHit, int slides, Vector3* slideVelocity)
 {
