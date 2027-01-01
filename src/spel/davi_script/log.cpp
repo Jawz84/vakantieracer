@@ -30,3 +30,18 @@ void ThrowScriptError(const char* format, ...)
 {
     throw "Fatal error: " + FormatArguments(&format);
 }
+
+// Resets the basic_ostream vtable pointer of the object whose vbtable
+// pointer is four bytes before this pointer. name guessed
+class OstreamVTableReset
+{
+public:
+    void Reset();
+};
+
+// FUNCTION: SPEL 0x0049f950
+void OstreamVTableReset::Reset()
+{
+    void** vbtable = *(void***)((char*)this - 4);
+    *(void**)((char*)this - 4 + *(int*)((char*)vbtable + 4)) = (void*)0x4e55b8; // our build's basic_ostream vtable
+}
