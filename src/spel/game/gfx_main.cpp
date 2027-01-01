@@ -12,6 +12,7 @@
 #include "../dxdraw/clipblit.h"
 #include "../dxdraw/initlib.h"
 #include "../dxdraw/pformat.h"
+#include "../dxdraw/rcpcx.h"
 #include "../dxdraw/sprite.h"
 #include "../dxdraw/surface.h"
 #include "gfx_main.h"
@@ -20,8 +21,7 @@
 
 extern DDPIXELFORMAT g_screenFormat; // 0x005907a0
 
-void DrawDashboard();                                 // 0x0042c660
-int LoadPcx(int screen, const char* name, int flags); // 0x004944e0
+void DrawDashboard(); // 0x0042c660
 
 // 0x0048d980
 IDirectDrawSurface* LoadTga(const char* name, int* width, int* height, int capabilities, DDPIXELFORMAT* format);
@@ -179,7 +179,7 @@ void DrawWaitScreen(int focus, int stage)
     if (g_isPaletteMode)
     {
         Log("Loading wait screen for 8-bit mode\n");
-        LoadPcx(focus, g_waitScreens[stage], 25);
+        DrawPicture(focus, g_waitScreens[stage], 25);
     }
     else
     {
