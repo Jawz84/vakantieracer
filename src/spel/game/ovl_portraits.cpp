@@ -265,7 +265,7 @@ COverlayPortraits::COverlayPortraits(CHudManager* manager) : COverlayElement(man
 
 // Does not match yet (98.3%): the original calls insert() of the vector with two arguments. Ours does that when
 // CHudList::Insert gives back the new item, as Container::Add does (tested). Init needs the stub.
-// STUB: SPEL 0x0046d3e0
+// FUNCTION: SPEL 0x0046d3e0
 void COverlayPortraits::AddPlaceArrow()
 {
     CHudObject* arrow = m_manager->Find(PLACE_ARROW_NAME);

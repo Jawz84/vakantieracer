@@ -174,9 +174,7 @@ COverlayDashboard::COverlayDashboard(CHudManager* manager) : COverlayElement(man
     m_indicator = NULL;
 }
 
-// Does not match yet (97.8%): the original calls vector::insert with two arguments, and with CHudList::Insert
-// the compiler copies that one in. Init needs the stub.
-// STUB: SPEL 0x0046bb00
+// FUNCTION: SPEL 0x0046bb00
 void COverlayDashboard::FindObjects()
 {
     for (int i = 0; i < OBJECT_COUNT; i++)
