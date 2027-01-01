@@ -10,13 +10,18 @@
 // _Wios_init
 
 #include "../davisupportlib/format.h"
+#include "../dxdraw/inifile.h"
 #include "../dxdraw/initlib.h"
 #include "../engine/math3d.h"
 #include "../engine/timing.h"
 #include "ai.h"
+#include "gm_config.h"
 #include "hud_utils.h"
 #include "ovl_portraits.h"
 #include "overlay.h"
+#include "plr_car.h"
+#include "plr_main.h"
+#include "settings.h"
 
 #define SOURCE "D:\\Work\\RED\\Game\\prog\\Ovl_Portraits.cpp"
 
@@ -36,8 +41,16 @@ static const float FINISH_X = -0.4f;
 static const float FINISH_STRING_X = 0.1f;
 // GLOBAL: SPEL 0x004e0cd0
 static const float FINISH_DEPTH = 0.4f;
+// GLOBAL: SPEL 0x004e0cd4
+static const char* const PLACE_ARROW_NAME = "OVL_PLACE_ARROW";
+// GLOBAL: SPEL 0x004e0cd8
+static const char* const PORTRAITS_SECTION = "Portraits";
+// GLOBAL: SPEL 0x004e0cdc
+static const char* const OUTLINE_NAME = "OVL_PLAYER_OUTLINE";
 // GLOBAL: SPEL 0x004e0ce4
 static const char* const ELEMENT_NAME = "OVL_PORTRAIT_MGR";
+// GLOBAL: SPEL 0x004e0cec
+static const int OUTLINE_DARK = 0xff808080;
 
 // A place without a portrait.
 // GLOBAL: SPEL 0x00563a40
@@ -245,6 +258,31 @@ COverlayPortraits::COverlayPortraits(CHudManager* manager) : COverlayElement(man
     m_state = OVERLAY_WAIT_SCREEN;
 }
 
+// Does not match yet (98.3%): the original calls insert() of the vector with two arguments. Ours does that when
+// CHudList::Insert gives back the new item, as Container::Add does (tested). Init needs the stub.
+// STUB: SPEL 0x0046d3e0
+void COverlayPortraits::AddPlaceArrow()
+{
+    CHudObject* arrow = m_manager->Find(PLACE_ARROW_NAME);
+    CheckPointer(arrow, FormatString("Element %s not found", PLACE_ARROW_NAME), std::string(SOURCE), 352);
+    m_objects.Insert(arrow);
+}
+
+// FUNCTION: SPEL 0x0046d5a0
+std::string COverlayPortraits::GetElementName(int car)
+{
+    g_configFiles.Register("GAME.INI", "Game Settings");
+    set_ini_filename(g_configFiles.Find("Game Settings")->c_str());
+    char key[16];
+    wsprintf(key, "%d", car);
+    char name[64];
+    read_ini_string_setting(PORTRAITS_SECTION, key, name, 63);
+    if (strlen(name) == 0)
+        FatalError("%s (%d) Element name for car %d not found in ini %s, header %s", SOURCE, 373, car, "GAME.INI",
+                   PORTRAITS_SECTION);
+    return name;
+}
+
 // FUNCTION: SPEL 0x0046d710
 void COverlayPortraits::CreatePositions()
 {
@@ -282,6 +320,98 @@ Vector3 COverlayPortraits::GetPosition(int place)
         FatalError("%s (%d) Trying to get a position from the m_OrigPosTable that is not valid!Pos: %d, Size: %d",
                    SOURCE, 444, place, m_positionCount);
     return m_positions[place];
+}
+
+// FUNCTION: SPEL 0x0046d8b0
+void COverlayPortraits::PlacePortraits()
+{
+    m_player->SetPosition(GetPosition(g_playerPosition));
+    for (int i = 0; i < g_opponentCount; i++)
+        m_opponents[i]->SetPosition(GetPosition(g_racers[i].m_position));
+}
+
+// FUNCTION: SPEL 0x0046d940
+void COverlayPortraits::AddPortraits()
+{
+    std::string name;
+    name = GetElementName(g_playerCar);
+    m_player = new CPortrait(m_manager);
+    if (!m_player)
+        FatalError("%s (%d) Not enough memory for player overlay portrait!"); // without the path and the line
+    m_player->Init(name, g_playerPosition);
+    if (g_playerCar >= g_opponentCount + 1)
+        SetPosition(g_opponentCount, m_player->GetFirstPosition());
+    else
+        SetPosition(g_playerCar, m_player->GetFirstPosition());
+    HudColor color(0xffffffff);
+    m_player->SetColor(color);
+    for (int i = 0; i < g_opponentCount; i++)
+    {
+        int car = g_racers[i].m_unk0x00;
+        name = GetElementName(car);
+        CPortrait* portrait = new CPortrait(m_manager);
+        if (!portrait)
+            FatalError("%s (%d) Not enough memory for racer overlay portrait!", SOURCE, 499);
+        m_opponents.Add(portrait);
+        m_opponents[i]->Init(name, g_racers[i].m_position);
+        color = HudColor(0xb4ffffff);
+        m_opponents[i]->SetColor(color);
+        SetPosition(car, m_opponents[i]->GetFirstPosition());
+    }
+    PlacePortraits();
+}
+
+// FUNCTION: SPEL 0x0046dbb0
+void COverlayPortraits::FindOutline()
+{
+    m_outline = m_manager->FindElement(OUTLINE_NAME);
+    CheckPointer(m_outline, FormatString("Element %s not found", OUTLINE_NAME), SOURCE, 514);
+    // The program gives the address of the number itself, so its colors may be plain numbers.
+    m_outline->SetColor(reinterpret_cast<const HudColor&>(OUTLINE_DARK));
+}
+
+// FUNCTION: SPEL 0x0046dd40
+void COverlayPortraits::Init()
+{
+    if (!g_hasOpponents)
+        return;
+    CreatePositions();
+    AddPortraits();
+    FindOutline();
+    AddPlaceArrow();
+    std::string name;
+    for (int i = 0; i < g_opponentCount + 1; i++)
+    {
+        name = FormatString("STRING_FINISH_POS_%d", i + 1);
+        CHudString* place = m_manager->FindString(name);
+        CheckPointer(place, FormatString("Finish string %s not found in overlay.ini", name.c_str()),
+                     std::string(SOURCE), 539);
+        m_places.Add(place);
+    }
+}
+
+// FUNCTION: SPEL 0x0046df80
+void COverlayPortraits::DeletePortraits()
+{
+    if (m_player)
+        delete m_player;
+    int count = m_opponents.Count();
+    for (int i = 0; i < count; i++)
+    {
+        if (m_opponents[i])
+        {
+            m_opponents[i]->Exit();
+            delete m_opponents[i];
+            m_opponents[i] = NULL;
+        }
+    }
+}
+
+// FUNCTION: SPEL 0x0046dfe0
+void COverlayPortraits::Exit()
+{
+    DeletePositions();
+    DeletePortraits();
 }
 
 // SYNTHETIC: SPEL 0x0046e940
