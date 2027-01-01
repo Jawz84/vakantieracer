@@ -280,8 +280,7 @@ void CHudIniFiller::FillCompositePosition(CHudComposite* composite)
 }
 
 // The same units as FillElementPosition; without a position the text is at the top left.
-// Only an effective match: the original has position and the pixel sizes in other places on the stack.
-// STUB: SPEL 0x00462980
+// FUNCTION: SPEL 0x00462980
 void CHudIniFiller::FillStringPosition(CHudString* string)
 {
     FillSize(string);
@@ -294,8 +293,11 @@ void CHudIniFiller::FillStringPosition(CHudString* string)
     Vector3 position(-1.0f, ratio, 0.0f);
     if (!ReadVector(string->GetName(), KEY_POSITION, &position))
         return;
-    position.x = pixelWidth * position.x - 1.0f;
-    position.y = (1.0f - pixelHeight * position.y) * ratio;
+    // The copies are a guess: without them the two products load position first.
+    float scaleX = pixelWidth;
+    float scaleY = pixelHeight;
+    position.x = scaleX * position.x - 1.0f;
+    position.y = (1.0f - scaleY * position.y) * ratio;
     position.z = position.z * size * 0.003125f;
     string->SetPosition(position);
 }
