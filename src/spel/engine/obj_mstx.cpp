@@ -6,6 +6,8 @@
 #include <stdio.h>
 #include <string.h>
 
+#include <string> // the original has its start-up function here (0x00480b80)
+
 #include "../dxdraw/inifile.h"
 #include "../dxdraw/initlib.h"
 #include "mesh.h"

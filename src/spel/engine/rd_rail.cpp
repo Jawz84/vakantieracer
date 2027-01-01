@@ -2,6 +2,7 @@
 #include "rail.h"
 
 #include <stdio.h>
+#include <string> // the original has its start-up function here (0x00481820)
 
 #include "../dxdraw/initlib.h"
 #include "math3d.h"

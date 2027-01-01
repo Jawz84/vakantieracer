@@ -1,5 +1,6 @@
 // Timing. Original file: RED\Engine\prog\tmg_main.cpp. The names are ours, except the ones in the
 // messages. Start lies between Ifc_main.cpp and this file, so for that one the file is a guess.
+#include <string> // the original has its start-up function here (0x004778c0)
 #include <windows.h>
 
 #include "../dxdraw/initlib.h"

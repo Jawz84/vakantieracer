@@ -44,3 +44,6 @@ int ScriptClass::Bind(ScriptItems& items)
     int errors = m_methods.Bind(items);
     return errors + m_members.Bind(items);
 }
+
+// SYNTHETIC: SPEL 0x004a4080
+// $CRT_CPP_Initializer
