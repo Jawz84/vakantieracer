@@ -6,6 +6,7 @@
 #include "rd_main.h"
 
 #include <stdio.h>
+#include <string> // the original has its start-up function here (0x0047cc00)
 
 #include "../dxdraw/initlib.h"
 #include "d3dev.h"
