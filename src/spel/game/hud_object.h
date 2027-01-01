@@ -153,6 +153,8 @@ public:
     void SetAnimation(int animation);
 
 protected:
+    friend class WaitScreenOverlay;
+
     int m_object; // -1 without one
 };
 
