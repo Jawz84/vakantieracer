@@ -20,6 +20,8 @@ public:
     CHudIniFiller(CHudManager* manager, const std::string& fileName);
 
     void Fill();
+    void SetScreenWidth(float width);
+    void SetScreenHeight(float height);
 
 private:
     void FillComposites();

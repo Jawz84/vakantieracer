@@ -24,6 +24,9 @@ int g_textCount;
 // GLOBAL: SPEL 0x0054e5a4
 char g_texts[MAX_TEXTS][TEXT_SIZE];
 
+// SYNTHETIC: SPEL 0x00441c70
+// $CRT_CPP_Initializer
+
 // FUNCTION: SPEL 0x004421e0
 int CheckTextIndex(int index)
 {

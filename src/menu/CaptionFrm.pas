@@ -26,7 +26,7 @@ uses
   DaviStatusIndicator, MenuData;
 
 type
-  TDefaults = record
+  TDefaultValues = record
     Caption: string;
     Hint: string;
     Font: Integer;
@@ -54,7 +54,7 @@ const
 
 var
   Ini: TIniFile;
-  Defaults: TDefaults;
+  Defaults: TDefaultValues;
   I: Integer;
 
 // FUNCTION: MENU 0x00490ad0

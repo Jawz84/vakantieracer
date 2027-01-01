@@ -1,10 +1,15 @@
 // A flat shape with any number of corners. The file is a guess: it lies between script.cpp and
 // Hud_Composite.cpp, and only gfx_shdw.cpp and the functions before it use it. The names are ours.
+#include <string> // the original has its start-up function here (0x0045dad0)
+
 #include "polygon.h"
 
 #include "../engine/animsys.h"
 #include "../engine/d3dev.h"
 #include "settings.h"
+
+// SYNTHETIC: SPEL 0x0045dad0
+// $CRT_CPP_Initializer
 
 // FUNCTION: SPEL 0x0045d4a0
 CPolygon::CPolygon()

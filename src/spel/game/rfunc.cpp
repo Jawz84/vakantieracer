@@ -2,6 +2,9 @@
 // script.cpp. The names are ours.
 #include "rvar.h"
 
+// SYNTHETIC: SPEL 0x00459710
+// $CRT_CPP_Initializer
+
 // FUNCTION: SPEL 0x004594b0
 RFunc::RFunc()
 {

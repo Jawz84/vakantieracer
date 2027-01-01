@@ -1,15 +1,11 @@
 // The actions of the game, such as the start and the finish. Original file:
-// RED\Game\prog\ev_main.cpp. The ones after 0x00429e30 lie between it and ev_tank.cpp, so for
-// these the file is a guess. The names are ours. docs/reference/race.md describes the actions.
+// RED\Game\prog\ev_main.cpp. The names are ours. docs/reference/race.md describes the actions.
 //
 // FatalError gets the path and the line of the original source, so they are written out here.
 
 #include "../dxdraw/initlib.h"
 #include "car_snd.h"
-#include "cm_plr.h"
 #include "events.h"
-#include "paths.h"
-#include "plr_car.h"
 
 #define SOURCE "D:\\Work\\RED\\Game\\prog\\ev_main.cpp"
 
@@ -44,7 +40,6 @@ int g_startLights = -1;
 EngineSound g_unk0x0054cf48;
 
 int CheckActionIndex(const char* source, int line, int index);
-int FindIntroPath();
 void DeleteAction(int index);
 
 // FUNCTION: SPEL 0x00429a70
@@ -167,46 +162,4 @@ void EndStartEngines()
     SetGameState(0);
     if (g_isCop)
         g_message = 47;
-}
-
-// Starts the flight of the camera before the race, or the engines when there is no path for it.
-// FUNCTION: SPEL 0x00429ee0
-void StartIntro()
-{
-    int path = FindIntroPath();
-    if (path != -1)
-    {
-        StartCameraPath(path);
-        return;
-    }
-    StartAction(1, InitStartEngines, UpdateStartEngines, EndStartEngines);
-    SetView(g_playerCar + 5);
-}
-
-// The first path of type 1, or -1.
-// FUNCTION: SPEL 0x00429f20
-int FindIntroPath()
-{
-    for (int i = 0; i < g_pathCount; i++)
-        if (g_paths[i].m_type == 1)
-            return i;
-    return -1;
-}
-
-// SetGameState starts an action with the next three before the race.
-// FUNCTION: SPEL 0x00429f50
-void InitIntro()
-{
-    StartIntro();
-}
-
-// FUNCTION: SPEL 0x00429f60
-int UpdateIntro()
-{
-    return 1;
-}
-
-// FUNCTION: SPEL 0x00429f70
-void EndIntro()
-{
 }

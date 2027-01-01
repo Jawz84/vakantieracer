@@ -50,6 +50,10 @@ int g_unk0x0054d00c;
 // GLOBAL: SPEL 0x0054d010
 int g_unk0x0054d010;
 
+// Its start-up function (0x0043c020) stands between those of this file.
+// GLOBAL: SPEL 0x0054d018
+PlayerMotion g_playerMotion;
+
 // GLOBAL: SPEL 0x0054d030
 int g_isFinished = 0;
 
@@ -85,6 +89,15 @@ void FUN_0043c2c0();
 void ResetUnk0x0054d010();
 void FUN_0043c400();
 void CreateRaceTimer();
+
+// Nothing calls it.
+// FUNCTION: SPEL 0x0043c040
+void CheckRange(const char* file, int line, int value, int minimum, int maximum)
+{
+    if (value < minimum || value > maximum)
+        FatalError("%s (%d) incorrect value set\nvalue=%d, (min_value:%d, max_value:%d)!", file, line, value,
+                   minimum, maximum);
+}
 
 // This one and the next few lie between plr_car.cpp and plr_main.cpp. They work like the others
 // here, so the file is LIKELY.

@@ -3,6 +3,8 @@
 // its message, the other names are ours.
 //
 // FatalError gets the path and the line of the original source, so they are written out here.
+#include <string> // the original has its start-up function here (0x004323a0)
+
 #include "../dxdraw/initlib.h"
 #include "../dxdraw/rcpcx.h"
 #include "../dxdraw/surface.h"

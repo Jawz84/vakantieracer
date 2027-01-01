@@ -1,5 +1,7 @@
 // A space between planes. The file is a guess: it lies between script.cpp and Hud_Composite.cpp, and
 // only the functions of the shadows, gfx_shdw.cpp and before it, use it. The names are ours.
+#include <string> // the original has its start-up function here (0x0045e060)
+
 #include "planes.h"
 
 // FUNCTION: SPEL 0x0045db20

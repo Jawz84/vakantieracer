@@ -27,6 +27,9 @@ LPDIRECTINPUT CDirectInputDevice::m_directInput;
 // GLOBAL: SPEL 0x0059b448
 int CDirectInputDevice::m_directInputUsers;
 
+// SYNTHETIC: SPEL 0x004b9020
+// $CRT_CPP_Initializer
+
 // FUNCTION: SPEL 0x004b8960
 BOOL CALLBACK CheckDevice(const DIDEVICEINSTANCE* instance, void* device)
 {

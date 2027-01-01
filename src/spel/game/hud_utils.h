@@ -14,6 +14,9 @@ public:
     // FUNCTION: SPEL 0x00466010
     CHudException(const std::string& message) { m_message = message; }
 
+    // CHudManager::Draw only matches when it reads the message through a function that returns the string.
+    const std::string& GetText() { return m_message; }
+
 private:
     std::string m_message;
 };

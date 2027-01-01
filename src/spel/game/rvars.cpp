@@ -2,6 +2,9 @@
 // RaceConsole.cpp and script.cpp. The names are ours.
 #include "rvar.h"
 
+// SYNTHETIC: SPEL 0x0045a8b0
+// $CRT_CPP_Initializer
+
 // FUNCTION: SPEL 0x0045a0d0
 RVars::RVars()
 {

@@ -302,7 +302,28 @@
 004566c0|input_keyboard|ours|steering, throttle and brake from the keyboard
 00456b60|input_analog|ours|steering, throttle and brake from a joystick or wheel
 00466010|hud_exception_create|ours|creates a CHudException with its message
+00466340|hud_manager_create|ours|creates the overlay manager: no root yet, texture filtering and alpha blending on
+004663f0|hud_manager_destroy|ours|deletes the overlay's root and its fonts
+00466530|hud_manager_init|ours|sets the view vectors, creates the overlay root "Screen" and the projection matrix
+004667d0|hud_add_animated_element|ours|creates an element, adds it to a composite and gives it an animation
+00466800|hud_add_element|ours|creates an element (CHudElement) and adds it to a composite
+00466a80|hud_add_composite|ours|creates a composite (CHudComposite) and adds it to a composite
+00466d00|hud_add_to_composite|ours|adds an object to a composite; a name may be used only once in the overlay
+00467240|hud_find|ours|finds an object of the overlay by name
+004673b0|hud_find_element_const|ours|finds an element of the overlay by name (const)
+004673d0|hud_find_element|ours|finds an element of the overlay by name
+004673f0|hud_find_composite_const|ours|finds a composite of the overlay by name (const)
+00467410|hud_find_composite|ours|finds a composite of the overlay by name
+00467430|hud_draw|ours|draws the overlay between BeginDraw and EndDraw; an exception stops the game with its message
+004675e0|hud_find_font|ours|finds a font of the overlay by name
+004677b0|hud_add_font|ours|creates a font; a name may be used only once
 00467ad0|hud_add_string|ours|creates a fixed or proportional overlay string and adds it to a composite
+00468180|hud_set_texture_filter|ours|sets whether the overlay is drawn with linear texture filtering
+00468190|hud_set_colored|ours|sets whether the overlay is drawn in colour, for the manager and all HUD objects
+004681b0|hud_set_alpha_blend|ours|sets whether the overlay is drawn with alpha blending (only when coloured)
+004681c0|hud_find_string|ours|finds an overlay string by name; the case of the letters does not count
+00468340|hud_begin_draw|ours|sets filtering, alpha blending and the overlay's matrices on the device and returns the old matrices
+00468590|hud_end_draw|ours|puts back the matrices, the z-buffer, alpha blending and filtering after the overlay
 004709e0|format_string|ours|formats a text (up to 1024 characters) into a std::string
 00473120|object_create|ours|creates an object in the engine
 00473370|object_set_body|ours|gives an object its mass and bounce
