@@ -52,6 +52,7 @@ public:
     virtual T* GetFirst() const { return m_items->begin(); }
 
     void Add(T item) { m_items->push_back(item); }
+    void Insert(const T& item) { m_items->insert(m_items->end(), item); }
     T& operator[](int index) const { return (*m_items)[index]; }
 
 private:

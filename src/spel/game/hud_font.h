@@ -21,6 +21,9 @@ public:
     const std::string& GetName() const { return m_name; }
 
 private:
+    // CHudManager::FindFont reads m_name directly: through GetName it does not match.
+    friend class CHudManager;
+
     struct Character
     {
         int m_animation; // -1 without one

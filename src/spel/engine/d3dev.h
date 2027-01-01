@@ -76,6 +76,8 @@ public:
     void SetFogColor(int color);
     void SetFogStart(float start);
     void SetFogEnd(float end);
+    D3DMATRIX GetProjection() { return m_projection; }
+    D3DMATRIX GetView() { return m_view; }
     void SetProjection(D3DMATRIX projection);
     void SetWorld(D3DMATRIX world);
     void SetView(D3DMATRIX view);
