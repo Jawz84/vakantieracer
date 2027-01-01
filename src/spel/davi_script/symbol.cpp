@@ -78,3 +78,6 @@ std::string ScriptSymbol::GetPath() const
     else
         return "";
 }
+
+// SYNTHETIC: SPEL 0x004a3b90
+// $CRT_CPP_Initializer
