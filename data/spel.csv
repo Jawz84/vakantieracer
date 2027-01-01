@@ -2383,28 +2383,28 @@ address|size|region|hint|symbol|type|near|calls|twin|suggested|purpose
 00466190|223|game||||Hud_IniFiller.cpp-Hud_Manager.cpp|2|||
 00466270|83|game||||Hud_IniFiller.cpp-Hud_Manager.cpp|0|||
 004662d0|105|game||||Hud_IniFiller.cpp-Hud_Manager.cpp|0|||
-00466340|172|game||||Hud_IniFiller.cpp-Hud_Manager.cpp|0|||
-004663f0|305|game||||Hud_IniFiller.cpp-Hud_Manager.cpp|0|||
-00466530|670|game|Hud_Manager.cpp||||6|||
-004667d0|36|game|Hud_Manager.cpp||||2|||
-00466800|625|game|Hud_Manager.cpp||||9|||
-00466a80|631|game|Hud_Manager.cpp||||9|||
-00466d00|608|game|Hud_Manager.cpp||||11|||
-00467240|354|game|Hud_Manager.cpp||||4|||
-004673b0|27|game|Hud_Manager.cpp||||1|||
-004673d0|27|game|Hud_Manager.cpp||||1|||
-004673f0|27|game|Hud_Manager.cpp||||1|||
-00467410|27|game|Hud_Manager.cpp||||1|||
-00467430|426|game|Hud_Manager.cpp||||8|||
-004675e0|450|game|Hud_Manager.cpp||||4|||
-004677b0|795|game|Hud_Manager.cpp||||12|||
+00466340|172|game||||Hud_IniFiller.cpp-Hud_Manager.cpp|0||hud_manager_create|creates the overlay manager: no root yet, texture filtering and alpha blending on
+004663f0|305|game||||Hud_IniFiller.cpp-Hud_Manager.cpp|0||hud_manager_destroy|deletes the overlay's root and its fonts
+00466530|670|game|Hud_Manager.cpp||||6||hud_manager_init|sets the view vectors, creates the overlay root "Screen" and the projection matrix
+004667d0|36|game|Hud_Manager.cpp||||2||hud_add_animated_element|creates an element, adds it to a composite and gives it an animation
+00466800|625|game|Hud_Manager.cpp||||9||hud_add_element|creates an element (CHudElement) and adds it to a composite
+00466a80|631|game|Hud_Manager.cpp||||9||hud_add_composite|creates a composite (CHudComposite) and adds it to a composite
+00466d00|608|game|Hud_Manager.cpp||||11||hud_add_to_composite|adds an object to a composite; a name may be used only once in the overlay
+00467240|354|game|Hud_Manager.cpp||||4||hud_find|finds an object of the overlay by name
+004673b0|27|game|Hud_Manager.cpp||||1||hud_find_element_const|finds an element of the overlay by name (const)
+004673d0|27|game|Hud_Manager.cpp||||1||hud_find_element|finds an element of the overlay by name
+004673f0|27|game|Hud_Manager.cpp||||1||hud_find_composite_const|finds a composite of the overlay by name (const)
+00467410|27|game|Hud_Manager.cpp||||1||hud_find_composite|finds a composite of the overlay by name
+00467430|426|game|Hud_Manager.cpp||||8||hud_draw|draws the overlay between BeginDraw and EndDraw; an exception stops the game with its message
+004675e0|450|game|Hud_Manager.cpp||||4||hud_find_font|finds a font of the overlay by name
+004677b0|795|game|Hud_Manager.cpp||||12||hud_add_font|creates a font; a name may be used only once
 00467ad0|1706|game|Hud_Manager.cpp||||13||hud_add_string|creates a fixed or proportional overlay string and adds it to a composite
-00468180|13|game|Hud_Manager.cpp||||0|||
-00468190|20|game|Hud_Manager.cpp||||1|||
-004681b0|13|game|Hud_Manager.cpp||||0|||
-004681c0|381|game|Hud_Manager.cpp||||6|||
-00468340|582|game|Hud_Manager.cpp||||2|||
-00468590|482|game||||Hud_Manager.cpp-Hud_PropString.cpp|2|||
+00468180|13|game|Hud_Manager.cpp||||0||hud_set_texture_filter|sets whether the overlay is drawn with linear texture filtering
+00468190|20|game|Hud_Manager.cpp||||1||hud_set_colored|sets whether the overlay is drawn in colour, for the manager and all HUD objects
+004681b0|13|game|Hud_Manager.cpp||||0||hud_set_alpha_blend|sets whether the overlay is drawn with alpha blending (only when coloured)
+004681c0|381|game|Hud_Manager.cpp||||6||hud_find_string|finds an overlay string by name; the case of the letters does not count
+00468340|582|game|Hud_Manager.cpp||||2||hud_begin_draw|sets filtering, alpha blending and the overlay's matrices on the device and returns the old matrices
+00468590|482|game||||Hud_Manager.cpp-Hud_PropString.cpp|2||hud_end_draw|puts back the matrices, the z-buffer, alpha blending and filtering after the overlay
 00468780|24|game||||Hud_Manager.cpp-Hud_PropString.cpp|1|||
 004687a0|25|game||||Hud_Manager.cpp-Hud_PropString.cpp|1|00401d70||
 004687c0|12|game||||Hud_Manager.cpp-Hud_PropString.cpp|0|00401020||
