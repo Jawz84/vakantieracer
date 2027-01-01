@@ -74,3 +74,6 @@ int ScriptSymbolList::Bind(ScriptItems& items)
         errors += (*symbol)->Bind(items);
     return errors;
 }
+
+// SYNTHETIC: SPEL 0x004a5330
+// $CRT_CPP_Initializer
