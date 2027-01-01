@@ -102,3 +102,6 @@ void TextureCache::Clear()
     for (int i = 0; i < PIPELINE_COUNT; i++)
         m_pipelines[i].m_current = -1;
 }
+
+// SYNTHETIC: SPEL 0x00480df0
+// $CRT_CPP_Initializer
