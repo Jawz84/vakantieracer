@@ -5,6 +5,11 @@
 
 #define SOURCE "D:\\Work\\RED\\Game\\prog\\Hud_String.cpp"
 
+// FUNCTION: SPEL 0x00469370
+CHudString::~CHudString()
+{
+}
+
 // FUNCTION: SPEL 0x00469400
 CHudString::CHudString(const std::string& name, int length, CHudFont* font, int alignment)
     : CHudComposite(name), m_font(font), m_alignment(alignment), m_size(1.0f), m_length(length)
