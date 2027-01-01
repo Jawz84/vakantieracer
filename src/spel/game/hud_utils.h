@@ -35,6 +35,7 @@ private:
 
 std::string IntToString(int value);                                            // 0x00469a60
 std::string FloatToString(float value);                                        // 0x00469b60
+void GetIniArgumentFloat(int index, float* value);                             // 0x00469c60
 float ReadIniFloat(const std::string& section, const std::string& key);        // 0x00469cf0
 std::string GetIniArgument(int index);                                         // 0x00469da0
 std::string ReadIniString(const std::string& section, const std::string& key); // 0x00469e90
