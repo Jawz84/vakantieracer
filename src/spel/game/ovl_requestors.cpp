@@ -7,9 +7,12 @@
 // GLOBAL: SPEL 0x00563a4c
 // _Wios_init
 
+#include "../engine/timing.h"
+#include "ai.h"
 #include "hud_manager.h"
 #include "hud_utils.h"
 #include "ovl_requestors.h"
+#include "settings.h"
 
 #define SOURCE "D:\\Work\\RED\\Game\\prog\\Ovl_Requestors.cpp"
 
@@ -38,6 +41,11 @@ const char* const COverlayRequestors::TOTAL_LOSS = "STRING_TOTAL_LOSS";
 // GLOBAL: SPEL 0x004e0d48
 const char* const COverlayRequestors::ARRESTED = "STRING_ARRESTED";
 
+inline HudColor SetAlpha(int color, int alpha)
+{
+    return HudColor((color & 0xffffff) | (alpha << 24));
+}
+
 // FUNCTION: SPEL 0x0046ead0
 COverlayRequestors::COverlayRequestors(CHudManager* manager) : COverlayElement(manager, NAME)
 {
@@ -62,6 +70,66 @@ void COverlayRequestors::Init()
     m_totalLoss = m_manager->FindString(TOTAL_LOSS);
     m_arrested = m_manager->FindString(ARRESTED);
     CheckElements();
+}
+
+// The frame that shows while the opponents are frozen. It goes to half opaque, and away when they drive on.
+// FUNCTION: SPEL 0x0046f090
+void COverlayRequestors::FadeIn()
+{
+    float progress = (g_timing.GetUnk0x08() - m_fadeStart) / m_fadeTime;
+    if (progress < 0.0f)
+        progress = 0.0f;
+    else if (progress > 1.0f)
+        progress = 1.0f;
+    m_frozenFrame->SetColor(SetAlpha(m_frozenFrame->GetColor().m_value, (int)(progress * 128.0f)));
+    m_frozenFrame->SetVisible(true);
+    if (!AreRacersFrozen())
+    {
+        m_fadeStart = g_timing.GetUnk0x08();
+        m_fadeState = FADE_OUT;
+    }
+}
+
+// FUNCTION: SPEL 0x0046f140
+void COverlayRequestors::FadeOut()
+{
+    float progress = (g_timing.GetUnk0x08() - m_fadeStart) / m_fadeTime;
+    if (progress < 0.0f)
+        progress = 0.0f;
+    else if (progress > 1.0f)
+        progress = 1.0f;
+    m_frozenFrame->SetColor(SetAlpha(m_frozenFrame->GetColor().m_value, 128 - (int)(progress * 128.0f)));
+    m_frozenFrame->SetVisible(true);
+    if (progress >= 1.0f)
+        m_fadeState = FADE_NONE;
+}
+
+// FUNCTION: SPEL 0x0046f1f0
+void COverlayRequestors::StartFade()
+{
+    m_fadeState = FADE_IN;
+    m_fadeStart = g_timing.GetUnk0x08();
+}
+
+// FUNCTION: SPEL 0x0046f210
+void COverlayRequestors::UpdateFrozenFrame()
+{
+    if (g_unk0x0054cbc2 && g_alphaBlending)
+    {
+        switch (m_fadeState)
+        {
+        case FADE_IN:
+            FadeIn();
+            break;
+        case FADE_OUT:
+            FadeOut();
+            break;
+        case FADE_NONE:
+            if (AreRacersFrozen())
+                StartFade();
+            break;
+        }
+    }
 }
 
 // FUNCTION: SPEL 0x0046f590
