@@ -4,6 +4,8 @@
 
 #include "ovl_element.h"
 
+class CHudElement;
+
 #pragma pack(push, 1)
 
 // VTABLE: SPEL 0x004e0d88
@@ -17,7 +19,13 @@ public:
     void Update(int state); // 0x00470940
 
 private:
-    char m_unk0x18[0x1d - 0x18];
+    // The name of the bar in overlay.ini, and its own. That they are members is a guess: the constructor does
+    // not match when they are static in the file.
+    static const char* const BAR;
+    static const char* const NAME;
+
+    CHudElement* m_bar;   // 0x18: OVL_PROGRESS_BAR
+    bool m_isInitialized; // 0x1c: nothing reads it here
 };
 
 #pragma pack(pop)
