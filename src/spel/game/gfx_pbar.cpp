@@ -113,8 +113,7 @@ void EndProgress()
 }
 
 // The next step of the loading: measures when it is reached, or shows how far the loading is.
-// main.cpp calls it handle_progress_bar in a message. It does not match yet, only because g_overlay is
-// not defined anywhere.
+// main.cpp calls it handle_progress_bar in a message.
 // FUNCTION: SPEL 0x0042e2c0
 void ShowNextStep()
 {
@@ -139,7 +138,7 @@ void ShowNextStep()
         int error = GetDevice()->BeginScene();
         if (error)
             FatalError(" %s(%d) : D3DError Begin Scene : %s\n", SOURCE, 262, GetDirect3DError(error));
-        g_overlay.Draw();
+        g_overlay.Render();
         error = GetDevice()->EndScene();
         if (error)
             FatalError(" %s(%d) : D3DError End Scene : %s\n", SOURCE, 267, GetDirect3DError(error));
