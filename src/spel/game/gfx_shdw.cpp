@@ -36,6 +36,9 @@ float g_unk0x004f9804 = 8.0f; // added to the height of the corners in DrawPlaye
 
 void SetUnk0x00565224(void (*function)(int object)); // 0x00476b80
 
+// SYNTHETIC: SPEL 0x0042f890
+// $CRT_CPP_Initializer
+
 // FUNCTION: SPEL 0x0042fcf0
 Vector3 TransformVector(const Vector3& vector, const D3DMATRIX& matrix)
 {
@@ -63,8 +66,7 @@ inline void SetCorner(Vector3& corner, const D3DLVERTEX& vertex)
 
 // Draws the part of one chunk that lies between the planes. The place says which chunk: 2 the given
 // one, 0 the one after the last and 1 the one before the first; the game only uses 2. Returns false
-// when the chunk was drawn already. The comparison does not show 100% here and in DrawPlayerShadow,
-// because it does not know the static variable light of the latter, which lies behind g_shadowChunks.
+// when the chunk was drawn already.
 // FUNCTION: SPEL 0x0042fd80
 bool DrawShadowPolygon(int place, int chunk, CPlanes* planes, unsigned int* color, bool isFirst)
 {
@@ -200,7 +202,8 @@ void DrawShadow(int object)
         DrawCarShadow(object);
 }
 
-// Lays the bottom of the mesh on the road below it, as a dark shape.
+// Lays the bottom of the mesh on the road below it, as a dark shape. Does not match yet, only because the
+// comparison does not know the variable light and the function that atexit gets for it.
 // FUNCTION: SPEL 0x004303f0
 void DrawPlayerShadow(int object)
 {

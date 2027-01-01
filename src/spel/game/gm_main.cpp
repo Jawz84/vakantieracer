@@ -181,7 +181,7 @@ void HandlePause()
         AskToQuit();
         break;
     }
-    g_finishText = 1;
+    g_overlay.m_state = OVERLAY_RACE;
     for (i = 0; i < 3; i++)
         ResumeTimer(timers[i]);
     ResumeOpponentTimers();
@@ -268,7 +268,7 @@ void SetGameState(int state)
         g_unk0x0054cbb6 = 0;
         g_unk0x0054cbb2 = 1;
         g_unk0x0054d034 = 1;
-        g_finishText = 1;
+        g_overlay.m_state = OVERLAY_RACE;
         break;
     case 3:
         g_unk0x0054cbb6 = 1;
@@ -375,12 +375,12 @@ void check_game_keys()
     }
     if (IsKeyDown(VK_ESCAPE) && g_gameState != 6 && g_gameState != 3)
     {
-        g_finishText = 3;
+        g_overlay.m_state = OVERLAY_QUIT;
         g_unk0x0054cbca = 2;
     }
     if (IsKeyDown('P') && g_gameState != 6 && g_gameState != 3)
     {
-        g_finishText = 2;
+        g_overlay.m_state = OVERLAY_PAUSE;
         g_unk0x0054cbca = 1;
     }
 }
@@ -392,7 +392,6 @@ inline void SelectTexture(int texture)
     g_d3dDevice.SetTexture(texture);
 }
 
-// Does not match yet, only because g_overlay is not defined yet.
 // FUNCTION: SPEL 0x004398d0
 void render_game()
 {
@@ -416,7 +415,7 @@ void render_game()
     if (g_radar && g_overlayDetail > 0 && g_gameState != 3)
         g_radarPicture.Draw();
     if (g_overlayDetail > 0)
-        g_overlay.Draw();
+        g_overlay.Render();
     DrawSkidMarks();
     DrawClouds();
     DrawFlag();

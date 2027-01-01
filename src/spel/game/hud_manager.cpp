@@ -5,6 +5,7 @@
 #include "hud_manager.h"
 #include "../engine/d3dutils.h"
 #include "../engine/math3d.h"
+#include "hud_propstring.h"
 #include "hud_utils.h"
 
 #include <string.h>
@@ -320,18 +321,17 @@ void CHudManager::EndDraw(D3DMATRIX* view, D3DMATRIX* projection, int* unk3, int
     g_d3dDevice.SetTextureFilter(m_wasTextureFilterOn);
 }
 
-// The comparison needs these stubs: AddString calls constructors that are not written yet, and without
-// them those calls look the same.
+// These two constructors lie in other files (see below); they are here until those files are complete.
 
 // It lies between Hud_Element.cpp and Hud_FixedString.cpp.
-// STUB: SPEL 0x0045fc90
+// FUNCTION: SPEL 0x0045fc90
 CHudFixedString::CHudFixedString(const std::string& name, int length, CHudFont* font, int alignment)
     : CHudString(name, length, font, alignment)
 {
 }
 
 // It lies between Hud_Manager.cpp and Hud_PropString.cpp.
-// STUB: SPEL 0x00468920
+// FUNCTION: SPEL 0x00468920
 CHudPropString::CHudPropString(const std::string& name, int length, CHudFont* font, int alignment)
     : CHudString(name, length, font, alignment)
 {

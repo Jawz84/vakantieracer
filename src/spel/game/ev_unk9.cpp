@@ -1,5 +1,7 @@
 // Action 9, which only waits until trigger 7 comes again. The functions lie between cm_main.cpp and
 // ev_cops.cpp. The original file is not known, so its name is a guess. The names are ours.
+#include <string> // the original has its start-up function here (0x004282e0)
+
 #include "events.h"
 
 // GLOBAL: SPEL 0x00519cd8

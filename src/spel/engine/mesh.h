@@ -304,5 +304,6 @@ extern int g_isTransformedHere;   // 0x0058af70
 
 int LoadMesh(int vertexType, const char* name); // 0x00489150
 int CopyMesh(int source);                       // 0x004892a0
+int CreateMesh(D3DLVERTEX* vertices, int vertexCount, WORD* indices, int indexCount); // 0x00489540
 
 #endif

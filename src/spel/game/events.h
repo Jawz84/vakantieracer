@@ -7,7 +7,6 @@ extern int g_gameOverCause; // 0x004f68d8
 extern int g_message;       // 0x004f8538
 extern int g_isCop;         // 0x0054cfd0
 extern int g_startLights;   // 0x004fe388: 1 while they run, else 0, or -1 without them
-extern int g_finishText;    // 0x00563a2c
 
 void SetGameState(int state);                                                // 0x00439280
 void StartAction(int index, void (*init)(), int (*update)(), void (*end)()); // 0x00429c80

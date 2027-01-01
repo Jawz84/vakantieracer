@@ -1,8 +1,8 @@
 // A text of the HUD in which every character takes its own width. Original file:
-// RED\Game\prog\Hud_PropString.cpp.
-#include "hud_string.h"
+// RED\Game\prog\Hud_PropString.cpp. The names are ours.
+#include "hud_propstring.h"
 
-// The constructor (0x00468920) is a stub in hud_manager.cpp for now.
+// The constructor (0x00468920) is in hud_manager.cpp for now.
 
 // FUNCTION: SPEL 0x00468950
 void CHudPropString::SetText(const std::string& text)
@@ -13,3 +13,54 @@ void CHudPropString::SetText(const std::string& text)
         Layout();
     }
 }
+
+// FUNCTION: SPEL 0x00469020
+void CHudPropString::LayoutLeft(const std::string& text, float scale)
+{
+    float x = 0.0f;
+    for (int i = 0; i < text.length(); i++)
+    {
+        CHudElement* character = GetCharacters()[i];
+        character->SetObject(GetFont()->GetAnimation(text[i]));
+        float width = GetFont()->GetWidth(text[i]) * scale;
+        character->SetPosition(Vector3(x + width * 0.5f, 0.0f, 0.0f));
+        x += width + GetFont()->GetDistance() * scale;
+    }
+}
+
+// FUNCTION: SPEL 0x00469110
+void CHudPropString::LayoutCenter(const std::string& text, float scale)
+{
+    // The spacing uses the capacity of the field, even for a shorter text.
+    float total = GetFont()->GetDistance() * (m_length - 1) * scale;
+    int i;
+    for (i = text.length() - 1; i >= 0; i--)
+        total += GetFont()->GetWidth(text[i]) * scale;
+
+    float x = -0.5f * total;
+    for (i = 0; i < text.length(); i++)
+    {
+        CHudElement* character = GetCharacters()[i];
+        character->SetObject(GetFont()->GetAnimation(text[i]));
+        float width = GetFont()->GetWidth(text[i]) * scale;
+        character->SetPosition(Vector3(x + width * 0.5f, 0.0f, 0.0f));
+        x += width + GetFont()->GetDistance() * scale;
+    }
+}
+
+// FUNCTION: SPEL 0x00469260
+void CHudPropString::LayoutRight(const std::string& text, float scale)
+{
+    float x = 0.0f;
+    for (int i = text.length() - 1; i >= 0; i--)
+    {
+        CHudElement* character = GetCharacters()[i];
+        character->SetObject(GetFont()->GetAnimation(text[i]));
+        float width = GetFont()->GetWidth(text[i]) * scale;
+        character->SetPosition(Vector3(x - width * 0.5f, 0.0f, 0.0f));
+        x -= width + GetFont()->GetDistance() * scale;
+    }
+}
+
+// SYNTHETIC: SPEL 0x00469340
+// $CRT_CPP_Initializer

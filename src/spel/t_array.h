@@ -107,7 +107,7 @@ public:
         m_items = 0;
         m_count = 0;
         m_free = 0;
-        Log("T_ARRAY : init  %-16.16s %-16.16s[%d] (no alloc)\n", m_type, m_name, 0);
+        Log("T_ARRAY : init  %-16.16s %-16.16s[%d] (no alloc)\n", m_type, m_name, m_count);
         m_used = 0;
         m_state = 0;
     }

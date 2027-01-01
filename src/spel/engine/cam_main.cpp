@@ -42,8 +42,6 @@ int AddCamera()
     return camera;
 }
 
-// Its code is not that of the original yet: there the second array calls T_ARRAY::Init as a function.
-// It is here because T_ARRAY<Camera>::Allocate and T_ARRAY<Vector3>::New need it.
 // FUNCTION: SPEL 0x0047ec20
 Camera::Camera()
     : m_followPositions("Follow positions", "D3DVECTOR"), m_followMatrices("Follow orientations", "D3DMATRIX")
@@ -61,8 +59,8 @@ Camera::Camera()
     m_follow = 0;
     m_isTilting = 1;
     m_unk0x84 = 0;
-    m_dampeningFactor = Vector3(1.0f, 1.0f, 1.0f);
-    m_targetDampeningFactor = Vector3(1.0f, 1.0f, 1.0f);
+    m_dampeningFactor = Vector3(1.0f);
+    m_targetDampeningFactor = Vector3(1.0f);
     m_lastPosition = g_noOffset;
     m_lastTarget = Vector3(0.0f, 0.0f, 1.0f);
     m_positionLockType = -1;
@@ -188,6 +186,9 @@ void Camera::Update()
 
 // TEMPLATE: SPEL 0x0047fdc0
 // T_ARRAY<Camera>::Allocate
+
+// TEMPLATE: SPEL 0x0047ff20
+// T_ARRAY<_D3DMATRIX>::Init
 
 // SYNTHETIC: SPEL 0x0047ef80
 // Camera::~Camera

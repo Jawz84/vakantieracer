@@ -10,6 +10,7 @@ class CHudManager;
 
 #pragma pack(push, 1)
 
+// VTABLE: SPEL 0x004e09ec
 class CHudString : public CHudComposite
 {
 public:
@@ -36,19 +37,11 @@ protected:
     std::string m_text;
 };
 
+// VTABLE: SPEL 0x004e0990
 class CHudFixedString : public CHudString
 {
 public:
     CHudFixedString(const std::string& name, int length, CHudFont* font, int alignment); // 0x0045fc90
-
-    void Layout();
-    void SetText(const std::string& text);
-};
-
-class CHudPropString : public CHudString
-{
-public:
-    CHudPropString(const std::string& name, int length, CHudFont* font, int alignment); // 0x00468920
 
     void Layout();
     void SetText(const std::string& text);

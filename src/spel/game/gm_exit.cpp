@@ -41,7 +41,7 @@ void ReleaseAnimations()
     ExitAnimations();
 }
 
-// Releases what the race used. It does not match yet, only because g_overlay is not defined anywhere.
+// Releases what the race used.
 // FUNCTION: SPEL 0x004358e0
 void CloseGame()
 {
@@ -63,7 +63,7 @@ void CloseGame()
     g_configFiles.Clear();
     RaceConsole::Destroy();
     GetControls()->Shutdown();
-    g_overlay.Close();
+    g_overlay.Exit();
     GetConnectedTypes()->Close();
     ReleaseObjects();
 }

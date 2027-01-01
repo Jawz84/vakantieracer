@@ -42,6 +42,9 @@ int HandleTrailer(int object);
 // GLOBAL: SPEL 0x00519a50
 Trailer g_trailerRecords[TRAILER_COUNT];
 
+// SYNTHETIC: SPEL 0x0041e640
+// $CRT_CPP_Initializer
+
 // FUNCTION: SPEL 0x0041ec30
 Trailer::~Trailer()
 {
@@ -411,8 +414,7 @@ inline void SetShadeMode(int type, int mode)
 }
 
 // Makes the trailer with this name in the file with the cars and hangs it behind the object. When all
-// trailers are used it writes behind the array. The text is not used. The comparison shows one
-// difference, because it has no name for the address behind the array.
+// trailers are used it writes behind the array. The text is not used.
 // FUNCTION: SPEL 0x004204b0
 int MakeTrailer(int object, std::string name)
 {
@@ -448,7 +450,6 @@ int MakeTrailer(int object, std::string name)
     return index;
 }
 
-// The comparison shows one difference, because it has no name for the address behind the array.
 // FUNCTION: SPEL 0x004208f0
 int FindTrailer(int object)
 {
