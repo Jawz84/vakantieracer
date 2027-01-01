@@ -491,7 +491,8 @@ address|size|region|hint|symbol|type|near|calls|twin|suggested|purpose
 00416450|10|game||||car_data.cpp-Car_main.cpp|0|00401010||
 00416460|622|game||||car_data.cpp-Car_main.cpp|13||traffic_spawn|creates one traffic car
 004166d0|288|game||||car_data.cpp-Car_main.cpp|5||traffic_init|creates the traffic at the start of a race
-004167f0|44|game||||car_data.cpp-Car_main.cpp|0|||
+004167f0|25|game||||car_data.cpp-Car_main.cpp|1|00401d70||
+00416810|12|game||||car_data.cpp-Car_main.cpp|0|00401020||
 00416820|10|game||||car_data.cpp-Car_main.cpp|2|00401000||
 00416830|10|game||||car_data.cpp-Car_main.cpp|0|00401010||
 00416840|12|game||||car_data.cpp-Car_main.cpp|0|00401020||

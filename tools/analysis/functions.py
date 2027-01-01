@@ -266,6 +266,8 @@ class Analyzer:
                     _, calls, end = self.trace(g, starts)
                     funcs[g] = end
                     changed = True
+        # A start-up stub that only the gaps gave can hold the function behind it too.
+        self.split_tail_jumps(funcs, starts)
         self.clamp(funcs)
         self.trim_padding(funcs)
         return funcs
