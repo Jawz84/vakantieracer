@@ -11,7 +11,7 @@ struct Box
 {
     Vector3 m_corners[4];
     Vector3 m_position;
-    char m_unk0x3c[0x40 - 0x3c];
+    float m_radius;
     int m_object;
     int m_angle;
     int m_isObject; // 0 for a piece of the rail
