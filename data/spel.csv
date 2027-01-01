@@ -2367,7 +2367,8 @@ address|size|region|hint|symbol|type|near|calls|twin|suggested|purpose
 00464010|1123|game|Hud_IniFiller.cpp||||15|||
 00464480|897|game|Hud_IniFiller.cpp||||10|||
 00464810|1475|game|Hud_IniFiller.cpp||||19|||
-00464de0|1722|game|Hud_IniFiller.cpp||||10|||
+00464de0|1701|game|Hud_IniFiller.cpp||||10|||
+00465490|10|game|Hud_IniFiller.cpp||||0|||
 004654a0|10|game|Hud_IniFiller.cpp||||0|||
 004654b0|633|game|Hud_IniFiller.cpp||||7|||
 00465730|718|game|Hud_IniFiller.cpp||||8|||

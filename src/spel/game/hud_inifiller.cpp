@@ -410,6 +410,19 @@ void CHudIniFiller::AddString(const std::string& name)
     string->Refresh();
 }
 
+// Nothing calls these two. Positions are read in pixels of a screen of this size.
+// FUNCTION: SPEL 0x00465490
+void CHudIniFiller::SetScreenWidth(float width)
+{
+    m_screenWidth = width;
+}
+
+// FUNCTION: SPEL 0x004654a0
+void CHudIniFiller::SetScreenHeight(float height)
+{
+    m_screenHeight = height;
+}
+
 // FUNCTION: SPEL 0x004654b0
 static int GetStringType(const std::string& text)
 {

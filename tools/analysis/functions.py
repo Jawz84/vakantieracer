@@ -234,6 +234,7 @@ class Analyzer:
             _, _, funcs[a] = self.trace(a, starts)
         self.clamp(funcs)
         self.split_tail_jumps(funcs, starts)
+        self.split_after_noreturn(funcs, starts)
         tabled = self.add_switch_tables(funcs, starts)
         if not self.fill_gaps:
             return funcs
@@ -314,6 +315,40 @@ class Analyzer:
                 funcs[t] = self.trace(t, starts)[2]
                 funcs[a] = e
                 break
+
+    def split_after_noreturn(self, funcs, starts):
+        """Give a function its own entry when it sits behind a call that does not return.
+
+        A function that ends in a throw ends in `call __CxxThrowException@8`; the linker pads
+        behind it to the next 16-byte boundary. trace() cannot know that the call does not
+        return, so it walks over the padding into the next function when nothing calls that
+        one (an unreferenced setter, for example). VC6 puts no padding inside a function, so
+        a call followed only by padding up to a 16-byte boundary ends the function, when no
+        jump crosses that boundary in either direction."""
+        changed = True
+        while changed:
+            changed = False
+            for a in sorted(funcs):
+                code = sorted(x for x in self.trace(a, starts)[0] if x < funcs[a])
+                for x in code:
+                    ins = self.insn(x)
+                    if ins.mnemonic != 'call':
+                        continue
+                    n = x + ins.size
+                    t = n
+                    while t < funcs[a] and self.code[t - self.tva] in PAD:
+                        t += 1
+                    if t == n or t % 16 or t >= funcs[a] or t in starts or self.insn(t) is None:
+                        continue
+                    if any(self.branches_across(y, t) for y in code):
+                        continue
+                    if any(b >= t for x2 in code for b in self.except_blocks.get(x2, ())):
+                        continue
+                    starts.add(t)
+                    funcs[t] = self.trace(t, starts)[2]
+                    funcs[a] = n
+                    changed = True
+                    break
 
     def branches_across(self, a, border):
         """True if the jump at a goes from one side of border to the other."""
