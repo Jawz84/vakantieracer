@@ -139,3 +139,6 @@ int CPlanes::Clip(const CPolygon& source, CPolygon& result)
     result.CopyCorners(*from);
     return 0;
 }
+
+// SYNTHETIC: SPEL 0x0045e060
+// $CRT_CPP_Initializer

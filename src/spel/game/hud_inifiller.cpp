@@ -54,7 +54,9 @@ static const char* const KEY_VISIBLE = "Visible";
 static const char* const KEY_COLOR = "RGBA";
 // GLOBAL: SPEL 0x004e0a7c
 static const char* const KEY_COUNT = "Count";
+// GLOBAL: SPEL 0x004e0a80
 static const float DEGREES = 360.0f;
+// GLOBAL: SPEL 0x004e0a84
 static const float ANGLES = 4096.0f;
 // GLOBAL: SPEL 0x004e0a88
 static const char* const KEY_DISTANCE = "DISTANCE";
