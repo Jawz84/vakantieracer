@@ -24,6 +24,7 @@
 #include "events.h"
 #include "gfx_main.h"
 #include "gm_body.h"
+#include "overlay.h"
 #include "plr_car.h"
 #include "plr_main.h"
 
@@ -279,12 +280,12 @@ void InitGameOver()
         FatalError("%s (%d) No game over mode set!", SOURCE, 480);
         break;
     case 0:
-        g_finishText = 6;
+        g_overlay.m_state = OVERLAY_TOTAL_LOSS;
         break;
     case 1:
         break;
     case 2:
-        g_finishText = 7;
+        g_overlay.m_state = OVERLAY_ARRESTED;
         break;
     default:
         FatalError("%s (%d) Illegal game over mode set: %d!", SOURCE, 498, g_gameOverCause);

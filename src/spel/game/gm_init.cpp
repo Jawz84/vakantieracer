@@ -411,8 +411,8 @@ void InitGame()
     FindArrestSamples();
     Log("init_3d_anim_config ( )\n");
     LoadAnimationTypes();
-    g_overlay.Load(0);
-    g_overlay.Init();
+    g_overlay.Init(OVERLAY_WAIT_SCREEN);
+    g_overlay.AddWaitScreen();
     ShowNextStep();
     g_configFiles.Register("ANMTYPES.INI", "Animation Definitions");
     g_animTypes.Load("Animation Definitions");
@@ -473,7 +473,7 @@ void InitGame()
     init_game_cameras();
     SetAddedColor(g_stages[g_stage].m_ambientRed, g_stages[g_stage].m_ambientGreen,
                   g_stages[g_stage].m_ambientBlue);
-    g_overlay.Start();
-    g_finishText = 1;
+    g_overlay.AddRaceElements();
+    g_overlay.m_state = OVERLAY_RACE;
     SetSoundVolume();
 }
