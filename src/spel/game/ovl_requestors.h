@@ -5,6 +5,14 @@
 #include "hud_string.h"
 #include "ovl_element.h"
 
+// What the frozen frame does.
+enum FadeState
+{
+    FADE_IN,
+    FADE_OUT,
+    FADE_NONE
+};
+
 #pragma pack(push, 1)
 
 // VTABLE: SPEL 0x004e0d50
@@ -18,6 +26,23 @@ public:
     void Update(int state); // 0x0046f570
 
 private:
+    void CheckElements(); // 0x0046f590
+
+    // The names of the parts in overlay.ini, and its own. That they are members is a guess: the constructor
+    // does not match when they are static in the file.
+    static const char* const BODY;
+    static const char* const FROZEN_FRAME;
+    static const char* const TURNAROUND_FRAME;
+    static const char* const NAME;
+    static const char* const PAUSE_HEADER;
+    static const char* const PAUSE_TEXT;
+    static const char* const QUIT_HEADER;
+    static const char* const QUIT_TEXT;
+    static const char* const GAME_TEXT;
+    static const char* const RACE_OVER;
+    static const char* const TOTAL_LOSS;
+    static const char* const ARRESTED;
+
     CHudElement* m_body;            // 0x18: OVL_REQUESTOR_BODY
     CHudElement* m_frozenFrame;     // 0x1c: OVL_FROZEN_FRAME
     CHudElement* m_turnaroundFrame; // 0x20: OVL_TURNAROUND_FRAME
@@ -31,7 +56,7 @@ private:
     CHudString* m_arrested;         // 0x40: STRING_ARRESTED
     float m_fadeTime;               // 0x44: of the frozen frame, in seconds
     float m_fadeStart;              // 0x48
-    int m_fadeState;                // 0x4c
+    int m_fadeState;                // 0x4c: a FadeState
     float m_gameTextStart;          // 0x50
     int m_message;                  // 0x54: the number of the game text, or -1
 };
