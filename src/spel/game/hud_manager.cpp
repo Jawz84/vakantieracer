@@ -5,6 +5,7 @@
 #include "hud_manager.h"
 #include "../engine/d3dutils.h"
 #include "../engine/math3d.h"
+#include "hud_propstring.h"
 #include "hud_utils.h"
 
 #include <string.h>
