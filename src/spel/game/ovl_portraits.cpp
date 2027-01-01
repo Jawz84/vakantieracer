@@ -25,12 +25,16 @@ static const float MOVE_TIME = 0.6f;
 static const float MOVE_DEPTH = 0.03f;
 // GLOBAL: SPEL 0x004e0cbc
 static const float WINNER_FINISH_TIME = 1.2f;
+// GLOBAL: SPEL 0x004e0cc0
+static const float FINISH_TIME = 0.6f;
 // GLOBAL: SPEL 0x004e0cc4
 static const float FINISH_INTERVAL = 0.2f;
 // GLOBAL: SPEL 0x004e0cc8
 static const float FINISH_X = -0.4f;
 // GLOBAL: SPEL 0x004e0ccc
 static const float FINISH_STRING_X = 0.1f;
+// GLOBAL: SPEL 0x004e0cd0
+static const float FINISH_DEPTH = 0.4f;
 
 // FUNCTION: SPEL 0x0046c830
 CPortrait::CPortrait(CHudManager* manager)
@@ -141,6 +145,57 @@ void CPortrait::Move()
         m_position = m_target;
         m_element->SetPosition(m_position);
     }
+}
+
+// The vectors are written out at some places because the code of the strings depends on how many inline
+// functions the whole function calls. The brackets around the depth count as well.
+// FUNCTION: SPEL 0x0046cdc0
+void CPortrait::Finish()
+{
+    Vector3 rotation;
+    Vector3 scale;
+    if (!m_element)
+        FatalError("%s (%d) Element not initted yet!", SOURCE, 230);
+    float duration;
+    if (m_newPlace == 0)
+        duration = WINNER_FINISH_TIME;
+    else
+        duration = FINISH_TIME;
+    m_time += g_timing.GetUnk0x0c();
+    if (m_time < 0.0f)
+        return;
+    if (m_time >= duration)
+    {
+        m_element->SetPosition(m_target);
+        m_element->SetRotation(Vector3(0.0f, 0.0f, 0.0f));
+        return;
+    }
+    float steps = duration / g_timing.GetUnk0x0c();
+    Vector3 distance(m_target.x - m_start.x, m_target.y - m_start.y, m_target.z - m_start.z);
+    m_moveAngle += g_sineScale * 0.25f / steps;
+    m_depthAngle += g_sineScale * 0.5f / steps;
+    float sine = Sine(m_moveAngle);
+    distance = distance * sine;
+    distance.z = (Sine(m_depthAngle) * FINISH_DEPTH);
+    m_position = Vector3(distance.x + m_start.x, distance.y + m_start.y, distance.z + m_start.z);
+    m_element->SetPosition(m_position);
+    if (m_newPlace == 0)
+    {
+        rotation = m_element->GetRotation();
+        rotation.z += g_sineScale * 2.0f / steps;
+        m_element->SetRotation(rotation);
+        scale.y = scale.x = Sine(m_moveAngle) * 0.3f + 1.0f;
+        scale.z = 1.0f;
+        m_element->SetScale(scale);
+    }
+    CheckPointer(m_finishString, std::string("m_FinStrElement not initialised"), std::string(SOURCE), 283);
+    Vector3 stringDistance(m_stringTarget.x - m_stringStart.x, m_stringTarget.y - m_stringStart.y,
+                           m_stringTarget.z - m_stringStart.z);
+    stringDistance = stringDistance * Sine(m_moveAngle);
+    stringDistance.z = 0.0f;
+    Vector3 position = stringDistance + m_stringStart;
+    m_finishString->SetVisible(true);
+    m_finishString->SetPosition(position);
 }
 
 // FUNCTION: SPEL 0x0046d1e0
