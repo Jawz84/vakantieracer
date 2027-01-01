@@ -29,6 +29,7 @@ void LoadStage(const char* name);
 void CallUnk0x00565224(int object);
 int (*GetStaticHandler(int index))(int object);
 int (*GetStaticCollisionHandler(int index))(int object);
+void SetStaticHandler(int index, int (*handler)(int object), int (*collisionHandler)(int object));
 void SetTrigger(int index, void (*trigger)(int object));
 void UpdateChunk(int object);
 void HandleObject(int object);
