@@ -7,6 +7,7 @@
 #include "cm_main.h"
 #include "events.h"
 #include "gfx_flag.h"
+#include "overlay.h"
 #include "plr_car.h"
 #include "plr_main.h"
 #include "settings.h"
@@ -17,9 +18,6 @@ int g_finishStart = -1;
 
 // GLOBAL: SPEL 0x00519d00
 int g_isFinishTextShown = 0;
-
-// GLOBAL: SPEL 0x00563a2c
-int g_finishText = 0;
 
 // The camera waits further along the road and looks at the player.
 // FUNCTION: SPEL 0x00428920
@@ -48,7 +46,7 @@ int UpdateFinish()
         if (g_unk0x0054cbc2)
             ShowFlag(1);
         g_isFinishTextShown = 1;
-        g_finishText = 5;
+        g_overlay.m_state = OVERLAY_FINISH;
     }
     if (!IsKeyDown(VK_ESCAPE) && !IsKeyDown(VK_RETURN) && !IsKeyDown(VK_SPACE))
         return 0;
