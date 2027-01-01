@@ -57,17 +57,123 @@ Vector3 TurnVector(Vector3 vector, int angle)
     float cosine = Cosine(angle);
     Vector3 result;
     result.x = vector.x * cosine - vector.z * sine;
-    result.z = vector.x * sine + vector.z * cosine;
+    result.z = (vector.z * cosine) + vector.x * sine;
     return result;
 }
 
-// Not written yet. The comparison of HandleCollision needs it.
-#pragma auto_inline(off) // else the compiler copies the empty stub into its callers
-// STUB: SPEL 0x0047a6c0
+// The same for an angle with a known sine and cosine. That it is a function is a guess.
+inline Vector3 TurnVectorBy(Vector3 vector, float a, float b)
+{
+    float sine = a;
+    float cosine = b;
+    Vector3 result;
+    result.x = vector.x * cosine - vector.z * sine;
+    result.z = vector.z * cosine + vector.x * sine;
+    return result;
+}
+
+// DotProduct of d3dtypes.h adds the parts in another order here. That it is a function is a guess.
+inline float GetDotProduct(const Vector3& a, const Vector3& b)
+{
+    float sum = a.x * b.x + a.y * b.y;
+    return sum + a.z * b.z;
+}
+
+// Pushes two objects that hit each other apart. The push also turns and tilts them. The locals that are declared
+// before their value is known, the brackets and D3DVAL give the order of the original.
+// FUNCTION: SPEL 0x0047a6c0
 void CollideWithObject(Collision* collision)
 {
+    int object;
+    int other;
+    int type;
+    int otherType;
+    int angle;
+    int otherAngle;
+    Vector3 normal;
+    float* sine;
+    float* cosine;
+    Vector3 place;
+    Vector3 velocity;
+    Vector3 otherVelocity;
+    Vector3 difference;
+    Vector3 otherPlace;
+    Vector3 arm;
+    Vector3 otherArm;
+    Vector3 otherNormal;
+    float lever;
+    float otherLever;
+    Vector3 relative;
+    float restitution;
+    float impulse;
+    float mass;
+    Vector3 push;
+    Vector3 otherPush;
+    float turn;
+    float otherTurn;
+    Vector3 change;
+    Vector3 otherChange;
+    object = collision->m_object;
+    other = collision->m_other;
+    type = g_objects[object].m_type;
+    otherType = g_objects[other].m_type;
+    angle = g_objectTypes[type].m_angle;
+    otherAngle = g_objectTypes[otherType].m_angle;
+    normal = TurnVectorBy(collision->m_normal, Sine(angle), Cosine(angle));
+    sine = &g_sines[angle & g_sineMask];
+    cosine = &g_cosines[angle & g_sineMask];
+    place = collision->m_place * 0.1f;
+    place = TurnVectorBy(place, *sine, *cosine);
+    velocity = g_objects[object].GetVelocity();
+    velocity = TurnVectorBy(velocity, *sine, *cosine);
+    otherVelocity = g_objects[other].GetVelocity();
+    otherVelocity = TurnVectorBy(otherVelocity, Sine(otherAngle), Cosine(otherAngle));
+    difference = (g_objectTypes[g_objects[object].m_type].m_position -
+                  g_objectTypes[g_objects[other].m_type].m_position) * 0.1f;
+    otherPlace = place + difference;
+    arm.x = -place.z;
+    arm.y = 0.0f;
+    arm.z = place.x;
+    velocity = arm * (g_objects[object].m_turnSpeed) + velocity;
+    otherArm.x = -otherPlace.z;
+    otherArm.y = 0.0f;
+    otherArm.z = otherPlace.x;
+    otherVelocity = otherArm * (g_objects[other].m_turnSpeed) + otherVelocity;
+    lever = DotProduct(arm, normal);
+    otherLever = DotProduct(otherArm, normal);
+    relative = velocity - otherVelocity;
+    restitution = ((GetRestitution(other)) + GetRestitution(object)) * 0.5f;
+    impulse = -((1.0f + restitution) * GetDotProduct(normal, relative));
+    mass = GetInverseMass(other) + GetInverseMass(object);
+    if (mass != 0.0f)
+        impulse /= mass;
+    g_hitForce = impulse;
+    push = normal * (GetInverseMass(object) * impulse);
+    otherPush = normal * (GetInverseMass(other) * impulse);
+    turn = GetInverseInertia(object) * impulse * lever * 0.34f;
+    otherTurn = GetInverseInertia(other) * impulse * otherLever * 0.34f;
+    if (turn > 6.0f)
+        turn = 6.0f;
+    else if (turn < -6.0f)
+        turn = -6.0f;
+    if (otherTurn > 6.0f)
+        otherTurn = 6.0f;
+    else if (otherTurn < -6.0f)
+        otherTurn = -6.0f;
+    change = TurnVector(push, -angle);
+    otherChange = TurnVectorBy(otherPush, Sine(-otherAngle), Cosine(-otherAngle));
+    g_objects[object].GetVelocity() += change;
+    g_objects[other].GetVelocity() -= otherChange;
+    AddTurnSpeed(object, turn);
+    AddTurnSpeed(other, -otherTurn);
+    AddPitchSpeed(object, GetInverseMass(object) * collision->m_normal.z * impulse * 16.0f);
+    SubtractRollSpeed(object, D3DVAL(GetInverseMass(object) * (collision->m_normal.x) * impulse * 16.0f));
+    otherNormal = TurnVector(normal, -otherAngle);
+    g_objects[other].m_pitchSpeed += -((GetInverseMass(other) * otherNormal.z * impulse) * 16.0f);
+    g_objects[other].m_rollSpeed += GetInverseMass(other) * otherNormal.x * impulse * 16.0f;
+    SetUnk0xb4(object, GetInverseMass(other) * impulse * 1.5f);
+    SetUnk0xb4(other, GetInverseMass(other) * impulse * 1.5f);
 }
-#pragma auto_inline(on)
 
 // Pushes the object off the rail when it moves towards it.
 // FUNCTION: SPEL 0x0047af10
