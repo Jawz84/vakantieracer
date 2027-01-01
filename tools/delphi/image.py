@@ -78,7 +78,7 @@ class Image:
 
         The program starts with `mov eax, table`: how many units there are, and a pointer to a pair of
         addresses for each. Delphi puts those two routines last in a unit, initialization at the end,
-        so they give the exact borders. The main program has no initialization."""
+        so they give the exact borders. The main program only has a finalization."""
         table = next(self.pointers[a] for a in self.relocs if a >= self.entry)
         first = self.dword(table + 4)
         pairs = [(self.dword(first + 8 * i), self.dword(first + 8 * i + 4)) for i in range(self.dword(table))]
@@ -87,7 +87,7 @@ class Image:
             end = (walk(self, init, self.end)[0] + 3) // 4 * 4
             out.append((at, end, init, final))
             at = end
-        return [*out, (at, self.end, 0, 0)]
+        return [*out, (at, self.end, 0, next((final for init, final in pairs if not init), 0))]
 
     def bytes(self, addr, size):
         return self.code[addr - self.start:addr - self.start + size]
@@ -112,6 +112,9 @@ def read_map(path, image):
 def read_data_symbols(path, image):
     """[(address, end)] of every typed constant in a detailed map."""
     data = image.contents[1]
-    found = {int(m[1], 16) for m in re.finditer(r'^\s+0002:([0-9A-F]{8})\s+\S+\s*$', open(path, errors='replace').read(), re.M)}
+    text = open(path, errors='replace').read()
+    found = {int(m[1], 16) for m in re.finditer(r'^\s+0002:([0-9A-F]{8})\s+\S+\s*$', text, re.M)}
+    # The last one of a unit ends where the unit's part does.
+    found |= {int(m[1], 16) + int(m[2], 16) for m in re.finditer(r'^\s+0002:([0-9A-F]{8})\s+([0-9A-F]{8})\s+C=DATA\s', text, re.M)}
     starts = sorted(data[0] + a for a in found if a < len(data[1]))
     return list(zip(starts, [*starts[1:], data[0] + len(data[1])]))

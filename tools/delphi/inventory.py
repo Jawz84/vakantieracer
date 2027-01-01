@@ -9,7 +9,7 @@ The program has a table with the borders of its units. Borland's functions are n
 borland.dpr, which uses every Borland unit that Menu.exe lists: equal bytes, apart from addresses.
 Columns: address|size|region|hint|symbol
   region   "game", or "library" for code that does not count: Borland's and third-party units, and the
-           empty initialization and finalization that Delphi adds to every unit
+           empty initialization and finalization that Delphi adds to every unit and to the program
   hint     the unit; "unit_<address>" when its name is not known; "import" for the jump to a Windows
            function
 The functions come from following the code: what is called or pointed to, from routine.py's walk.
@@ -185,10 +185,10 @@ def find_short(borland, inside, functions, menu):
 
 
 def is_empty(menu, a):
-    """Is this the initialization or finalization that Delphi makes for a unit that has none itself?"""
+    """Is this the initialization or finalization that Delphi makes for a unit, or the program, that has none itself?"""
     code = menu.bytes(a, 48)
     return bool(re.match(rb'\x83\x2d....\x01\xc3', code, re.S) or re.match(
-        rb'\x55\x8b\xec\x33\xc0\x55\x68....\x64\xff\x30\x64\x89\x20\xff\x05....\x33\xc0\x5a\x59\x59\x64\x89\x10\x68....\xc3',
+        rb'\x55\x8b\xec\x33\xc0\x55\x68....\x64\xff\x30\x64\x89\x20(?:\xff\x05....)?\x33\xc0\x5a\x59\x59\x64\x89\x10\x68....\xc3',
         code, re.S))
 
 
@@ -234,6 +234,8 @@ def find_functions(menu, borland, units):
         if any(a < t < a + found[a] for a in found if t - 20000 < a < t) or t in menu.pointers:
             continue
         if menu.bytes(t - 8, 4) == b'\xff\xff\xff\xff' or not re.match(rb'[\x50-\x57\xff\x33\x8b\x83\xc3\xb0-\xbf\xe8\xe9]', menu.bytes(t, 1)):
+            continue
+        if re.match(rb'[\x20-\x7e]{4,}\0', menu.bytes(t, 64)):  # the text of a PChar constant
             continue
         routine = walk(menu, t, limit(t))
         if routine and all(menu.start <= c < menu.end for c in routine[3]):

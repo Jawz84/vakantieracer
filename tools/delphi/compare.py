@@ -11,11 +11,15 @@ A function has its address in the line above its implementation: // FUNCTION: ME
 With STUB: instead of FUNCTION: it is declared but not written yet, and is not compared.
 Another line there, // KEEP: statement, gives a statement that uses it, for a routine that is overloaded
 or not visible outside its unit. Lines that start with // are not compiled and do not count as lines.
+The program itself is Menu.dpr: the annotation of its main block is in the line above the last begin.
 A unit that Davilex did not have in D:\\aVak\\source starts with its folder: // FOLDER: d:\\entertainmentlib
+or // FOLDER: d:\\avak\\components
 Instructions have to be equal. What an address in them stands for is compared too:
-  a call or a jump to a routine    the routine: one of ours by its annotation, one of Borland's by its name
+  a call or a jump to a routine    the routine: one of ours by its annotation, one of Borland's by its name,
+                                   and by its code when more routines have that name
   a string constant                its text
-  a typed constant                 all of its bytes, but not the addresses in it
+  a class or a type                its name
+  another constant                 all of its bytes, and what the addresses in it stand for
   a variable without a value       that it is the same one everywhere in src/menu
 """
 import difflib
@@ -24,22 +28,28 @@ import json
 import re
 import subprocess
 import sys
+import zlib
 from bisect import bisect_right
+from collections import Counter
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from image import Image, read_data_symbols, read_map  # noqa: E402
-from routine import walk  # noqa: E402
+from inventory import pattern  # noqa: E402
+from routine import MD, walk  # noqa: E402
 
 SOURCE = ROOT / 'src' / 'menu'
+PROGRAM = SOURCE / 'Menu.dpr'
 BUILD = ROOT / 'build' / 'menu'
+PROJECT = BUILD / 'menu.dpr'  # the copy of PROGRAM, with a unit that uses everything
 COPY = BUILD / 'source'  # tools/delphi/dcc.sh shows it to the compiler as D:\aVak\source
 LIBRARY = BUILD / 'entertainmentlib'  # and this one as D:\entertainmentlib
-FOLDERS = {r'D:\aVak\source': COPY, r'd:\entertainmentlib': LIBRARY}
+COMPONENTS = BUILD / 'components'  # and this one as D:\avak\components
+FOLDERS = {r'D:\aVak\source': COPY, r'd:\entertainmentlib': LIBRARY, r'd:\avak\components': COMPONENTS}
 # Davilex's settings: no optimizer, stack frames, and checks of ranges, overflow and assertions.
 OPTIONS = ['-$O-', '-$W+', '-$R+', '-$Q+', '-$C+']
-HEADER = re.compile(r'\s*(?:class\s+)?(?:function|procedure|constructor|destructor)\s+([\w.]+)|\s*(?:initialization|finalization)\s*$', re.I)
+HEADER = re.compile(r'\s*(?:class\s+)?(?:function|procedure|constructor|destructor)\s+([\w.]+)|\s*(?:initialization|finalization|begin)\s*$', re.I)
 
 
 def read_sources():
@@ -51,14 +61,15 @@ def read_sources():
         folder.mkdir(parents=True, exist_ok=True)
         for old in folder.glob('*'):
             old.unlink()
-    for path in sorted(SOURCE.glob('*.pas')):
+    for path in sorted([*SOURCE.glob('*.pas'), PROGRAM]):
         lines = path.read_text(encoding='latin-1').splitlines()
         code = [line for line in lines if not line.lstrip().startswith('//')]
         folder = re.match(r'// FOLDER: (\S+)\s*$', lines[0]) if lines else None
         folder = folder[1] if folder else r'D:\aVak\source'
         if folder not in FOLDERS:
             sys.exit(f'{path.name}:1: the folder has to be one of {", ".join(FOLDERS)}')
-        (FOLDERS[folder] / path.name).write_bytes('\r\n'.join(code).encode('latin-1') + b'\r\n')
+        copy = PROJECT if path == PROGRAM else FOLDERS[folder] / path.name
+        copy.write_bytes('\r\n'.join(code).encode('latin-1') + b'\r\n')
         address = keep = None
         for i, line in enumerate(lines):
             if m := re.match(r'\s*// (FUNCTION|STUB): MENU (0x[0-9a-f]{8})\s*$', line):
@@ -71,8 +82,8 @@ def read_sources():
                 name = HEADER.match(line)
                 if not name:
                     sys.exit(f'{path.name}:{i + 1}: no routine below the annotation')
-                # In a .map, the initialization of a unit has the name of the unit.
-                name = {'initialization': path.stem, 'finalization': 'Finalization'}.get(name[0].strip().lower(), name[1])
+                # In a .map, the initialization of a unit has the name of the unit, and so does the main block.
+                name = {'initialization': path.stem, 'begin': path.stem, 'finalization': 'Finalization'}.get(name[0].strip().lower(), name[1])
                 out[address] = path.stem, name, keep, stub
                 address = keep = None
     return out
@@ -87,16 +98,17 @@ def declared_classes():
 
 
 def compile_units(wanted):
-    """Build a program that uses every routine and every class: Delphi leaves out what nothing uses."""
-    units = sorted({u for u, _, _, _ in wanted.values()})
-    text = ['program menu;', f'uses {", ".join(units)};', 'var P: Pointer;', 'begin',
+    """Build the program, with a unit more that uses every routine and every class: Delphi leaves out what nothing uses."""
+    units = sorted({u for u, _, _, _ in wanted.values()} - {PROGRAM.stem})
+    text = ['unit KeepAll;', 'interface', 'implementation', f'uses {", ".join(units)};', 'var P: Pointer;', 'initialization',
             *(f'  {keep}' if keep else f'  P := @{u}.{n};' for u, n, keep, _ in wanted.values()
-              if n not in (u, 'Finalization')),
+              if u != PROGRAM.stem and n not in (u, 'Finalization')),
             *(f'  P := Pointer({u}.{c});' for u, c in declared_classes()), 'end.']
-    (BUILD / 'menu.dpr').write_bytes('\r\n'.join(text).encode() + b'\r\n')
+    (COPY / 'KeepAll.pas').write_bytes('\r\n'.join(text).encode() + b'\r\n')
+    PROJECT.write_bytes(re.sub(rb'(?m)^uses\b', b'uses KeepAll,', PROJECT.read_bytes(), count=1))
     for old in ('menu.exe', 'menu.map'):
         (BUILD / old).unlink(missing_ok=True)
-    r = subprocess.run([ROOT / 'tools' / 'delphi' / 'dcc.sh', BUILD / 'menu.dpr', BUILD, *OPTIONS,
+    r = subprocess.run([ROOT / 'tools' / 'delphi' / 'dcc.sh', PROJECT, BUILD, *OPTIONS,
                         '-U' + ';'.join(FOLDERS)], capture_output=True, text=True)
     if r.returncode or not (BUILD / 'menu.exe').exists():
         sys.exit(f'src/menu does not compile:\n{r.stdout[-3000:]}{r.stderr[-1000:]}')
@@ -106,7 +118,10 @@ class Side:
     """One of the two programs, with a name for every address that has one."""
 
     def __init__(self, image, names):
-        self.image, self.names = image, names
+        # The code refers to a class by the pointer 76 bytes before its virtual methods.
+        self.image, self.names = image, {t - 76: f'class {name}' for t, name in image.classes().items()} | names
+        # The program starts with the address of the linker's list of units. Ours has a unit more.
+        self.names[next(image.pointers[a] for a in image.relocs if a >= image.entry)] = "the linker's list of units"
 
     def lines(self, start, limit):
         """The code of a routine as text, and the variables and the typed constants in it."""
@@ -157,6 +172,8 @@ class Side:
         if data is None:
             variables.append(t)
             return 'variable'
+        if behind == t + 4:  # the description of a type: a pointer to what follows, the kind, and the name
+            return f'type {data[6:6 + data[5]].decode("latin-1")}'
         if self.image.any_bytes(t - 8, 4) == b'\xff\xff\xff\xff':  # a string constant: -1, length, text
             n = int.from_bytes(self.image.any_bytes(t - 4, 4), 'little')
             return repr(self.image.any_bytes(t, n))
@@ -164,16 +181,40 @@ class Side:
         return 'constant'
 
 
-def same_constant(original, there, ours, here, symbols):
-    """Does the typed constant that `here` lies in have the same contents in the original?
+def tell_apart(left, right, sizes, our_sizes):
+    """Some of Borland's routines share a name, such as both TObjectList.Create. Add their code to it, without addresses."""
+    shared = {n for side in (left, right) for n, k in Counter(side.names.values()).items() if k > 1}
+    for side, size in ((left, sizes), (right, our_sizes)):
+        for a, n in side.names.items():
+            if n in shared and a in size:
+                side.names[a] = f'{n} {zlib.crc32(pattern(MD, side.image, a, a + size[a])[0]):08x}'
 
-    `here` can lie halfway, such as a field of the first record of a table. Addresses in it are left out."""
-    start, end = next(((a, b) for a, b in symbols if a <= here < b), (here, here + 1))
+
+def same_constant(left, there, right, here, symbols):
+    """Does the constant that `here` lies in have the same contents in the original?
+
+    `here` can lie halfway, such as a field of the first record of a table. For an address in it,
+    what it stands for is compared, and the text there when that has no name, as of a PChar.
+    Numbers, sets and short strings lie behind the code of their routine: then all up to the next routine is compared."""
+    original, ours = left.image, right.image
+    start, end = next(((a, b) for a, b in symbols if a <= here < b), (0, 0))
+    if not end:
+        return False
+    if ours.start <= here < ours.end:
+        start = here
     a, b = original.any_bytes(there - (here - start), end - start), ours.any_bytes(start, end - start)
     if a is None or len(a) != len(b):
         return False
-    skip = {r + k - start for r in ours.relocs[bisect_right(ours.relocs, start - 1):bisect_right(ours.relocs, end - 1)]
-            for k in range(4)}
+    skip = set()
+    for at, t in right.addresses(start, end):
+        other = original.pointers.get(there - here + at)
+        if other is None:
+            return False
+        skip.update(range(at - start, at - start + 4))
+        names = [side.describe(x, 0, 0, [], []) for side, x in ((left, other), (right, t))]
+        if names[0] != names[1] or names[0] == 'constant' and len(
+                {image.any_bytes(x, 256).split(b'\0')[0] for image, x in ((original, other), (ours, t))}) > 1:
+            return False
     return all(x == y for k, (x, y) in enumerate(zip(a, b)) if k not in skip)
 
 
@@ -226,9 +267,10 @@ def main():
         key = f'{unit}.{name}'.lower()
         counts[key] = counts.get(key, 0) + 1
         built[f'{key}#{counts[key]}'] = start, end
-    symbols = read_data_symbols(BUILD / 'menu.map', ours)
+    symbols = [*read_data_symbols(BUILD / 'menu.map', ours), *built.values()]
     left = Side(original, names)
     right = Side(ours, {start: name if name in keys.values() else name.split('#')[0] for name, (start, _) in built.items()})
+    tell_apart(left, right, listed, {start: end - start for start, end in built.values()})
 
     show = int(sys.argv[1], 16) if len(sys.argv) > 1 else None
     if show is not None and show not in wanted:
@@ -245,7 +287,7 @@ def main():
         a, variables, data = left.lines(addr, addr + listed[addr])
         b, our_variables, our_data = right.lines(*built[key])
         wrong = [f'the constant at {x:#x} has other contents' for x, y in zip(data, our_data)
-                 if a == b and not same_constant(original, x, ours, y, symbols)]
+                 if a == b and not same_constant(left, x, right, y, symbols)]
         if a == b:
             for x, y in zip(variables, our_variables):
                 if pairs.setdefault(x, y) != y or pairs_back.setdefault(y, x) != x:
