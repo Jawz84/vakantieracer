@@ -13,3 +13,6 @@ void CHudPropString::SetText(const std::string& text)
         Layout();
     }
 }
+
+// SYNTHETIC: SPEL 0x00469340
+// $CRT_CPP_Initializer
