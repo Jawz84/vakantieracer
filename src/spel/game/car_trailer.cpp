@@ -69,19 +69,19 @@ bool Trailer::SetPuller(int object)
     return true;
 }
 
-// Hangs the trailer behind the object in front. It does not use the last two values. Not equal: one
-// instruction comes earlier than in the original.
+// Hangs the trailer behind the object in front. It does not use the last two values. Each half is taken by itself:
+// with half of the sum the compiler puts one instruction further down in another place.
 // FUNCTION: SPEL 0x0041ec80
 int Trailer::Attach(int object, int puller, float spring, float damper)
 {
     SetObject(object);
     SetPuller(puller);
     int mesh = g_objects[m_object].GetMesh();
-    m_ownHitch.x = (g_meshes[mesh].m_bounds.m_corners[6].x + g_meshes[mesh].m_bounds.m_corners[0].x) * 0.5f;
+    m_ownHitch.x = g_meshes[mesh].m_bounds.m_corners[6].x * 0.5f + g_meshes[mesh].m_bounds.m_corners[0].x * 0.5f;
     m_ownHitch.y = g_meshes[mesh].m_bounds.m_corners[6].y;
     m_ownHitch.z = g_meshes[mesh].m_bounds.m_corners[6].z + 0.1f;
     mesh = g_objects[m_puller].GetMesh();
-    m_pullerHitch.x = (g_meshes[mesh].m_bounds.m_corners[6].x + g_meshes[mesh].m_bounds.m_corners[0].x) * 0.5f;
+    m_pullerHitch.x = g_meshes[mesh].m_bounds.m_corners[6].x * 0.5f + g_meshes[mesh].m_bounds.m_corners[0].x * 0.5f;
     m_pullerHitch.y = g_meshes[mesh].m_bounds.m_corners[0].y;
     m_pullerHitch.z = g_meshes[mesh].m_bounds.m_corners[0].z - 0.1f;
     Snap(m_puller);
