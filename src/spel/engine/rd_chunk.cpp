@@ -323,10 +323,43 @@ void Chunk::AddPlanes(int* roads, int roadCount, int* lands, int landCount, int*
     m_lastExtraIndex = g_loadedRoad->GetExtraIndexCount();
 }
 
-// The comparison needs a stub for this one: Road::LoadChunks calls both this and CalcMatrix.
-// STUB: SPEL 0x00479970
+// Sets the axes of the piece of road, from the places of the one before it and the one behind it. Each row of the matrix
+// gets one number three times.
+// FUNCTION: SPEL 0x00479970
 void Chunk::SetDirection(Vector3* previous, Vector3* next)
 {
+    Vector3 step;
+    step.x = previous->x - m_position.x;
+    step.z = previous->z - m_position.z;
+    Vector3 side;
+    side.x = -step.z;
+    side.y = 0.0f;
+    side.z = step.x;
+    step.x = m_position.x - next->x;
+    step.z = m_position.z - next->z;
+    Vector3 nextSide;
+    nextSide.x = -step.z;
+    nextSide.y = 0.0f;
+    nextSide.z = step.x;
+    m_side = side + nextSide;
+    m_side.y = 0.0f;
+    m_side = Normalize(m_side);
+    Vector3 direction = *next - m_position;
+    m_direction = direction;
+    m_direction = Normalize(m_direction);
+    m_normal = CrossProduct(m_direction, m_side);
+    m_normal = Normalize(m_normal);
+    m_distance = m_normal.x * m_position.x + m_normal.y * m_position.y + m_normal.z * m_position.z;
+    m_unk0x5c = g_identityMatrix;
+    m_unk0x5c(0, 0) = m_side.x;
+    m_unk0x5c(0, 1) = m_side.x;
+    m_unk0x5c(0, 2) = m_side.x;
+    m_unk0x5c(1, 0) = m_normal.y;
+    m_unk0x5c(1, 1) = m_normal.y;
+    m_unk0x5c(1, 2) = m_normal.y;
+    m_unk0x5c(2, 0) = m_direction.z;
+    m_unk0x5c(2, 1) = m_direction.z;
+    m_unk0x5c(2, 2) = m_direction.z;
 }
 
 inline int GetQuadrant(D3DLVERTEX* vertex, Vector3* point)
