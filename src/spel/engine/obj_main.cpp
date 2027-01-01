@@ -974,10 +974,80 @@ void MotionState::Step(const MotionState* from, MotionChange* change, float time
     m_inverseInertia = from->m_inverseInertia;
 }
 
-// Not written yet; StepObjects needs the name.
-// STUB: SPEL 0x004762b0
+// Moves an object like Integrate, but for objects whose force depends on where they are. It asks for the force four
+// times and takes the weighted average of the four changes, which is the method of Runge and Kutta. In a slide the
+// turned speed moves the object, with the speed to the side written into the velocity of the slide.
+// The reference, heading and sixth are needed: with fewer names in the function the compiler loads the angle and
+// the mask of the sines in the other order. The parentheses give the order of the original as well.
+// FUNCTION: SPEL 0x004762b0
 void Object::IntegrateRk4(int object, float time, float part, int isHit, int slides, Vector3* slideVelocity)
 {
+    int angle;
+    int turn;
+    MotionState state;
+    MotionState start;
+    MotionChange first;
+    MotionChange second;
+    MotionChange third;
+    MotionChange fourth;
+    Vector3 move;
+    if (!g_objects[object].m_getForce)
+        FatalError("%s):%d Object has not RK4 callback function installed", SOURCE, 1888);
+    float half = time * 0.5f;
+    const float sixth = 1.0f / 6.0f;
+    state.m_angle = g_objectTypes[m_type].m_angle;
+    Vector3& velocity = GetVelocity();
+    state.m_velocity = velocity;
+    state.m_position = g_objectTypes[m_type].m_position;
+    float heading = g_objectTypes[m_type].m_angle;
+    FloatToInt(angle, heading);
+    if (slides)
+    {
+        slideVelocity->x = (m_sideSpeed);
+        move.x = Cosine(angle) * slideVelocity->x - Sine(angle) * slideVelocity->z;
+        move.z = (Sine(angle) * slideVelocity->x) + Cosine(angle) * slideVelocity->z;
+        move.y = 0.0f;
+        move *= 10.0f;
+        g_objectTypes[m_type].m_position += move * time;
+    }
+    else
+    {
+        move.x = Cosine(angle) * m_sideSpeed - Sine(angle) * m_speed;
+        move.z = (Sine(angle) * m_sideSpeed) + Cosine(angle) * m_speed;
+        move.y = 0.0f;
+        move *= 10.0f;
+        g_objectTypes[m_type].m_position += move * part * time;
+    }
+    FloatToInt(turn, (time * m_turnSpeed) * g_sineScale / TWO_PI);
+    if (isHit != 1)
+        g_objectTypes[m_type].m_angle += turn;
+    g_objects[object].m_getForce(&state, object);
+    start.m_force = state.m_force;
+    start.m_torque = m_torque;
+    start.m_turnSpeed = m_turnSpeed;
+    start.m_angle = g_objectTypes[m_type].m_angle;
+    start.m_inverseInertia = m_inverseInertia;
+    start.m_velocity = velocity;
+    start.m_position = g_objectTypes[m_type].m_position;
+    start.m_inverseMass = m_inverseMass;
+    state.Step(&start, &first, half);
+    g_objects[object].m_getForce(&state, object);
+    start.m_force = state.m_force;
+    state.Step(&start, &second, half);
+    g_objects[object].m_getForce(&state, object);
+    start.m_force = state.m_force;
+    state.Step(&start, &third, time);
+    g_objects[object].m_getForce(&state, object);
+    start.m_force = state.m_force;
+    state.Step(&start, &fourth, time);
+    move.x = Cosine(-turn) * m_sideSpeed - Sine(-turn) * m_speed;
+    move.y = m_unk0xb4;
+    move.z = Sine(-turn) * m_sideSpeed + Cosine(-turn) * m_speed;
+    velocity = move;
+    velocity += (first.m_velocity + 2.0f * (second.m_velocity + third.m_velocity) + fourth.m_velocity) * sixth;
+    float change = (first.m_turnSpeed + (second.m_turnSpeed + third.m_turnSpeed) * 2.0f + fourth.m_turnSpeed) * sixth;
+    GetTurnSpeed() += Vector3(change, change, change);
+    g_objects[object].ClearForces();
 }
 
 // TEMPLATE: SPEL 0x00476820
