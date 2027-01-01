@@ -54,7 +54,7 @@ A line with `-` is the original, a line with `+` is ours. Our build links with `
 
 ## Menu.exe
 
-One file per unit in `src/menu`, with the unit's own name. `data/menu.csv` has the unit of each function. Files have Windows line endings.
+One file per unit in `src/menu`, with the unit's own name. The program itself is `Menu.dpr`. `data/menu.csv` has the unit of each function. Files have Windows line endings.
 
 ```pascal
 // FUNCTION: MENU 0x0047ae10
@@ -67,12 +67,12 @@ function GetDisplayMode(Index: Integer): TDisplayModeInfo;
 .venv/bin/python -I tools/delphi/compare.py 0x47ae10     # where one differs
 ```
 
-- Everything has to be equal: the instructions, which routine is called, the text of strings and all bytes of a typed constant. A variable without a value has to be the same one everywhere.
+- Everything has to be equal: the instructions, which routine, class or type is used, the text of strings and the contents of a constant. A variable without a value has to be the same one everywhere.
 - **Lines that start with `//` are ours.** The tool leaves them out before it compiles, because an assertion stores its line number. Use `//` lines for annotations and comments, and blank lines to put an `Assert` on its line.
 - Delphi leaves out what nothing uses, so the tool takes the address of every annotated routine. It cannot do that for one that is overloaded or not visible outside its unit. Give those a statement that uses them, below the address: `// KEEP: Debug.InProc('', []);`
 - Every class in the interface is compared too: the size of an object, the parent, where its strings are and the virtual methods. That finds a field you missed, which the code alone does not show.
 - A unit can need another one that is not written yet. Give that one an interface with empty routines, start it with `DECLARATIONS ONLY`, and put `// STUB: MENU 0x...` above each routine. A stub has a name in the comparison but never counts as matched. `DIB.pas` is an example.
-- Davilex's own components, such as `DaviWave`, were in `d:\entertainmentlib`, not with the menu. Start such a unit with `// FOLDER: d:\entertainmentlib`, because an assertion stores the path too.
+- Davilex's own components, such as `DaviWave`, were in `d:\entertainmentlib`, not with the menu. Start such a unit with `// FOLDER: d:\entertainmentlib`, because an assertion stores the path too. `RacerAnimatedImage` was in `d:\avak\components`.
 - Put `// FUNCTION:` above `initialization` and `finalization` too when they have code.
 - `call unknown 0x...` is a routine without a name in `data/menu.csv`. If it is Borland's, add a call to it to `tools/delphi/borland.dpr` and run `tools/delphi/inventory.py`.
 
