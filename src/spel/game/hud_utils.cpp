@@ -1,6 +1,7 @@
 // Helpers of the HUD. Original file: RED\Game\prog\Hud_Utils.cpp. The names are ours. The functions before
 // 0x00469fa0 lie between Hud_String.cpp and this file, so for those the file is a guess.
 #include <stdio.h>
+#include <string.h>
 
 #include "../dxdraw/inifile.h"
 #include "hud_utils.h"
@@ -27,11 +28,31 @@ std::string FloatToString(float value)
     return text;
 }
 
-// The comparison needs this stub: a function that calls it also calls others that are not written yet.
-// STUB: SPEL 0x00469cf0
+// Nothing calls it. A text that is not a number is thrown as a char*, not as a CHudException.
+// FUNCTION: SPEL 0x00469c60
+void GetIniArgumentFloat(int index, float* value)
+{
+    char text[TEXT_SIZE];
+    get_ini_argument_string(index, text, TEXT_SIZE - 1);
+    if (!sscanf(text, "%f", value))
+    {
+        strcat(text, " - Bad float");
+        throw text;
+    }
+}
+
+// FUNCTION: SPEL 0x00469cf0
 float ReadIniFloat(const std::string& section, const std::string& key)
 {
-    return 0.0f;
+    char text[TEXT_SIZE];
+    float value;
+    read_ini_string_setting(section.c_str(), key.c_str(), text, TEXT_SIZE - 1);
+    if (!sscanf(text, "%f", &value))
+    {
+        strcat(text, " - Bad float");
+        throw text;
+    }
+    return value;
 }
 
 // The text of a long argument gets no zero at the end: get_ini_argument_string copies it with strncpy.
