@@ -49,8 +49,11 @@ static const char* const PORTRAITS_SECTION = "Portraits";
 static const char* const OUTLINE_NAME = "OVL_PLAYER_OUTLINE";
 // GLOBAL: SPEL 0x004e0ce4
 static const char* const ELEMENT_NAME = "OVL_PORTRAIT_MGR";
+// GLOBAL: SPEL 0x004e0ce8
+static const float OUTLINE_FADE_TIME = 0.6f;
 // GLOBAL: SPEL 0x004e0cec
 static const int OUTLINE_DARK = 0xff808080;
+static const int OUTLINE_LIGHT = 0xffffffff;
 
 // A place without a portrait.
 // GLOBAL: SPEL 0x00563a40
@@ -412,6 +415,88 @@ void COverlayPortraits::Exit()
 {
     DeletePositions();
     DeletePortraits();
+}
+
+// FUNCTION: SPEL 0x0046e000
+int COverlayPortraits::Fade(int value, int low, int high, float steps)
+{
+    int minimum;
+    int maximum;
+    if (low < high)
+    {
+        minimum = low;
+        maximum = high;
+    }
+    else
+    {
+        minimum = high;
+        maximum = low;
+    }
+    int difference = high - low;
+    int result;
+    if (m_isOutlineGettingLighter)
+        result = value + difference / steps;
+    else
+        result = value - difference / steps;
+    if (result >= maximum)
+        result = maximum;
+    if (result <= minimum)
+        result = minimum;
+    return result;
+}
+
+// FUNCTION: SPEL 0x0046e060
+void COverlayPortraits::UpdateOutline()
+{
+    if (!m_outline)
+        FatalError("%s (%d) Outline element not initted!", SOURCE, 624);
+    HudColor color = m_outline->GetColor();
+    int red = RGBA_GETRED(color.m_value);
+    int green = RGBA_GETGREEN(color.m_value);
+    int blue = RGBA_GETBLUE(color.m_value);
+    int alpha = RGBA_GETALPHA((DWORD)color.m_value);
+    float steps = OUTLINE_FADE_TIME / g_timing.GetUnk0x0c();
+    m_outlineTime += g_timing.GetUnk0x0c();
+    int newRed = Fade(red, 0x80, 0xff, steps);
+    int newGreen = Fade(green, 0x80, 0xff, steps);
+    int newBlue = Fade(blue, 0x80, 0xff, steps);
+    int newAlpha = Fade(alpha, 0xff, 0xff, steps);
+    color.m_value = RGBA_MAKE(newRed, newGreen, newBlue, newAlpha);
+    if (m_outlineTime >= OUTLINE_FADE_TIME)
+    {
+        m_outlineTime = 0.0f;
+        if (m_isOutlineGettingLighter)
+        {
+            color.m_value = OUTLINE_LIGHT;
+            m_isOutlineGettingLighter = false;
+        }
+        else
+        {
+            color.m_value = OUTLINE_DARK;
+            m_isOutlineGettingLighter = true;
+        }
+    }
+    Vector3 position = m_player->GetPosition();
+    m_outline->SetPosition(position);
+    m_outline->SetColor(color);
+}
+
+// FUNCTION: SPEL 0x0046e1d0
+void COverlayPortraits::SetPortraitsVisible(bool isVisible)
+{
+    m_player->SetVisible(isVisible);
+    int count = m_opponents.Count();
+    for (int i = 0; i < count; i++)
+        m_opponents[i]->SetVisible(isVisible);
+}
+
+// FUNCTION: SPEL 0x0046e210
+void COverlayPortraits::SetObjectsVisible(bool isVisible)
+{
+    m_outline->SetVisible(isVisible);
+    int count = m_objects.GetCount();
+    for (int i = 0; i < count; i++)
+        m_objects[i]->SetVisible(isVisible);
 }
 
 // SYNTHETIC: SPEL 0x0046e940
