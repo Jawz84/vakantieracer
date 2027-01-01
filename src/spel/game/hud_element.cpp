@@ -113,29 +113,16 @@ void CHudElement::SetColor(const HudColor& color)
         switch (object.m_kind)
         {
         case 1:
-        {
-            int value = color.m_value;
-            Mesh& mesh = g_meshes[object.m_mesh];
-            if (mesh.m_vertexType == MESH_LVERTEX)
-            {
-                for (int i = 0; i < mesh.m_vertexCount; i++)
-                    mesh.m_vertices[i].color = value;
-            }
+            g_meshes[object.m_mesh].SetColor(color.m_value);
             break;
-        }
         case 2:
         {
             int list = object.m_list;
-            int count = g_meshLists[list].m_count;
+            int count = g_meshListArray[list].m_count;
             for (int i = 0; i < count; i++)
             {
-                int value = color.m_value;
-                Mesh& mesh = g_meshes[g_meshItems[g_meshLists[list].m_items[i]].m_mesh];
-                if (mesh.m_vertexType == MESH_LVERTEX)
-                {
-                    for (int j = 0; j < mesh.m_vertexCount; j++)
-                        mesh.m_vertices[j].color = value;
-                }
+                int item = g_meshListArray[list].m_items[i];
+                g_meshArray[g_meshItemArray[item].m_mesh].SetColor(color.m_value);
             }
             break;
         }
