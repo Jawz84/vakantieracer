@@ -56,3 +56,6 @@ void ScriptMember::Update(int operation, ScriptFrame& frame, const ScriptValue& 
     m_set(object, ScriptValue::Calculate(m_type.GetBase(), operation, m_get(object),
                                          value.IsVoid() ? (const ScriptValue&)frame.m_stack->Pop() : value));
 }
+
+// SYNTHETIC: SPEL 0x004adc30
+// $CRT_CPP_Initializer

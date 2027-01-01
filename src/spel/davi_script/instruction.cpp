@@ -50,3 +50,6 @@ void ScriptInstruction::Read(std::istream& in, ScriptLinks&)
 {
     m_opcode = in.get();
 }
+
+// SYNTHETIC: SPEL 0x004ae3d0
+// $CRT_CPP_Initializer

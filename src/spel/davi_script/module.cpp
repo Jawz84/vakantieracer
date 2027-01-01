@@ -73,3 +73,6 @@ ScriptFunction* ScriptModule::FindFunction(const std::string& name) const
 {
     return (ScriptFunction*)m_functions.Find(name);
 }
+
+// SYNTHETIC: SPEL 0x004a4840
+// $CRT_CPP_Initializer

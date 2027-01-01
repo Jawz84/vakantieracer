@@ -53,3 +53,6 @@ InputCommandRef::InputCommandRef()
 {
     m_command = 0;
 }
+
+// SYNTHETIC: SPEL 0x004b4ca0
+// $CRT_CPP_Initializer

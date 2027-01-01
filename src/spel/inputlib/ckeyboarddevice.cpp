@@ -256,3 +256,6 @@ char CKeyboardDevice::GetCharacter(int activeCommand, bool* wasPressed)
         *wasPressed = command.m_previousValue > 0.0f;
     return g_keys[key].m_character;
 }
+
+// SYNTHETIC: SPEL 0x004b48d0
+// $CRT_CPP_Initializer

@@ -180,3 +180,6 @@ const ScriptItem g_scriptBuiltins[] = {
     {0, "PlayWav", PlayWav},
     {0, 0, 0},
 };
+
+// SYNTHETIC: SPEL 0x004a0f20
+// $CRT_CPP_Initializer

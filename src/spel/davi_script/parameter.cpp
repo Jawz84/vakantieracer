@@ -61,3 +61,6 @@ void ScriptParameter::Set(ScriptFrame& frame, const ScriptValue& value)
 {
     frame.m_stack->Set(GetPlace(frame), value);
 }
+
+// SYNTHETIC: SPEL 0x004ad1f0
+// $CRT_CPP_Initializer

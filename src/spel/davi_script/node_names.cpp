@@ -51,3 +51,6 @@ std::string GetNodeName(int type)
     }
     return "";
 }
+
+// SYNTHETIC: SPEL 0x004ac150
+// $CRT_CPP_Initializer

@@ -38,3 +38,6 @@ NativeMethod::NativeMethod(std::istream& in, ScriptLinks& links, ScriptSymbol* p
 {
     ScriptFunction::Read(in, links, parent, index);
 }
+
+// SYNTHETIC: SPEL 0x004abc00
+// $CRT_CPP_Initializer

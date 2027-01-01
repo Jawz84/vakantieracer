@@ -64,3 +64,6 @@ Rail::Rail()
 
 // TEMPLATE: SPEL 0x004816c0
 // T_ARRAY<Rail>::Allocate
+
+// SYNTHETIC: SPEL 0x00481820
+// $CRT_CPP_Initializer

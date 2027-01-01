@@ -97,3 +97,6 @@ void JumpInstruction::Describe(std::string& operation, std::string& operands) co
         operands = FormatInt(m_target);
     }
 }
+
+// SYNTHETIC: SPEL 0x004aeaf0
+// $CRT_CPP_Initializer

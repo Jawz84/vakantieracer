@@ -46,3 +46,6 @@ int AreObjectsNear(int object, int other)
         return 1;
     return 0;
 }
+
+// SYNTHETIC: SPEL 0x0047ce40
+// $CRT_CPP_Initializer

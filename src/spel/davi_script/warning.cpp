@@ -28,3 +28,6 @@ std::string GetWarning(int number, const char* format, ...)
                ? ""
                : "Warning W" + FormatInt(number) + ": " + FormatArguments(&format) + "\n";
 }
+
+// SYNTHETIC: SPEL 0x004af490
+// $CRT_CPP_Initializer

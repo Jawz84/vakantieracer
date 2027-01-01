@@ -43,3 +43,6 @@ ScriptArgs::~ScriptArgs()
 
 // TEMPLATE: SPEL 0x0049d5f0
 // ?_Construct@std@@YAXPAVScriptValue@@ABV2@@Z
+
+// SYNTHETIC: SPEL 0x0049d640
+// $CRT_CPP_Initializer

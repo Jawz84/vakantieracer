@@ -66,3 +66,6 @@ void Plane::Read(FILE* file)
 
 // TEMPLATE: SPEL 0x00481160
 // T_ARRAY<Plane>::Allocate
+
+// SYNTHETIC: SPEL 0x004812d0
+// $CRT_CPP_Initializer

@@ -29,3 +29,6 @@ void PopInstruction::Describe(std::string& operation, std::string& operands) con
     operation = "POP";
     operands = GetTypeName(m_type);
 }
+
+// SYNTHETIC: SPEL 0x004afcf0
+// $CRT_CPP_Initializer

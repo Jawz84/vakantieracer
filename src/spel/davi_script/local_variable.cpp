@@ -55,3 +55,6 @@ void LocalVariable::Update(int operation, ScriptFrame& frame, const ScriptValue&
                    m_type.GetBase(), operation, frame.m_stack->Get(GetPlace(frame)),
                    value.IsVoid() ? (const ScriptValue&)frame.m_stack->Pop() : value)));
 }
+
+// SYNTHETIC: SPEL 0x004acc70
+// $CRT_CPP_Initializer

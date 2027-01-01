@@ -33,3 +33,6 @@ void ReadLink(std::istream& in, ScriptSymbol** target, ScriptLinks& links)
     ScriptPath path(in);
     links.Add(new ScriptLink(path, target));
 }
+
+// SYNTHETIC: SPEL 0x004a9ec0
+// $CRT_CPP_Initializer

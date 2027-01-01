@@ -242,3 +242,6 @@ int GetAnim(const char* name, char* path, int* mesh, int* texture, int hasOwnTex
     *texture = g_anims[anim].m_texture;
     return 1;
 }
+
+// SYNTHETIC: SPEL 0x00480b80
+// $CRT_CPP_Initializer

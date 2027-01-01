@@ -61,3 +61,6 @@ std::ostream& operator<<(std::ostream& out, const ScriptInstructionList& list)
 
 // TEMPLATE: SPEL 0x004aac20
 // ?_Ufill@?$vector@PAVScriptInstruction@@V?$allocator@PAVScriptInstruction@@@std@@@std@@IAEXPAPAVScriptInstruction@@IABQAV3@@Z
+
+// SYNTHETIC: SPEL 0x004aac50
+// $CRT_CPP_Initializer

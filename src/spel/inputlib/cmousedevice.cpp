@@ -260,3 +260,6 @@ void CMouseDevice::Release()
         GetDevice()->Unacquire();
     CDirectInputDevice::Release();
 }
+
+// SYNTHETIC: SPEL 0x004b6140
+// $CRT_CPP_Initializer

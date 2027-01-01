@@ -48,3 +48,6 @@ bool ScriptItems::Find(const char* className, const char* name, void** get, void
     PrintScriptError("Davi-script: Link: Item not found: " + std::string(name));
     return false;
 }
+
+// SYNTHETIC: SPEL 0x0049d8d0
+// $CRT_CPP_Initializer

@@ -79,3 +79,6 @@ CodeFunction::~CodeFunction()
 {
     m_variables.Unk0x004b80b0();
 }
+
+// SYNTHETIC: SPEL 0x004ab440
+// $CRT_CPP_Initializer
