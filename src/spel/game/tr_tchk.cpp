@@ -91,3 +91,6 @@ void TriggerCheckpoint(int object)
         g_unk0x0054e3ec = 1;
     }
 }
+
+// SYNTHETIC: SPEL 0x00441730
+// $CRT_CPP_Initializer

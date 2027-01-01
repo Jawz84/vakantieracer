@@ -64,3 +64,6 @@ void ClipValue(int* value, int minimum, int maximum)
     if (*value > maximum)
         *value = maximum;
 }
+
+// SYNTHETIC: SPEL 0x00472c30
+// $CRT_CPP_Initializer

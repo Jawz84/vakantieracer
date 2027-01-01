@@ -85,3 +85,6 @@ int UpdatePlanePath(PathState* state)
     }
     return 0;
 }
+
+// SYNTHETIC: SPEL 0x0044dde0
+// $CRT_CPP_Initializer

@@ -265,3 +265,6 @@ int DrawEmitter(Emitter* emitter)
     }
     return 0;
 }
+
+// SYNTHETIC: SPEL 0x0044bdb0
+// $CRT_CPP_Initializer

@@ -254,3 +254,6 @@ int IsWaypointFree(int waypoint, int object, int always)
             return 0;
     return 1;
 }
+
+// SYNTHETIC: SPEL 0x00413470
+// $CRT_CPP_Initializer

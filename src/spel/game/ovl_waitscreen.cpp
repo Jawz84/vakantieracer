@@ -40,3 +40,6 @@ void COverlayWaitScreen::Update(int state)
     ObjectType& type = g_objectTypeArray[m_bar->m_object];
     type.m_index = g_meshListArray[type.m_list].m_count * (g_progress * 0.01f);
 }
+
+// SYNTHETIC: SPEL 0x004709a0
+// $CRT_CPP_Initializer

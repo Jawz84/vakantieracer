@@ -49,3 +49,6 @@ void InitType6()
     CreateTimer(5, 500, 1);
     ResetTimer(5);
 }
+
+// SYNTHETIC: SPEL 0x004402c0
+// $CRT_CPP_Initializer

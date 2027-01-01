@@ -20,3 +20,6 @@ void TriggerRepair(int object)
         g_message = 48;
     }
 }
+
+// SYNTHETIC: SPEL 0x004415a0
+// $CRT_CPP_Initializer

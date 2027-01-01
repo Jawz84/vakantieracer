@@ -17,3 +17,6 @@ void TriggerZeroChunk(int object)
     if (object == g_playerObject)
         g_isAtZeroChunk = 1;
 }
+
+// SYNTHETIC: SPEL 0x00441800
+// $CRT_CPP_Initializer

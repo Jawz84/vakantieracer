@@ -1195,3 +1195,6 @@ int HandleTraffic(int object)
     }
     return 1;
 }
+
+// SYNTHETIC: SPEL 0x0040dcb0
+// $CRT_CPP_Initializer

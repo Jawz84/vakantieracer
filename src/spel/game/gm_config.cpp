@@ -133,3 +133,6 @@ void ConfigFiles::Clear()
 
 // VTABLE: SPEL 0x004e063c
 // class List<std::basic_string<char, struct std::char_traits<char>, class std::allocator<char>> *>
+
+// SYNTHETIC: SPEL 0x00435780
+// $CRT_CPP_Initializer

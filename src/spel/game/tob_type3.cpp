@@ -21,3 +21,6 @@ int HandleType3(int object)
     }
     return 1;
 }
+
+// SYNTHETIC: SPEL 0x004404d0
+// $CRT_CPP_Initializer

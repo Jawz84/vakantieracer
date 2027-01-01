@@ -43,7 +43,7 @@ public:
 };
 #pragma pack(pop)
 
-// SYNTHETIC: SPEL 0x00449490
+// SYNTHETIC: SPEL 0x0044abf0
 // $CRT_CPP_Initializer
 
 // The order of the code only matches with the brackets around the casts.

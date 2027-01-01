@@ -1,5 +1,5 @@
 // The path that an opponent takes. Original file: RED\Game\prog\ai_path.cpp. Its functions
-// lie between its start-up functions (0x0040dcb0) and those of ai_racer.cpp (0x0040f8c0).
+// lie between the start-up function of ai_nwtrf.cpp (0x0040dcb0) and its own (0x0040f8c0).
 // The names are ours. docs/reference/ai.md describes how a path is chosen.
 //
 // FatalError gets the path and the line of the original source, so they are written out here.
@@ -952,3 +952,6 @@ void FollowPath(int record)
     }
     HoldSpeed(record, position);
 }
+
+// SYNTHETIC: SPEL 0x0040f8c0
+// $CRT_CPP_Initializer

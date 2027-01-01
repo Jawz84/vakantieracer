@@ -109,7 +109,7 @@ unsigned int g_itemGreenMask = 0;
 // GLOBAL: SPEL 0x0051d450
 unsigned int g_itemBlueMask = 0;
 
-// SYNTHETIC: SPEL 0x0042d160
+// SYNTHETIC: SPEL 0x0042e020
 // $CRT_CPP_Initializer
 
 // FUNCTION: SPEL 0x0042d670

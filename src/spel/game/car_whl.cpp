@@ -617,3 +617,6 @@ void DrawChunkWaypoints(int chunk)
         }
     }
 }
+
+// SYNTHETIC: SPEL 0x00425890
+// $CRT_CPP_Initializer

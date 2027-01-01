@@ -477,3 +477,6 @@ void InitGame()
     g_overlay.m_state = OVERLAY_RACE;
     SetSoundVolume();
 }
+
+// SYNTHETIC: SPEL 0x00438d40
+// $CRT_CPP_Initializer

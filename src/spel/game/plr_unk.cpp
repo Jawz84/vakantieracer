@@ -13,3 +13,6 @@
 void FUN_0043c720()
 {
 }
+
+// SYNTHETIC: SPEL 0x0043c730
+// $CRT_CPP_Initializer

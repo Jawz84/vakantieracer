@@ -72,7 +72,7 @@ int g_waterSystemCount = 0;
 // GLOBAL: SPEL 0x0055add8
 int g_waterwaveSystemCount = 0;
 
-// SYNTHETIC: SPEL 0x00445120
+// SYNTHETIC: SPEL 0x00447e80
 // $CRT_CPP_Initializer
 
 // The line is a number, but the texts of all messages in the catch blocks ask for a string.

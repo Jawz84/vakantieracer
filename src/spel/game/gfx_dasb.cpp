@@ -386,3 +386,6 @@ void DrawPlayerChunk(int focus)
     SetFont(GET_FONT(11));
     PrintInFont(focus, 0, 100, "%d", g_playerChunk);
 }
+
+// SYNTHETIC: SPEL 0x0042ca70
+// $CRT_CPP_Initializer

@@ -13,7 +13,7 @@
 // GLOBAL: SPEL 0x00516e00
 Vehicles g_vehicles;
 
-// SYNTHETIC: SPEL 0x00414ff0
+// SYNTHETIC: SPEL 0x00415910
 // $CRT_CPP_Initializer
 
 // The mass is an int, so "%.2f" does not write it.

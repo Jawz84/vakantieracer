@@ -428,3 +428,6 @@ void init_ot_start_anim(int object)
     g_objects[object].m_unk0x64 = 1;
     g_startLights = 0;
 }
+
+// SYNTHETIC: SPEL 0x0043fc70
+// $CRT_CPP_Initializer

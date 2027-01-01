@@ -179,3 +179,6 @@ void ShowProgressBar(int percent)
         CopySurface(surface, g_backSurface, 0, 0, filled, height - 1, x, y, x + filled, y + height - 1, 0);
     ShowBackScreen();
 }
+
+// SYNTHETIC: SPEL 0x0042e520
+// $CRT_CPP_Initializer

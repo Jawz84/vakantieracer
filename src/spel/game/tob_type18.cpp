@@ -28,3 +28,6 @@ int CollideType18(int)
 {
     return 1;
 }
+
+// SYNTHETIC: SPEL 0x0043ecf0
+// $CRT_CPP_Initializer

@@ -351,3 +351,6 @@ void StopRaceTimer()
     g_raceTime = GetTimer(3);
     PauseTimer(3);
 }
+
+// SYNTHETIC: SPEL 0x0043c670
+// $CRT_CPP_Initializer

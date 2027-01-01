@@ -239,3 +239,6 @@ int StartOppositeJoinPath(int path)
     AddTraffic(object, 3, 5, -1, path);
     return 1;
 }
+
+// SYNTHETIC: SPEL 0x0044f0d0
+// $CRT_CPP_Initializer

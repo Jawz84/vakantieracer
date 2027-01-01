@@ -31,3 +31,6 @@ void UpdateRaceEmitter()
         g_emitter.m_draw(&g_emitter);
     }
 }
+
+// SYNTHETIC: SPEL 0x0044b590
+// $CRT_CPP_Initializer

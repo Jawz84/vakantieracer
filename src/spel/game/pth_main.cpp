@@ -395,3 +395,6 @@ void StartPaths()
     else
         g_pathChunk = g_playerChunk;
 }
+
+// SYNTHETIC: SPEL 0x0044da60
+// $CRT_CPP_Initializer

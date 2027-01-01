@@ -24,7 +24,7 @@ void (*g_triggers[256])(int object) = {
     TriggerPlace57,
 };
 
-// SYNTHETIC: SPEL 0x00441060
+// SYNTHETIC: SPEL 0x004413c0
 // $CRT_CPP_Initializer
 
 // FUNCTION: SPEL 0x004411f0

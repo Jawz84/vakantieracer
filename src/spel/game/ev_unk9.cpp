@@ -28,3 +28,6 @@ void EndAction9()
 {
     g_isAction9Active = 0;
 }
+
+// SYNTHETIC: SPEL 0x004282e0
+// $CRT_CPP_Initializer

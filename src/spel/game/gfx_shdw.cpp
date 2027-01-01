@@ -36,7 +36,7 @@ float g_unk0x004f9804 = 8.0f; // added to the height of the corners in DrawPlaye
 
 void SetUnk0x00565224(void (*function)(int object)); // 0x00476b80
 
-// SYNTHETIC: SPEL 0x0042f890
+// SYNTHETIC: SPEL 0x00431350
 // $CRT_CPP_Initializer
 
 // FUNCTION: SPEL 0x0042fcf0
