@@ -4293,5 +4293,5 @@ address|size|region|hint|symbol
 00492fa4|25|game|Menu|
 00492fc0|206|game|Menu|
 004930b8|128|game|Menu|
-00493168|40|game|Menu|
+00493168|40|library|Menu|generated
 004935a0|344|game|Menu|
