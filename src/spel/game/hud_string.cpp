@@ -3,6 +3,16 @@
 #include "hud_string.h"
 #include "hud_utils.h"
 
+#define SOURCE "D:\\Work\\RED\\Game\\prog\\Hud_String.cpp"
+
+// FUNCTION: SPEL 0x00469400
+CHudString::CHudString(const std::string& name, int length, CHudFont* font, int alignment)
+    : CHudComposite(name), m_font(font), m_alignment(alignment), m_size(1.0f), m_length(length)
+{
+    if (m_length <= 0)
+        HUD_THROW(34, "Empty string " + name);
+}
+
 // FUNCTION: SPEL 0x00469870
 CHudFont* CHudString::GetFont() const
 {
