@@ -10,6 +10,7 @@ class CHudManager;
 
 #pragma pack(push, 1)
 
+// VTABLE: SPEL 0x004e09ec
 class CHudString : public CHudComposite
 {
 public:
