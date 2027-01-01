@@ -3,6 +3,8 @@
 // the messages.
 #include "plane.h"
 
+#include <string> // the original has its start-up function here (0x004812d0)
+
 #include "rd_main.h"
 
 // GLOBAL: SPEL 0x0058ab60
