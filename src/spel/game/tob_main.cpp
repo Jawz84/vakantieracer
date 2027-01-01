@@ -1,7 +1,7 @@
 // The objects beside and on the road. Original file: RED\Game\prog\tob_main.cpp. The other tob_ files are
 // about one type of object each. The names are ours.
 //
-// The number in a name is the type, the row of the table at 0x004fe390. It has two functions for a
+// The number in a name is the type, the row of g_objectHandlers. It has two functions for a
 // type: the handler, and one for a collision, which only returns 1.
 #include <iostream>
 
@@ -38,6 +38,91 @@ void MakeBody300Too(int object, Vector3 velocity);
 void init_ot_animation(int object);
 void init_ot_start_anim(int object);
 void MakeCop(int object); // 0x00414e60
+int HandleType1(int object);
+int HandleType2(int object);
+int HandleType3(int object);
+int HandleTrafficLight(int object);
+int HandleType6(int object);
+int HandleSpeedCamera(int object);
+int HandleType8(int object);
+int HandleType10(int object);
+int HandleAnimation(int object);
+int HandleStartLights(int object);
+int HandleType18(int object);
+int CollideType18(int);
+int HandleType19(int object);
+int CollideType19(int);
+int HandleType20(int object);
+int CollideType20(int);
+int HandleType21(int object);
+int CollideType21(int);
+int HandleType22(int object);
+int CollideType22(int);
+int HandleType23(int object);
+int CollideType23(int);
+int HandleType24(int object);
+int CollideType24(int);
+int HandleBonus(int object);
+int CollideType25(int);
+int HandleType26(int object);
+int CollideType26(int);
+int HandleType27(int object);
+int CollideType27(int);
+void InitTrafficLights();
+void InitType6();
+void InitType8();
+
+const int OBJECT_TYPE_COUNT = 28;
+
+struct ObjectHandler
+{
+    int m_type;
+    int (*m_handler)(int object);
+    int (*m_collisionHandler)(int object);
+};
+
+// GLOBAL: SPEL 0x004fe390
+ObjectHandler g_objectHandlers[OBJECT_TYPE_COUNT] = {
+    {0, 0, 0},
+    {1, HandleType1, 0},
+    {2, HandleType2, 0},
+    {3, HandleType3, 0},
+    {4, HandleTrafficLight, 0},
+    {5, 0, 0},
+    {6, HandleType6, 0},
+    {7, HandleSpeedCamera, 0},
+    {8, HandleType8, 0},
+    {9, 0, 0},
+    {10, HandleType10, 0},
+    {11, 0, 0},
+    {12, HandleAnimation, 0},
+    {13, HandleStartLights, 0},
+    {14, 0, 0},
+    {15, HandleAnimation, 0},
+    {16, 0, 0},
+    {17, 0, 0},
+    {18, HandleType18, CollideType18},
+    {19, HandleType19, CollideType19},
+    {20, HandleType20, CollideType20},
+    {21, HandleType21, CollideType21},
+    {22, HandleType22, CollideType22},
+    {23, HandleType23, CollideType23},
+    {24, HandleType24, CollideType24},
+    {25, HandleBonus, CollideType25},
+    {26, HandleType26, CollideType26},
+    {27, HandleType27, CollideType27},
+};
+
+// FUNCTION: SPEL 0x0043ef80
+void InitObjectHandlers()
+{
+    for (int i = 0; i < OBJECT_TYPE_COUNT; i++)
+        SetStaticHandler(g_objectHandlers[i].m_type, g_objectHandlers[i].m_handler,
+                         g_objectHandlers[i].m_collisionHandler);
+    InitType6();
+    InitType8();
+    InitTrafficLights();
+}
 
 // Whether the player's car, or what hangs behind it, touches the object.
 // FUNCTION: SPEL 0x0043efc0

@@ -146,6 +146,13 @@
 // GLOBAL: SPEL 0x0059bdb4
 // ??_B?1???id@?$ctype@G@std@@$D@@9@51
 
+// The same for the ids of std::num_put<char> and std::numpunct<char>, in files that write numbers to a stream.
+// GLOBAL: SPEL 0x0059bdb5
+// ??_B?1???id@?$num_put@DV?$ostreambuf_iterator@DU?$char_traits@D@std@@@$D@@9@51
+
+// GLOBAL: SPEL 0x0059bdb6
+// ??_B?1???id@?$numpunct@D@std@@$D@@9@51
+
 // The same for std::codecvt<char, char, int>::id, in files that use a file stream.
 // GLOBAL: SPEL 0x0059bdb7
 // ??_B?1???id@?$codecvt@DDH@std@@$D@@9@51

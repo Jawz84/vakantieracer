@@ -46,8 +46,6 @@ struct Driver
     char m_name[100];
 };
 
-int FindDisplayMode(int width, int height, int bits); // 0x0049a600, -1 when the program does not have the mode
-
 // GLOBAL: SPEL 0x0050d5a0
 int g_secondaryDriver = DRIVER_NONE;
 
@@ -258,6 +256,19 @@ int GetSystemInformation()
         g_isSlowMachine = 1;
     }
     return 0;
+}
+
+// Returns -1 when the program does not have the mode.
+// FUNCTION: SPEL 0x0049a600
+int FindDisplayMode(int width, int height, int bits)
+{
+    for (int i = 0; i < DISPLAY_MODE_COUNT; i++)
+    {
+        if (g_displayModes[i].m_width == width && g_displayModes[i].m_height == height &&
+            g_displayModes[i].m_bits == bits)
+            return i;
+    }
+    return -1;
 }
 
 // The message has no values for its %s and %d.

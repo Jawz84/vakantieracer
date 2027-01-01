@@ -443,10 +443,3 @@ int HandlePart(int object)
         FollowConnected(object);
     return 1;
 }
-
-// The comparison needs this stub: without it the calls look the same.
-// STUB: SPEL 0x0041ba00
-int UpdateSuspension(int object)
-{
-    return 0;
-}

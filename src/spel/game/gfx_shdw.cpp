@@ -202,8 +202,7 @@ void DrawShadow(int object)
         DrawCarShadow(object);
 }
 
-// Lays the bottom of the mesh on the road below it, as a dark shape. Does not match yet, only because the
-// comparison does not know the variable light and the function that atexit gets for it.
+// Lays the bottom of the mesh on the road below it, as a dark shape.
 // FUNCTION: SPEL 0x004303f0
 void DrawPlayerShadow(int object)
 {
