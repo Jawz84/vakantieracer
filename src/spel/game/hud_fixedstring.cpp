@@ -5,7 +5,7 @@
 
 #define SOURCE "D:\\Work\\RED\\Game\\prog\\Hud_FixedString.cpp"
 
-// The constructor (0x0045fc90) is a stub in hud_manager.cpp for now.
+// The constructor (0x0045fc90) is in hud_manager.cpp for now.
 
 // FUNCTION: SPEL 0x00460360
 void CHudFixedString::Layout()
