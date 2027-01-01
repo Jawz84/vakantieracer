@@ -32,7 +32,7 @@ int ChunkDistance(int a, int b)
 - The targets are `SPEL` and `VRACER`.
 - `FatalError` gets the path and the line of the original source. Write both out, as `gm_clock.cpp` does: `__LINE__` would change with every edit.
 - Define a variable instead of declaring it `extern`: `reccmp` only knows variables that exist in our build.
-- `// SYNTHETIC: SPEL 0x...` with `// $CRT_CPP_Initializer` below it gives a start-up function to a file. For the pair at the end of each file that includes `<string>` ([COMPILER.md](COMPILER.md)), `reccmp` takes the file of the first function behind it, so the annotation usually stands in the next file as well. All these pairs have the same code.
+- `// SYNTHETIC: SPEL 0x...` with `// $CRT_CPP_Initializer` below it gives a start-up function to a file. For the pair at the end of each file that includes `<string>` ([COMPILER.md](COMPILER.md)), `reccmp` takes the file of the first function behind it, usually the next file, unless an annotation says otherwise. So put the annotation in the file that the function is from, and do that for the whole row of files: else the next one is taken already. All these pairs have the same code.
 - Unknown members are called `m_unk0x<offset>` and unknown globals `g_unk0x<address>`. Add a comment when a name is a guess.
 
 ## Compare
