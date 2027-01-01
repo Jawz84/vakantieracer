@@ -1,68 +1,75 @@
-// The statistics screen of the HUD: the lap and the time of the race. Original file:
-// RED\Game\prog\Ovl_Statistics.cpp. The names are ours.
+// The lap and the race time. Original file: RED\Game\prog\Ovl_Statistics.cpp. The names are ours.
 #include <stdio.h>
 
 #include "../davisupportlib/format.h"
 #include "gm_clock.h"
-#include "hud_string.h"
 #include "hud_utils.h"
+#include "overlay.h"
+#include "ovl_statistics.h"
 #include "settings.h"
 
 #define SOURCE "D:\\Work\\RED\\Game\\prog\\Ovl_Statistics.cpp"
 
-// What is before 0x18 is not known yet.
-class StatisticsOverlay
-{
-public:
-    void UpdateLap();
-    void SetVisible(bool isVisible);
-    void SetState(int state);
-    void Update();
-
-private:
-    char m_unk0x00[0x18];
-    CHudString* m_lap;
-    CHudObject* m_unk0x1c;
-    CHudString* m_time;
-};
-
 std::string FormatTime(int time);
 void SplitTime(int time, int* minutes, int* seconds, int* hundredths);
 
-// Does not match yet (67.5%): after the first text is destroyed, the original still sets its pointer and
-// lengths to zero, and keeps 0 in ebx; this source does neither. SetState needs the stub.
-// STUB: SPEL 0x004700a0
-void StatisticsOverlay::UpdateLap()
+// GLOBAL: SPEL 0x004e0d60
+const char* const COverlayStatistics::LAP = "STRING_CUR_LAP";
+// GLOBAL: SPEL 0x004e0d64
+const char* const COverlayStatistics::TIME_LABEL = "STRING_RACE_TIME";
+// GLOBAL: SPEL 0x004e0d68
+const char* const COverlayStatistics::TIME = "STRING_RACE_TIME_VALUE";
+// GLOBAL: SPEL 0x004e0d6c
+const char* const COverlayStatistics::NAME = "OVL_STATISTICS";
+
+// FUNCTION: SPEL 0x0046fdf0
+COverlayStatistics::COverlayStatistics(CHudManager* manager) : COverlayElement(manager, NAME)
+{
+}
+
+// FUNCTION: SPEL 0x0046fed0
+void COverlayStatistics::Init()
+{
+    m_lap = m_manager->FindString(LAP);
+    m_timeLabel = m_manager->FindString(TIME_LABEL);
+    m_time = m_manager->FindString(TIME);
+    CheckElements();
+    UpdateText();
+}
+
+// FUNCTION: SPEL 0x004700a0
+void COverlayStatistics::UpdateText()
 {
     m_lap->SetText(FormatString("Ronde %d/%d", g_lap + 1, g_lapCount));
-    m_time->SetText(FormatTime(GetTimer(0)));
+    std::string time = FormatTime(GetTimer(0));
+    m_time->SetText(time);
 }
 
 // FUNCTION: SPEL 0x004701a0
-void StatisticsOverlay::SetVisible(bool isVisible)
+void COverlayStatistics::SetVisible(bool isVisible)
 {
     m_lap->SetVisible(isVisible);
     m_time->SetVisible(isVisible);
-    m_unk0x1c->SetVisible(isVisible);
+    m_timeLabel->SetVisible(isVisible);
 }
 
 // FUNCTION: SPEL 0x004701d0
-void StatisticsOverlay::SetState(int state)
+void COverlayStatistics::Update(int state)
 {
-    if (state == 0 || state == 5)
+    if (state == OVERLAY_WAIT_SCREEN || state == OVERLAY_FINISH)
         SetVisible(false);
     else
         SetVisible(true);
-    Update();
-    UpdateLap();
+    CheckElements();
+    UpdateText();
 }
 
 // FUNCTION: SPEL 0x00470200
-void StatisticsOverlay::Update()
+void COverlayStatistics::CheckElements()
 {
     CheckPointer(m_lap, "Current Lap string not found in overlay", SOURCE, 103);
     CheckPointer(m_time, "RaceTimeValue string not found in overlay", SOURCE, 104);
-    CheckPointer(m_unk0x1c, "RaceTime string not found in overlay", SOURCE, 105);
+    CheckPointer(m_timeLabel, "RaceTime string not found in overlay", SOURCE, 105);
 }
 
 // FUNCTION: SPEL 0x00470540
