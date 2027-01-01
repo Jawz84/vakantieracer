@@ -37,6 +37,7 @@ protected:
     std::string m_text;
 };
 
+// VTABLE: SPEL 0x004e0990
 class CHudFixedString : public CHudString
 {
 public:
@@ -46,6 +47,7 @@ public:
     void SetText(const std::string& text);
 };
 
+// VTABLE: SPEL 0x004e0bd4
 class CHudPropString : public CHudString
 {
 public:

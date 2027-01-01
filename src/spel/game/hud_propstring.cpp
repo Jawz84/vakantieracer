@@ -2,7 +2,7 @@
 // RED\Game\prog\Hud_PropString.cpp.
 #include "hud_string.h"
 
-// The constructor (0x00468920) is a stub in hud_manager.cpp for now.
+// The constructor (0x00468920) is in hud_manager.cpp for now.
 
 // FUNCTION: SPEL 0x00468950
 void CHudPropString::SetText(const std::string& text)
