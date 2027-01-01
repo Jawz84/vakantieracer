@@ -61,3 +61,6 @@ Container<InputCommandRef*>& CBindedAction::GetCombination(int index)
 
 // TEMPLATE: SPEL 0x004b5080
 // ??0?$Container@PAVInputCommandRef@@@@QAE@XZ
+
+// SYNTHETIC: SPEL 0x004b50c0
+// $CRT_CPP_Initializer

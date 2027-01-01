@@ -177,3 +177,6 @@ void CInputDevice::SetGradual(bool isGradual)
 
 // SYNTHETIC: SPEL 0x004b8800
 // ??4CInputCommand@@QAEAAV0@ABV0@@Z
+
+// SYNTHETIC: SPEL 0x004b87d0
+// $CRT_CPP_Initializer

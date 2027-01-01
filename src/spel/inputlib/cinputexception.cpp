@@ -15,3 +15,6 @@ CInputException::CInputException(const std::string& message)
 {
     m_message = message;
 }
+
+// SYNTHETIC: SPEL 0x004b4b00
+// $CRT_CPP_Initializer

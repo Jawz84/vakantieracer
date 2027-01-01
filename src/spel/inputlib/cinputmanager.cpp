@@ -582,3 +582,6 @@ void CInputManager::RegisterCreator(Creator<CInputDevice>* creator)
 
 // TEMPLATE: SPEL 0x004b4020
 // ??4?$vector@PAVInputCommandRef@@V?$allocator@PAVInputCommandRef@@@std@@@std@@QAEAAV01@ABV01@@Z
+
+// SYNTHETIC: SPEL 0x004b3da0
+// $CRT_CPP_Initializer
